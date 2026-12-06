@@ -1,0 +1,11 @@
+---
+title: Memory Integrity off
+description: Option "Disable Memory Integrity" - turns off Hypervisor-protected Code Integrity (HVCI)
+privilege: TrustedInstaller
+actions:
+  # Microsoft's own gaming guidance lists Memory Integrity as a cost on FPS (code
+  # integrity checks through the hypervisor). VBS itself, WSL2, Hyper-V, Windows
+  # Sandbox and Credential Guard are NOT touched. Takes effect after the reboot.
+  - !status: {status: 'Disabling Memory Integrity'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', value: 'WasEnabledBy', operation: delete}

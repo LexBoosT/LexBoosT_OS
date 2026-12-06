@@ -65,6 +65,8 @@ net user defaultuser100000 >nul 2>&1 && net user defaultuser100000 /delete >nul 
 :: NOTE: RAM compression is handled by gaming.yml (conditional 16GB+)
 :: PageCombining is disabled here for systems that passed the RAM check
 powershell -NoProfile -Command "Disable-MMAgent -PageCombining -ErrorAction SilentlyContinue" >nul 2>&1
+:: Application launch prefetching ON (SysMain): apps open faster from the 2nd launch on.
+powershell -NoProfile -Command "Enable-MMAgent -ApplicationLaunchPrefetching -ErrorAction SilentlyContinue" >nul 2>&1
 
 
 :: Configure Shutdown Event Tracker

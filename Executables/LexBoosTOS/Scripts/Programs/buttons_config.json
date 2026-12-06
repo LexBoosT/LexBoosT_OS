@@ -135,13 +135,6 @@
       "tooltipFr": "Personnaliser votre souris avec le schéma de curseurs LexBoosT"
     },
 	{
-      "name": "Auto Hide Mouse Cursor",
-      "executablePath": "C:\\Windows\\LexBoosTOS\\Scripts\\Programs\\AutoHideMouseCursor_x64.exe",
-      "category": "Appearance",
-      "tooltip": "Allows you to make the cursor disappear like in certain video players, but for everything.",
-      "tooltipFr": "Permet de faire disparaître le curseur comme dans certains lecteurs vidéo, mais pour tout."
-    },
-	{
       "name": "LexBoosT Custom Cursor HDR Fix",
       "executablePath": "C:\\Windows\\LexBoosTOS\\Scripts\\Programs\\CustomCursorHdrFix.exe",
       "category": "Appearance",
@@ -161,13 +154,6 @@
       "category": "Appearance",
       "tooltip": "Change folder colors for better organization",
       "tooltipFr": "Changer les couleurs des dossiers pour une meilleure organisation"
-    },
-    {
-      "name": "LexBoosT Desktop Icons Toggle",
-      "executablePath": "C:\\Windows\\LexBoosTOS\\Scripts\\Programs\\HideIcons_Desktop.exe",
-      "category": "Appearance",
-      "tooltip": "Small software that allows you to hide/show desktop icons using a mouse key or keyboard shortcut.",
-      "tooltipFr": "Petit utilitaire pour masquer/afficher les icônes du bureau avec une touche de souris ou un raccourci clavier"
     },
     {
       "name": "LexBoosT UUP Dump ISO Downloader",
@@ -208,7 +194,7 @@
     },
     {
       "name": "LexBoosT Secure Password Generator",
-      "executablePath": "C:\\Windows\\LexBoosTOS\\Utilities\\PasswordGenerator\\PasswordGenerator.exe",
+      "executablePath": "C:\\Windows\\LexBoosTOS\\Scripts\\Programs\\PasswordGenerator.exe",
       "category": "Utilities",
       "tooltip": "Generate secure random passwords",
       "tooltipFr": "Générer des mots de passe sécurisés aléatoires"
@@ -254,6 +240,13 @@
       "category": "Security & Cleanup",
       "tooltip": "Manage gaming profiles and optimize system services for lower latency",
       "tooltipFr": "Gérer les profils de jeu et optimiser les services système pour réduire la latence"
+    },
+	{
+      "name": "OG Bomberman",
+      "executablePath": "C:\\Windows\\LexBoosTOS\\Games\\OG_Bomberman\\ogbrowser.exe",
+      "category": "Games",
+      "tooltip": "A Retro classic Bomberman game make by fan.This launcher was created by me.",
+      "tooltipFr": "Un Bomberman rétro creer par un fan. Ce launcher à été creer par mes soins"
     },
     {
       "name": "Lex Snake",

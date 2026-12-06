@@ -144,12 +144,14 @@ actions:
     }
   - !status: {
       status: "Modifying User Avatar",
+      onUpgrade: false,
     }
   - !powerShell: {
       command: '.\\Scripts\\PFP.PS1',
       exeDir: true,
       runas: currentUserElevated,
       wait: true,
+      onUpgrade: false,
     }
   - !powerShell: {
       command: '.\\Scripts\\TERMINAL.PS1',
@@ -191,36 +193,6 @@ actions:
     wait: true,
     onUpgrade: false,
   }
-
-  # Rollback context menu on desktop background
-  - !registryValue: {
-      path: 'HKCR\\DesktopBackground\\Shell\\LexBoosTRollback',
-      value: "MUIVerb",
-      type: REG_SZ,
-      data: "Restore LexBoosT OS Backup",
-      option: "backup",
-    }
-  - !registryValue: {
-      path: 'HKCR\\DesktopBackground\\Shell\\LexBoosTRollback',
-      value: "Icon",
-      type: REG_SZ,
-      data: "rstrui.exe",
-      option: "backup",
-    }
-  - !registryValue: {
-      path: 'HKCR\\DesktopBackground\\Shell\\LexBoosTRollback',
-      value: "Position",
-      type: REG_SZ,
-      data: "Bottom",
-      option: "backup",
-    }
-  - !registryValue: {
-      path: 'HKCR\\DesktopBackground\\Shell\\LexBoosTRollback\\command',
-      value: "",
-      type: REG_SZ,
-      data: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\\ProgramData\\LexBoosTOS\\Scripts\\ROLLBACK.ps1"',
-      option: "backup",
-    }
 
   # ============================================
   # PHASE 8: MISCELLANEOUS CONFIGURATION
@@ -382,18 +354,6 @@ actions:
       runas: currentUserElevated,
       wait: true,
       weight: 100,
-      onUpgrade: false,
-    }
-  - !status: {
-      status: "Cleaning Up Folders",
-      onUpgrade: false,
-    }
-  - !powerShell: {
-      command: '.\\Scripts\\DEL_WINOLD_INETPUB.PS1',
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
       onUpgrade: false,
     }
 

@@ -11,6 +11,11 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
     exit 0
 }
 
+# Ensure the HKU PSDrive exists (not always present in restricted PS sessions)
+if (-not (Get-PSDrive -Name HKU -ErrorAction SilentlyContinue)) {
+    New-PSDrive -Name HKU -PSProvider Registry -Root HKEY_USERS -Description "HKEY Users" | Out-Null
+}
+
 function Write-Log { param([string]$Status, [string]$Message); Write-Host "[$Status] $Message" }
 
 function Test-IsAMD3DVCache {

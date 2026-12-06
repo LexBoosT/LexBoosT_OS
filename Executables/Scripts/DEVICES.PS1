@@ -42,6 +42,7 @@ function Write-Log {
 }
 
 $HIGH_PERFORMANCE_GUID = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+$BALANCED_GUID         = "381b4222-f694-41f0-9685-ff5bb260df2e"
 
 # Cache system type detection (avoid multiple WMI calls)
 $script:IsLaptop = $null
@@ -49,7 +50,13 @@ $script:IsVM = $null
 
 function Get-CachedLaptopStatus {
     if ($null -eq $script:IsLaptop) {
-        $script:IsLaptop = Test-Laptop
+        # Single source of truth written by DETECT-DEVICE-PROFILE.PS1 (setup.yml).
+        $profileValue = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+        if ($null -ne $profileValue) {
+            $script:IsLaptop = ([int]$profileValue -eq 1)
+        } else {
+            $script:IsLaptop = Test-Laptop
+        }
     }
     return $script:IsLaptop
 }
@@ -105,11 +112,12 @@ function Set-SleepSettings {
     )
 
     if ($IsLaptop) {
-        Write-Log '+' "  Applying laptop sleep settings (lid=sleep, idle=10min, button=sleep)..."
+        # STANDBYIDLE is in SECONDS (600000 = ~7 days, the old value never slept).
+        Write-Log '+' "  Applying laptop sleep settings (lid=sleep, idle=30min AC / 15min battery, button=sleep)..."
         Invoke-PowerCfg "/setacvalueindex $SchemeGuid SUB_BUTTONS LIDACTION 1" | Out-Null
         Invoke-PowerCfg "/setdcvalueindex $SchemeGuid SUB_BUTTONS LIDACTION 1" | Out-Null
-        Invoke-PowerCfg "/setacvalueindex $SchemeGuid SUB_SLEEP STANDBYIDLE 600000" | Out-Null
-        Invoke-PowerCfg "/setdcvalueindex $SchemeGuid SUB_SLEEP STANDBYIDLE 600000" | Out-Null
+        Invoke-PowerCfg "/setacvalueindex $SchemeGuid SUB_SLEEP STANDBYIDLE 1800" | Out-Null
+        Invoke-PowerCfg "/setdcvalueindex $SchemeGuid SUB_SLEEP STANDBYIDLE 900" | Out-Null
         Invoke-PowerCfg "/setacvalueindex $SchemeGuid SUB_BUTTONS SLEEPBUTTON 1" | Out-Null
         Invoke-PowerCfg "/setdcvalueindex $SchemeGuid SUB_BUTTONS SLEEPBUTTON 1" | Out-Null
     } else {
@@ -169,6 +177,27 @@ function Test-IsAMD3DVCache {
     }
     catch {
         Write-Log '-' "Failed to detect AMD 3D V-Cache: $_"
+        return $false
+    }
+}
+
+# Dual-CCD X3D (7900X3D, 7950X3D, 9900X3D, 9950X3D, HX3D laptops): only one of the
+# two CCDs has the 3D V-Cache. The AMD 3D V-Cache driver keeps games on that CCD by
+# PARKING the other one while a game runs, so core parking must stay available.
+# Single-CCD X3D (5800X3D, 7800X3D, 9800X3D) have 8 cores and nothing to park.
+function Test-IsAMDDualCcdX3D {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param()
+
+    if (-not (Test-IsAMD3DVCache)) { return $false }
+    try {
+        $cores = [int](Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop |
+                       Measure-Object -Property NumberOfCores -Sum).Sum
+        return ($cores -gt 8)
+    }
+    catch {
+        Write-Log '-' "Failed to read core count for X3D CCD detection: $_"
         return $false
     }
 }
@@ -545,6 +574,22 @@ function Set-LexBoostPowerScheme {
 
     $schemeName = "LexBoosT Ultimate FPS+Latency"
 
+    # Dual-CCD X3D: the plan is built from Balanced (what AMD tunes the 3D V-Cache
+    # driver for) and the core parking min/max cores are NOT forced to 100 %, so the
+    # driver can park the frequency CCD during games.
+    $isDualCcdX3D = Test-IsAMDDualCcdX3D
+    $templateGuid = if ($isDualCcdX3D) { $BALANCED_GUID } else { $HIGH_PERFORMANCE_GUID }
+    $templateName = if ($isDualCcdX3D) { 'Balanced' } else { 'High Performance' }
+    $parkingSettings = @(
+        '0cc5b647-c1df-4637-891a-dec35c318583',   # core parking min cores
+        '0cc5b647-c1df-4637-891a-dec35c318584',   # core parking min cores (class 1)
+        'ea062031-0e34-4ff1-9b6d-eb1059334028',   # core parking max cores
+        'ea062031-0e34-4ff1-9b6d-eb1059334029'    # core parking max cores (class 1)
+    )
+    if ($isDualCcdX3D) {
+        Write-Log '+' "Dual-CCD AMD 3D V-Cache detected: plan based on Balanced, core parking left to the AMD 3D V-Cache driver"
+    }
+
     # Check if the LexBoosT plan already exists (by name in powercfg /list)
     $planList = powercfg /list 2>$null
     $existingLine = $planList | Where-Object { $_ -match [regex]::Escape($schemeName) }
@@ -559,12 +604,12 @@ function Set-LexBoostPowerScheme {
             return $false
         }
     } else {
-        # Duplicate the High Performance plan - powercfg returns the new GUID
-        $dupOutput = powercfg /duplicatescheme $HIGH_PERFORMANCE_GUID 2>$null
+        # Duplicate the template plan (High Performance, or Balanced on dual-CCD X3D) - powercfg returns the new GUID
+        $dupOutput = powercfg /duplicatescheme $templateGuid 2>$null
         $match = [regex]::Match($dupOutput, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
         if ($match.Success) {
             $lexGuid = $match.Value
-            Write-Log + "Created LexBoosT plan ($lexGuid) from High Performance template"
+            Write-Log + "Created LexBoosT plan ($lexGuid) from $templateName template"
         } else {
             Write-Log - "Failed to create plan"
             return $false
@@ -578,7 +623,12 @@ function Set-LexBoostPowerScheme {
     $applied = 0
     $failed  = 0
 
+    $isLaptopPlan = Get-CachedLaptopStatus
     foreach ($s in $settings) {
+        # Laptop: never force the battery screen brightness (user / ambient sensor decides).
+        if ($isLaptopPlan -and $s.Set -eq 'aded5e82-b909-4619-9949-f5d71dac0bcb') { continue }
+        # Dual-CCD X3D: never force core parking off (see $parkingSettings above).
+        if ($isDualCcdX3D -and $s.Set -in $parkingSettings) { continue }
         if ($null -ne $s.AC) {
             if (Invoke-PowerCfg "setacvalueindex $schemeGuid $($s.Sub) $($s.Set) $($s.AC)") { $applied++ } else { $failed++; Write-Log - ""AC failed: $($s.Sub)/$($s.Set)"" }
 
@@ -590,6 +640,78 @@ function Set-LexBoostPowerScheme {
     }
 
     Write-Log '+' "Applied $applied settings, $failed failed"
+
+    # Dual-CCD X3D: put the parking values of Balanced into the plan. Needed when the
+    # plan already existed (an older version built it from High Performance with
+    # parking forced off): skipping the entries above would leave those values in place.
+    # The last two hex values of "powercfg /query" are the current AC and DC indexes
+    # (language-independent, unlike the labels).
+    if ($isDualCcdX3D) {
+        $parkOk = 0
+        foreach ($setGuid in $parkingSettings) {
+            $q = (& powercfg.exe /query $BALANCED_GUID 54533251-82be-4824-96c1-47b60b740d00 $setGuid 2>$null) -join "`n"
+            if ($LASTEXITCODE -ne 0) { continue }   # setting not present on this PC
+            $hex = [regex]::Matches($q, '0x[0-9a-fA-F]{8}')
+            if ($hex.Count -lt 2) { continue }
+            $ac = [Convert]::ToInt32($hex[$hex.Count - 2].Value, 16)
+            $dc = [Convert]::ToInt32($hex[$hex.Count - 1].Value, 16)
+            & powercfg.exe /setacvalueindex $schemeGuid 54533251-82be-4824-96c1-47b60b740d00 $setGuid $ac 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { $parkOk++ }
+            & powercfg.exe /setdcvalueindex $schemeGuid 54533251-82be-4824-96c1-47b60b740d00 $setGuid $dc 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { $parkOk++ }
+        }
+        Write-Log '+' "Dual-CCD X3D: $parkOk core parking values taken from Balanced"
+    }
+
+    # ------------------------------------------------------------------
+    # LAPTOP BATTERY PROFILE
+    # The tables above are tuned for maximum performance. On a laptop the
+    # plug (AC) keeps that behaviour, but on battery (DC) Windows must be
+    # able to save power: low minimum CPU state, balanced EPP, efficient
+    # boost, parking allowed, screen/sleep timeouts, Wi-Fi/USB/PCIe power
+    # saving and integrated GPU preferred. The plan switches by itself when
+    # the charger is plugged in or removed.
+    # ------------------------------------------------------------------
+    if ($isLaptopPlan) {
+        Write-Log '+' 'Laptop detected: applying battery (DC) power-saving profile...'
+        $laptopOverrides = @(
+            # Processor: min state 5 %, EPP 50 (balanced), boost Efficient Enabled, parking allowed (min 10 % cores)
+            @{ Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='893dee8e-2bef-41e0-89c6-b55d0929964c'; AC=$null; DC=5 },
+            @{ Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='893dee8e-2bef-41e0-89c6-b55d0929964d'; AC=$null; DC=5 },
+            @{ Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='36687f9e-e3a5-4dbf-b1dc-15eb381c6863'; AC=$null; DC=50 },
+            @{ Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='36687f9e-e3a5-4dbf-b1dc-15eb381c6864'; AC=$null; DC=50 },
+            @{ Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='be337238-0d82-4146-a960-4f3749d470c7'; AC=$null; DC=3 },
+            @{ Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='0cc5b647-c1df-4637-891a-dec35c318583'; AC=$null; DC=10 },
+            @{ Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='0cc5b647-c1df-4637-891a-dec35c318584'; AC=$null; DC=10 },
+            @{ Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='5d76a2ca-e8c0-402f-a133-2158492d58ad'; AC=$null; DC=0 },
+            # Display off: 15 min on AC, 5 min on battery
+            @{ Sub='7516b95f-f776-4464-8c53-06167f40cc99'; Set='3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e'; AC=900; DC=300 },
+            # Sleep: 30 min on AC, 15 min on battery. Hibernate after 3 h on battery.
+            @{ Sub='238c9fa8-0aad-41ed-83f4-97be242c8f20'; Set='29f6c1db-86da-48c5-9fdb-f2b67b1f44da'; AC=1800; DC=900 },
+            @{ Sub='238c9fa8-0aad-41ed-83f4-97be242c8f20'; Set='9d7815a6-7ee4-497e-8888-515a05f02364'; AC=0; DC=10800 },
+            # Disk idle 10 min on battery
+            @{ Sub='0012ee47-9041-4b5d-9b77-535fba8b1442'; Set='6738e2c4-e8a5-4a42-b16a-e040e769756e'; AC=$null; DC=600 },
+            # Wi-Fi power saving: Medium on battery
+            @{ Sub='19cbb8fa-5279-450e-9fac-8a3d5fedd0c1'; Set='12bbebe6-58d6-4636-95bb-3217ef867c1a'; AC=$null; DC=2 },
+            # USB selective suspend enabled on battery
+            @{ Sub='2a737441-1930-4402-8d77-b2bebba308a3'; Set='48e6b7a6-50f5-4782-a5d4-53bb8f07e226'; AC=$null; DC=1 },
+            # PCIe ASPM: maximum power savings on battery
+            @{ Sub='501a4d13-42af-4429-9fd1-a8218c268e20'; Set='ee12f906-d277-404b-b6da-e5fa1a576df5'; AC=$null; DC=2 },
+            # Switchable dynamic graphics: optimize power savings on battery
+            @{ Sub='e276e160-7cb0-43c6-b20b-73f5dce39954'; Set='a1662ab2-9d34-4e53-ba8b-2639b9e20857'; AC=$null; DC=1 },
+            # Intel graphics power plan: balanced on battery
+            @{ Sub='c763b4ec-0e50-4b6b-9bed-2b92a6ee884e'; Set='7ec1751b-60ed-4588-afb5-9819d3d77d90'; AC=$null; DC=1 },
+            # Video playback quality bias: power saving on battery
+            @{ Sub='9596fb26-9850-41fd-ac3e-f7c3c00afd4b'; Set='10778347-1370-4ee0-8bbd-33bdacaade49'; AC=$null; DC=0 }
+        )
+        $lapOk = 0
+        foreach ($o in $laptopOverrides) {
+            # Quiet: a setting that does not exist on this hardware is simply skipped.
+            if ($null -ne $o.AC) { & powercfg.exe /setacvalueindex $schemeGuid $o.Sub $o.Set $o.AC 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { $lapOk++ } }
+            if ($null -ne $o.DC) { & powercfg.exe /setdcvalueindex $schemeGuid $o.Sub $o.Set $o.DC 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { $lapOk++ } }
+        }
+        Write-Log '+' "Battery profile: $lapOk values applied (missing settings on this hardware skipped)."
+    }
 
     # Rename the plan using powercfg /changename (no registry access needed)
     if (Invoke-PowerCfg "changename $schemeGuid `"$schemeName`"") {
@@ -733,15 +855,47 @@ function Set-DrivesConfiguration {
 
     try {
         $isSSD = $false
-        $diskDrive = Get-WmiObject -Class Win32_LogicalDisk -Filter "DeviceID='${systemDriveLetter}:'" -ErrorAction Stop |
-            ForEach-Object { $_.GetRelated('Win32_DiskPartition') } |
-            ForEach-Object { $_.GetRelated('Win32_DiskDrive') } |
-            Select-Object -First 1
-
-        if ($diskDrive) {
-            $model = [string]$diskDrive.Model + ' ' + [string]$diskDrive.Caption
-            $isSSD = $model -match 'SSD|NVMe|M\.2|Solid State|SATA SSD|PCIe SSD'
+        # Win32_DiskDrive.MediaType is a free-text string ("Fixed hard disk media"),
+        # not an SSD/HDD enum. The reliable source is Get-PhysicalDisk.MediaType
+        # (SSD / HDD / Unspecified). Resolve: OS partition -> disk -> physical disk
+        # matched by serial number. If ambiguous, skip media-specific tweaks.
+        $mediaType = $null
+        $busType   = $null
+        $diskModel = $null
+        try {
+            $osPartition = Get-Partition -DriveLetter $systemDriveLetter -ErrorAction Stop |
+                Select-Object -First 1
+            if ($osPartition) {
+                $osDisk = Get-Disk -Number $osPartition.DiskNumber -ErrorAction Stop
+                $busType   = [string]$osDisk.BusType
+                $diskModel = [string]$osDisk.FriendlyName
+                if ($osDisk.SerialNumber) {
+                    $physMatches = @(Get-PhysicalDisk -ErrorAction SilentlyContinue |
+                        Where-Object { $_.SerialNumber -and $_.SerialNumber -eq $osDisk.SerialNumber })
+                    if ($physMatches.Count -eq 1) {
+                        $mediaType = [string]$physMatches[0].MediaType
+                        if ([string]$physMatches[0].FriendlyName) { $diskModel = [string]$physMatches[0].FriendlyName }
+                    }
+                }
+            }
+        } catch {
+            Write-Log '-' "Disk resolution failed: $($_.Exception.Message)"
         }
+
+        if ($mediaType -eq 'SSD') {
+            $isSSD     = $true
+            $ssdReason = "physical disk MediaType=SSD (BusType=$busType, Model=$diskModel)"
+        }
+        elseif ($mediaType -eq 'HDD') {
+            $isSSD     = $false
+            $ssdReason = "physical disk MediaType=HDD (BusType=$busType, Model=$diskModel)"
+        }
+        else {
+            # Ambiguous: do not assume a media type, skip media-specific tweaks.
+            $isSSD     = $false
+            $ssdReason = "media type unknown (MediaType=$($mediaType), BusType=$busType, Model=$diskModel) - media-specific tweaks skipped"
+        }
+        Write-Log '+' "System disk: $ssdReason"
 
         if ($isSSD) {
             Write-Log '+' "SSD detected. Applying SSD optimizations..."
@@ -755,23 +909,18 @@ function Set-DrivesConfiguration {
 
             Write-Log '+' "SSD configuration completed."
         }
-        else {
+        elseif ($mediaType -eq 'HDD') {
             Write-Log '+' "HDD detected. Skipping SSD-specific optimizations."
         }
+        # Unknown media: the "media-specific tweaks skipped" line above is enough.
 
         Write-Log '+' "Optimizing system volume..."
         Optimize-Volume -DriveLetter $systemDriveLetter -ErrorAction SilentlyContinue
 
         Write-Log '+' "Configuring NTFS..."
-        try {
-            # USN Journal — disable change journal to reduce disk writes
-            fsutil usn deletejournal /d C: 2>$null | Out-Null
-            fsutil usn deletejournal /n C: 2>$null | Out-Null
-            Write-Log '+' "  USN Journal disabled on C:"
-        }
-        catch {
-            Write-Log '-' "Failed to disable USN Journal: $_"
-        }
+        # USN journal is KEPT: deleting it forced a full Windows Search re-index
+        # (more disk I/O, slower search) and broke backup/sync tools that rely on it,
+        # for no measurable gain. Windows recreates it anyway.
         try {
             # Keep NTFS metadata in non-paged pool (faster access, uses slightly more RAM)
             fsutil behavior set enablenonpagedntfs 1 2>$null | Out-Null
@@ -831,9 +980,8 @@ function Set-HibernationSettings {
     )
 
     if (-not $IsLaptop) {
-        # Hibernation kept enabled — required by CUDA/TensorRT for large contiguous memory allocations.
-        # Without hiberfil.sys as a memory reserve, OOM errors manifest as "invalid wheel" during pip install.
-        Write-Log '+' "Hibernation kept enabled for desktop (required for CUDA/TensorRT memory reservations)."
+        # Hibernation kept enabled on desktop: it backs Fast Startup (HiberbootEnabled = faster cold boot).
+        Write-Log '+' "Hibernation kept enabled for desktop (Fast Startup)."
 
         $hibernationSettings = @(
             @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'HiberbootEnabled'; Value = 1 },
@@ -846,14 +994,17 @@ function Set-HibernationSettings {
         }
     }
     else {
-        Write-Log '+' 'Reducing hibernation file size for laptop system...'
+        # Laptop: FULL hibernation file. A "reduced" file only supports Fast Startup and
+        # removes real hibernation, so a laptop left asleep on battery drained to 0 %.
+        # The battery profile hibernates after 3 h of sleep on battery (DEVICES.PS1 power plan).
+        Write-Log '+' 'Laptop: enabling full hibernation (hibernate after long sleep on battery)...'
         try {
-            powercfg /h /type reduced | Out-Null
-            if ($LASTEXITCODE -ne 0) { Write-Log '-' ('powercfg /h /type reduced failed (exit ' + $LASTEXITCODE + '), falling back to reduced size...') }
-            powercfg hibernate size 0 | Out-Null
+            powercfg /hibernate on | Out-Null
+            powercfg /h /type full | Out-Null
+            if ($LASTEXITCODE -ne 0) { Write-Log '-' ('powercfg /h /type full failed (exit ' + $LASTEXITCODE + ')') }
         }
         catch {
-            Write-Log '-' ('Reduced hibernation file size failed: ' + $_)
+            Write-Log '-' ('Hibernation configuration failed: ' + $_)
         }
     }
 }
@@ -1058,7 +1209,6 @@ function Set-DesktopPowerOptimizations {
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'ThermalTelemetryVerbosity'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'CoalescingFlushInterval'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'PowerSettingProfile'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'Win32CalloutWatchdogBugcheckEnabled'; Value = 1 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel'; Name = 'PowerOffFrozenProcessors'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device'; Name = 'IdlePowerMode'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device'; Name = 'DisableDSTThrottle'; Value = 1 },
@@ -1083,13 +1233,11 @@ function Set-DesktopPowerOptimizations {
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\NDIS\Parameters'; Name = 'DebugLoggingMode'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\NDIS\Parameters'; Name = 'DisableNDISWatchDog'; Value = 1 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\NDIS\Parameters'; Name = 'DirectedMacForNapsEnabled'; Value = 0 }
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\I/O System'; Name = 'IoAllowLoadCrashDumpDriver'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'IdleScanInterval'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'WatchdogSleepTimeout'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'WatchdogResumeTimeout'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'SleepStudyDeviceAccountingLevel'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager'; Name = 'SelfHealingEnabled'; Value = 0 }
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager'; Name = 'VirtualizationEnabled'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager'; Name = 'BugcheckRecoveryEnabled'; Value = 0 }
     )
 
@@ -1103,6 +1251,14 @@ function Set-DesktopPowerOptimizations {
     foreach ($setting in $desktopPowerSettings) {
         Set-RegistryValue -Path $setting.Path -Name $setting.Name -Type DWORD -Value $setting.Value
     }
+
+    # Cleanup of values written by older versions (upgrade path):
+    #  - IoAllowLoadCrashDumpDriver=0 prevented any crash dump (CrashDumpEnabled=2 is set)
+    #  - Win32CalloutWatchdogBugcheckEnabled=1 turned a hang into a blue screen
+    #  - Configuration Manager VirtualizationEnabled=0 broke legacy installers (UAC registry virtualization)
+    Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\I/O System' -Name 'IoAllowLoadCrashDumpDriver' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name 'Win32CalloutWatchdogBugcheckEnabled' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager' -Name 'VirtualizationEnabled' -ErrorAction SilentlyContinue
 
     # POLICY 2026 (USB stock): USB LPM / hub LPM disabling removed - USB left stock.
 
@@ -1134,28 +1290,10 @@ function Set-DesktopPowerOptimizations {
         Write-Log '-' "Failed to block SleepStudy permissions: $_"
     }
 
-    # AMD GUARD (2026-09-04): disabling DMA remapping (AMD-Vi/IOMMU) destabilizes AMD
-    # DMA routing (NVMe/PCIe/GPU) and triggers DPC_WATCHDOG_VIOLATION (0x133) at boot
-    # on AMD platforms (R5 5600 + RX 6600). Skipped on AMD.
-    $isAMDForDma = $false
-    try { $isAMDForDma = ((Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1).Name) -match 'AMD' } catch { }
-    if ($isAMDForDma) {
-        Write-Log '-' "AMD CPU detected: skipping DMA remapping disable (AMD-Vi/IOMMU critical - 0x133 boot crash risk)."
-    } else {
-        Write-Log ''+'' "Disabling DMA remapping on all services..."
-        try {
-            $dmaKeys = reg query "HKLM\SYSTEM\CurrentControlSet\Services" /s /f "DmaRemappingCompatible" 2>$null |
-                Select-String 'HKEY_.*\\Services\\' |
-                ForEach-Object { $_.Line.Trim() }
-            foreach ($key in $dmaKeys) {
-                reg add "$key" /v "DmaRemappingCompatible" /t REG_DWORD /d 0 /f 2>$null | Out-Null
-            }
-            Write-Log ''+'' "[+] DMA remapping disabled (desktop only)"
-        }
-        catch {
-            Write-Log '-' "Failed to disable DMA remapping: $_"
-        }
-    }
+    # DMA remapping (Kernel DMA Protection / IOMMU) is LEFT AT DRIVER DEFAULTS.
+    # Forcing DmaRemappingCompatible=0 on every service removed a hardware security
+    # boundary for no measurable latency gain on current platforms, and was already
+    # known to crash AMD systems at boot (0x133).
 
     Write-Log '+' "Desktop power optimizations completed."
 }
@@ -1193,8 +1331,14 @@ function Set-BcdOptimizations {
 
     Write-Log '+' "Configuring BCD boot optimizations..."
     $skipOptimizations = Test-IsAMDCPU
+    $isLaptopBcd = Get-CachedLaptopStatus
 
-    if (-not $skipOptimizations) {
+    if ($isLaptopBcd) {
+        # Laptop: dynamic tick saves idle power; disabling it costs battery for no measurable gain.
+        Write-Log '-' "Laptop detected: skipping disabledynamictick (battery drain)."
+        bcdedit /deletevalue disabledynamictick 2>$null | Out-Null
+    }
+    elseif (-not $skipOptimizations) {
         Write-Log '+' "Disabling dynamic tick for maximum timer precision..."
         bcdedit /deletevalue useplatformclock 2>$null | Out-Null
         bcdedit /deletevalue useplatformtick  2>$null | Out-Null
@@ -1237,21 +1381,9 @@ function Set-NtfsConfiguration {
     fsutil behavior set disablelastaccess 1       | Out-Null
     fsutil behavior set quotanotify 86400         | Out-Null
 
-    # === Disk power ===
-    # Only apply power settings for GUIDs that exist in the current scheme
-    $diskSubSettings = @(
-        '0b2d69d7-a2a1-449c-9680-f91c70521c60',
-        'dab60367-53fe-4f59-828b-ccb42464c0ad',
-        'd639518a-e56d-4345-8af2-b9f32fb26109',
-        'd3d55efd-c1bd-4242-8af08-3362b6389142',
-        '25dfa149-5dd1-4736-b5ab-e8a37b5b8187'
-    )
-    foreach ($guid in $diskSubSettings) {
-        $queryResult = powercfg -query SCHEME_CURRENT SUB_DISK $guid 2>&1 | Out-String
-        if ($queryResult -match 'Power Setting GUID') {
-            powercfg -setacvalueindex SCHEME_CURRENT SUB_DISK $guid 0 2>$null | Out-Null
-        }
-    }
+    # Disk power settings are now part of the LexBoosT power plan itself
+    # (Set-LexBoostPowerScheme, AC/DC values). The old block here used invalid GUIDs
+    # and targeted the plan that was active BEFORE the LexBoosT plan existed.
 
     Write-Log '+' "NTFS and disk power configuration completed."
 }
@@ -1262,7 +1394,11 @@ function Set-MobileSyncOptimizations {
 
     Write-Log '+' "Configuring mobile sync / disk HIPM-DIPM and write cache..."
 
-    foreach ($prop in @('EnableHIPM', 'EnableDIPM', 'EnableHDDParking')) {
+    # SATA link power management (HIPM/DIPM) and HDD parking: disabled on DESKTOP only.
+    # On a laptop they save real battery power, so the Windows defaults are kept.
+    $hipmProps = if (Get-CachedLaptopStatus) { @() } else { @('EnableHIPM', 'EnableDIPM', 'EnableHDDParking') }
+    if ((Get-CachedLaptopStatus)) { Write-Log '-' 'Laptop detected: SATA HIPM/DIPM left at Windows defaults (battery).' }
+    foreach ($prop in $hipmProps) {
         $keys = reg query "HKLM\SYSTEM\CurrentControlSet\Services" /s /f "$prop" 2>$null |
             Select-String -Pattern '^HKEY'
         foreach ($key in $keys) {
@@ -1310,7 +1446,10 @@ function Set-MobileSyncOptimizations {
     foreach ($enumKey in $enumKeys) {
         $diskPath = Join-Path $enumKey.Line.Trim() 'Device Parameters\Disk'
         reg add "$diskPath" /v UserWriteCacheSetting /t REG_DWORD /d 1 /f | Out-Null
-        reg add "$diskPath" /v CacheIsPowerProtected /t REG_DWORD /d 1 /f | Out-Null
+        # CacheIsPowerProtected=1 ("turn off write-cache buffer flushing") is NOT set anymore:
+        # it tells Windows the disk cache is battery-backed and skips flushes, which can
+        # corrupt files on a power cut or a crash. Removed on upgrade too.
+        reg delete "$diskPath" /v CacheIsPowerProtected /f 2>$null | Out-Null
     }
 
     Write-Log '+' "Mobile sync configuration completed."
@@ -1380,13 +1519,23 @@ function Set-RegistryPowerTweaks {
         Set-RegistryValue -Path $powerBase -Name 'PlatformAoAcOverride' -Type DWORD -Value 0
         Set-RegistryValue -Path $powerBase -Name 'PlatformRoleOverride' -Type DWORD -Value 0
     }
-    Set-RegistryValue -Path $powerBase -Name 'DisableInboxPepGeneratedConstraints' -Type DWORD -Value 1
     Set-RegistryValue -Path $powerBase -Name 'EnforceAusterityMode' -Type DWORD -Value 0
     Set-RegistryValue -Path $powerBase -Name 'EventProcessorEnabled' -Type DWORD -Value 0
     Set-RegistryValue -Path $powerBase -Name 'FxAccountingTelemetryDisabled' -Type DWORD -Value 1
-    Set-RegistryValue -Path $powerBase -Name 'HeteroMultiClassParkingEnabled' -Type DWORD -Value 0
-    Set-RegistryValue -Path $powerBase -Name 'IdleProcessorsRequireQosManagement' -Type DWORD -Value 0
     Set-RegistryValue -Path $powerBase -Name 'ThermalTelemetryVerbosity' -Type DWORD -Value 0
+
+    # Desktop only: these keep cores / the package / the platform out of their low-power
+    # states. On a laptop they cost battery (and DisableInboxPepGeneratedConstraints can
+    # stop Modern Standby from reaching its lowest state), so they are removed there.
+    $desktopOnlyPower = @('DisableInboxPepGeneratedConstraints', 'HeteroMultiClassParkingEnabled', 'IdleProcessorsRequireQosManagement')
+    if ($isDesktop) {
+        Set-RegistryValue -Path $powerBase -Name 'DisableInboxPepGeneratedConstraints' -Type DWORD -Value 1
+        Set-RegistryValue -Path $powerBase -Name 'HeteroMultiClassParkingEnabled' -Type DWORD -Value 0
+        Set-RegistryValue -Path $powerBase -Name 'IdleProcessorsRequireQosManagement' -Type DWORD -Value 0
+    } else {
+        foreach ($n in $desktopOnlyPower) { Remove-ItemProperty -Path $powerBase -Name $n -ErrorAction SilentlyContinue }
+        Write-Log '-' 'Laptop: package/core idle and PEP constraints left at Windows defaults (battery).'
+    }
 
     # === Power\EnergyEstimation\TaggedEnergy ===
     $taggedEnergy = "$powerBase\EnergyEstimation\TaggedEnergy"
@@ -1396,7 +1545,11 @@ function Set-RegistryPowerTweaks {
     Set-RegistryValue -Path $taggedEnergy -Name 'TelemetryMaxTagPerApplication' -Type DWORD -Value 0
 
     # === Session Manager\Throttle ===
-    Set-RegistryValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Throttle' -Name 'PerfEnablePackageIdle' -Type DWORD -Value 0
+    if ($isDesktop) {
+        Set-RegistryValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Throttle' -Name 'PerfEnablePackageIdle' -Type DWORD -Value 0
+    } else {
+        Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Throttle' -Name 'PerfEnablePackageIdle' -ErrorAction SilentlyContinue
+    }
 
     # === Processor power management ===
     # REMOVED (audit): CPPCEnable=0 + AllowPepPerfStates=0 coupaient la gestion moderne
@@ -1411,8 +1564,12 @@ function Set-RegistryPowerTweaks {
 
     # === PCIe ASPM ===
     # AMD GUARD (2026-09-04): ASPMOptOut=1 overrides kernel PCIe ASPM; destabilizes AMD boot. Skipped on AMD.
-    if (-not ((Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).Name -match 'AMD')) {
+    # Laptop: ASPMOptOut=1 disabled PCIe link power management even on battery (it overrides
+    # the power plan's DC ASPM setting). Desktop only; removed on laptops.
+    if ($isDesktop -and -not ((Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).Name -match 'AMD')) {
         Set-RegistryValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\pci\Parameters' -Name 'ASPMOptOut' -Type DWORD -Value 1
+    } elseif (-not $isDesktop) {
+        Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\pci\Parameters' -Name 'ASPMOptOut' -ErrorAction SilentlyContinue
     }
 
     # === Schedule (RPC over scheduler) ===
@@ -1451,7 +1608,13 @@ function Set-RegistryPowerTweaks {
     }
 
     # === Storage / NVMe ===
-    Set-RegistryValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Storage' -Name 'StorageD3InModernStandby' -Type DWORD -Value 0
+    # StorageD3InModernStandby=0 kept the NVMe powered during Modern Standby: a laptop lost
+    # battery while asleep. Desktop only (no Modern Standby battery concern).
+    if ($isDesktop) {
+        Set-RegistryValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Storage' -Name 'StorageD3InModernStandby' -Type DWORD -Value 0
+    } else {
+        Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Storage' -Name 'StorageD3InModernStandby' -ErrorAction SilentlyContinue
+    }
     $stornvme = 'HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device'
     if (-not (Test-Path $stornvme)) { New-Item -Path $stornvme -Force | Out-Null }
     Set-RegistryValue -Path $stornvme -Name 'DisableDSTThrottle' -Type DWORD -Value 1

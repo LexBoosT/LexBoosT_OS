@@ -71,7 +71,7 @@ try {
         }
     }
 
-    Get-Service | Where-Object { $_.Name -match "^(UserDataSvc|ContactDataSvc|OneSyncSvc|PimIndexMaintenanceSvc|UnistoreSvc)_" } | Stop-Service -Force -ErrorAction SilentlyContinue
+    Get-Service | Where-Object { $_.Name -match "^(UserDataSvc|ContactDataSvc|OneSyncSvc|PimIndexMaintenanceSvc|UnistoreSvc|MessagingService)_" } | Stop-Service -Force -ErrorAction SilentlyContinue
 
     Write-Log '+' 'User data sync stack has been neutralized.'
 } catch {

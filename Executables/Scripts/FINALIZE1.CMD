@@ -38,34 +38,12 @@ echo ================================================
 echo SYSTEM OPTIMIZATIONS
 echo ================================================
 
-:: SSD optimization
-echo [+] SSD optimization...
-set "diskDrive="
-for /f "delims=" %%a in ('PowerShell -NoP -C "try { $driveLetter = $env:SystemDrive.Substring(0,1); $disk = Get-Disk -Number (Get-Partition -DriveLetter $driveLetter).DiskNumber; $physicalDisk = Get-PhysicalDisk -SerialNumber $disk.SerialNumber.TrimStart(); $physicalDisk.MediaType } catch { 'HDD' }" 2^>nul') do (
-    set "diskDrive=%%a"
-)
-
-if /i "!diskDrive!" == "SSD" (
-    echo [+] SSD detected, applying optimizations...
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\1" /v "IdleExitEnergyMicroJoules" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\1" /v "IdleExitLatencyMs" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\1" /v "IdlePowerMw" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\1" /v "IdleTimeLengthMs" /t REG_DWORD /d "4294967295" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\2" /v "IdleExitEnergyMicroJoules" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\2" /v "IdleExitLatencyMs" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\2" /v "IdlePowerMw" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\2" /v "IdleTimeLengthMs" /t REG_DWORD /d "4294967295" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\3" /v "IdleExitEnergyMicroJoules" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\3" /v "IdleExitLatencyMs" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\3" /v "IdlePowerMw" /t REG_DWORD /d "0" /f >nul 2>&1
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\Storage\SSD\IdleState\3" /v "IdleTimeLengthMs" /t REG_DWORD /d "4294967295" /f >nul 2>&1
-) else (
-    echo [+] HDD detected, ignored optimizations...
-)
+:: (SSD EnergyEstimation IdleState values removed: they only feed the battery
+:: energy estimator, they never changed SSD behaviour or latency.)
 
 :: Boot configuration & branding
 echo [+] Boot configuration...
-bcdedit /set {current} description "LexBoosT OS 26.10.1" >nul 2>&1
+bcdedit /set {current} description "LexBoosT OS 26.12" >nul 2>&1
 label LexBoosT_OS >nul 2>&1
 
 :: Disable search indexing on non-system drives (reduces I/O micro-stutters during gaming)
@@ -114,10 +92,11 @@ reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsof
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Superfetch/PfApLog" /v Enable /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Superfetch/StoreLog" /v Enable /t REG_DWORD /d 0 /f >nul 2>&1
 
-:: disable device health attestation
-echo [+] Disable device health attestation
-reg add "HKLM\SOFTWARE\Policies\Microsoft\DeviceHealthAttestationService" /v EnableDeviceHealthAttestationService /t REG_DWORD /d 0 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\DeviceHealthAttestationService" /v EnableDeviceHealthAttestationService /t REG_DWORD /d 0 /f >nul 2>&1
+:: NOTE: DeviceHealthAttestationService (EnableDeviceHealthAttestationService)
+:: is intentionally NOT disabled here anymore. Disabling it broke TPM/COD
+:: attestation on Playbook-based images (no EK certificates exposed, empty TPM
+:: intermediate CA cache, AIK enrollment 404). TPM provisioning/attestation
+:: must be preserved, separately from telemetry tweaks.
 
 :: disable font providers
 echo [+] Disable font providers

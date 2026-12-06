@@ -14,7 +14,21 @@ if ($ngenTasks) {
     }
 }
 
-Start-Process PowerShell -Verb RunAs -ArgumentList "-Command `"New-Item -Path '$env:windir\System32\systemlive' -ItemType File -Force`""
+$systemLive = Join-Path $env:windir 'System32\systemlive'
+try {
+    New-Item -Path $systemLive -ItemType File -Force -ErrorAction Stop | Out-Null
+} catch {
+    Start-Process PowerShell -Verb RunAs -Wait -ArgumentList "-Command `"New-Item -Path '$systemLive' -ItemType File -Force`""
+}
+
+# Compile everything .NET Framework has queued (installer / update leftovers), 64-bit and
+# 32-bit: .NET apps (and PowerShell) start faster on first launch.
+foreach ($fw in @("$env:windir\Microsoft.NET\Framework64\v4.0.30319\ngen.exe", "$env:windir\Microsoft.NET\Framework\v4.0.30319\ngen.exe")) {
+    if (Test-Path $fw) {
+        Write-Log '+' "Running '$fw executeQueuedItems'"
+        & $fw executeQueuedItems /nologo /silent | Out-Null
+    }
+}
 
 # Credits to https://stackoverflow.com/users/9898643/theo
 $env:PATH = [Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()

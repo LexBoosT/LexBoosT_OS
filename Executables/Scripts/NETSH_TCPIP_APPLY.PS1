@@ -39,8 +39,10 @@ Invoke-WithTimeout -ScriptBlock { netsh int tcp set global chimney=disabled 2>$n
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global netdma=disabled 2>$null } -TimeoutSec 3 -Description 'netdma=disabled'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global nonsackrttresiliency=disabled 2>$null } -TimeoutSec 3 -Description 'nonsackrttresiliency=disabled'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global autotuninglevel=normal 2>$null } -TimeoutSec 3 -Description 'autotuninglevel=normal'
-Invoke-WithTimeout -ScriptBlock { netsh int tcp set global congestionprovider=ctcp 2>$null } -TimeoutSec 3 -Description 'congestionprovider=ctcp'
-Invoke-WithTimeout -ScriptBlock { netsh int tcp set global initialRTO=2000 2>$null } -TimeoutSec 3 -Description 'initialRTO=2000'
+# congestionprovider=ctcp removed: Windows 11 uses CUBIC (better on modern links) and the
+# global switch is ignored on current builds anyway.
+# initialRTO back to the Windows value (2000 ms doubled the wait before the first retransmission).
+Invoke-WithTimeout -ScriptBlock { netsh int tcp set global initialRTO=1000 2>$null } -TimeoutSec 3 -Description 'initialRTO=1000'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global rsc=disabled 2>$null } -TimeoutSec 3 -Description 'rsc=disabled'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global timestamps=disabled 2>$null } -TimeoutSec 3 -Description 'timestamps=disabled'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global maxsynretransmissions=4 2>$null } -TimeoutSec 3 -Description 'maxsynretransmissions=4'

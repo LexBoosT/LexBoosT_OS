@@ -2,7 +2,8 @@
 {
 	priority=1
 	exclude.where = !process.is_explorer
-	showdelay = 200
+	// showdelay removed: it forced MenuShowDelay to 200 ms while the menu was
+	// open (slow submenus). The system value (0) is now used as is.
 	// Options to allow modification of system items
 	modify.remove.duplicate=1
 	tip.enabled=true

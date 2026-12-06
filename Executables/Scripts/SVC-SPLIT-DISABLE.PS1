@@ -3,36 +3,34 @@
 # ============================================================
 # SVC-SPLIT-DISABLE.PS1
 #
-# Single source of truth for the "service host splitting" logic
-# (SvcHostSplitDisable). SELECTIVE logic with the protected
-# service set (Xbox/NVIDIA/VM).
+# Single source of truth for service host (svchost) grouping.
+#
+# Since Windows 10 1703, every service runs in its OWN svchost.exe when
+# the PC has more than 3.5 GB of RAM (60-90 svchost processes). Raising
+# SvcHostSplitThresholdInKB above the installed RAM makes Windows group
+# services back by service group: ~20-30 svchost instead, less RAM used
+# and fewer processes to schedule.
+#
+# Trade-off: if one service crashes, the other services of its group
+# restart with it. Not applied inside a virtual machine (keeps the
+# Hyper-V / VMware integration services isolated).
 #
 # Behavior:
-#   1. REMOVES SvcHostSplitDisable on the full $RmvList
-#      (60 services) -> undoes the old "group everything in svchost" tweak.
-#   2. If total RAM is < $RamLimitGb (default 8 GB):
-#      creates SvcHostSplitDisable = 1 (DWord) on the reduced
-#      $ApplyList (36 services), skipping the protected services.
-#      (machines with >= 8 GB don't need the regrouping)
-#
-# PROTECTED SERVICES ($Exclude): Xbox/GameBar, NVIDIA/GPU and
-# VM/Hyper-V integration services NEVER receive SvcHostSplitDisable=1
-# (do not merge these services into the main svchost,
-# risk of breaking the GPU / the VM).
+#   1. REMOVES the old per-service SvcHostSplitDisable values (previous
+#      versions grouped a selected list only when RAM < 8 GB): the global
+#      threshold below replaces them.
+#   2. Sets SvcHostSplitThresholdInKB = installed RAM + 1 GB (in KB).
+#      Takes effect after the reboot that ends the installation.
 #
 # Called by services.yml (Phase 3), elevated (runas: currentUserElevated).
 # ============================================================
 
-[CmdletBinding()]
-param (
-    [int]$RamLimitGb = 8
-)
-
 $ErrorActionPreference = 'Continue'
 
 $regBase = 'HKLM:\SYSTEM\CurrentControlSet\Services\'
+$controlKey = 'HKLM:\SYSTEM\CurrentControlSet\Control'
 
-# --- RmvList (60 services): SvcHostSplitDisable is ALWAYS removed here ---
+# Services that older versions may have tagged with SvcHostSplitDisable
 $RmvList = @(
     'DisplayEnhancementService', 'PcaSvc', 'WdiSystemHost', 'WdiServiceHost',
     'AudioEndpointBuilder', 'DeviceAssociationService', 'NcbService', 'StorSvc',
@@ -47,28 +45,12 @@ $RmvList = @(
     'WbioSrvc', 'TabletInputService', 'WlanSvc', 'Wecsvc', 'wscsvc'
 )
 
-# --- ApplyList (36 services): =1 is created here only if RAM < limit ---
-$ApplyList = @(
-    'DisplayEnhancementService', 'PcaSvc', 'WdiSystemHost', 'WdiServiceHost',
-    'DeviceAssociationService', 'NcbService', 'StorSvc', 'TrkWks', 'Appinfo',
-    'Schedule', 'TokenBroker', 'UsoSvc', 'WpnService', 'iphlpsvc', 'nsi',
-    'WinHttpAutoProxySvc', 'TimeBrokerSvc', 'lmhosts', 'FontCache', 'wscsvc',
-    'netprofm', 'SstpSvc', 'DispBrokerDesktopSvc', 'CDPSvc', 'EventSystem',
-    'LicenseManager', 'SystemEventsBroker', 'ClipSVC', 'camsvc', 'FDResPub',
-    'SSDPSRV', 'CoreMessagingRegistrar', 'NcdAutoSetup', 'bthserv', 'WbioSrvc',
-    'Wecsvc'
-)
-
-# --- PROTECTED SERVICES: never SvcHostSplitDisable=1 ---
-# Xbox/GameBar, NVIDIA/GPU, VM/Hyper-V integration. Case-insensitive regex.
-$Exclude = 'Xbl|Xbox|NV|NVIDIA|NvContainer|NvTelemetry|NVDisplay|vmic|vmms|vmcompute|HvHost|nvspwmi|vmwp'
-
-Write-Host ('[1/2] Removing SvcHostSplitDisable from the full list ({0} services)...' -f $RmvList.Count)
+Write-Host ('[1/2] Removing per-service SvcHostSplitDisable values ({0} services)...' -f $RmvList.Count)
 $removed = 0
 foreach ($svc in $RmvList) {
     $path = $regBase + $svc
     try {
-        if (Test-Path $path) {
+        if ((Test-Path $path) -and ($null -ne (Get-ItemProperty -Path $path -Name 'SvcHostSplitDisable' -ErrorAction SilentlyContinue))) {
             Remove-ItemProperty -Path $path -Name 'SvcHostSplitDisable' -ErrorAction Stop
             $removed++
         }
@@ -76,34 +58,32 @@ foreach ($svc in $RmvList) {
 }
 Write-Host ('      {0} values removed' -f $removed)
 
-# Reading RAM
-$memgb = 0
+# Virtual machine: keep Windows' default splitting (integration services isolated)
+$isVM = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsVM' -ErrorAction SilentlyContinue).IsVM
+if ($null -ne $isVM -and [int]$isVM -eq 1) {
+    Remove-ItemProperty -Path $controlKey -Name 'SvcHostSplitThresholdInKB' -ErrorAction SilentlyContinue
+    Write-Host '[2/2] Virtual machine: svchost grouping skipped (Windows default kept)'
+    exit 0
+}
+
+# Installed RAM in KB (+ 1 GB margin so the threshold is always above the RAM)
+$ramKB = 0
 try {
-    $memgb = [math]::Round( (Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue).TotalPhysicalMemory / 1GB, 2)
+    $ramBytes = (Get-CimInstance -ClassName Win32_PhysicalMemory -ErrorAction Stop | Measure-Object -Property Capacity -Sum).Sum
+    if (-not $ramBytes) { $ramBytes = (Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory }
+    $ramKB = [math]::Ceiling($ramBytes / 1KB)
 } catch {
     Write-Host ('      (unable to read RAM: ' + $_.Exception.Message + ')')
 }
 
-if ($memgb -lt $RamLimitGb) {
-    Write-Host ('[2/2] RAM = {0} GB (< {1}): applying SvcHostSplitDisable=1 on the reduced list ({2} services)...' -f $memgb, $RamLimitGb, $ApplyList.Count)
-    $applied = 0
-    $skipped = 0
-    foreach ($svc in $ApplyList) {
-        if ($svc -match $Exclude) {
-            $skipped++
-            Write-Host ('      ! {0} excluded (Xbox/NVIDIA/VM protection)' -f $svc)
-            continue
-        }
-        $path = $regBase + $svc
-        try {
-            if (Test-Path $path) {
-                Set-ItemProperty -Path $path -Name 'SvcHostSplitDisable' -Value 1 -Type DWord
-                $applied++
-            }
-        } catch { }
-    }
-    Write-Host ('      {0} applied, {1} excluded' -f $applied, $skipped)
+if ($ramKB -le 0) {
+    Write-Host '[2/2] RAM unknown: svchost grouping not applied'
+    exit 0
 }
-else {
-    Write-Host ('[2/2] RAM = {0} GB (>= {1}): no SvcHostSplitDisable to apply (regrouping unnecessary)' -f $memgb, $RamLimitGb)
-}
+
+$thresholdKB = [math]::Min([double]$ramKB + 1048576, [double][uint32]::MaxValue)
+# Write as a DWORD (bit pattern of the unsigned value)
+$dword = [BitConverter]::ToInt32([BitConverter]::GetBytes([uint32]$thresholdKB), 0)
+Set-ItemProperty -Path $controlKey -Name 'SvcHostSplitThresholdInKB' -Value $dword -Type DWord -Force
+Write-Host ('[2/2] SvcHostSplitThresholdInKB = {0} KB (RAM {1:N1} GB): services grouped by svchost group after reboot' -f [uint32]$thresholdKB, ($ramKB / 1MB))
+exit 0

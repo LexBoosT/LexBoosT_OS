@@ -46,6 +46,10 @@ actions:
   - !service: { name: 'pcasvc', operation: change, startup: 4 }
   - !service: { name: 'uhssvc', operation: change, startup: 4 }
   - !service: { name: 'PcaSvc', operation: change, startup: 4 }
+  # Program Compatibility Assistant fully off: if PcaSvc starts once (e.g. after an update)
+  # it re-enables its patch task. The policy keeps it off. The compatibility engine itself
+  # (shims for old games/apps) is NOT affected.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisablePCA', type: REG_DWORD, data: '1'}
 
   # ============================================
   # XBOX & GAMING
@@ -268,9 +272,11 @@ actions:
   - !service: { name: 'WSAIFabricSvc', operation: change, startup: 4 }
   - !service: { name: 'MicrosoftCopilotElevationService', operation: change, startup: 4 }
   # ============================================
-  # AMD PPM PROVISIONING DRIVER (chipset) - force en Automatique
-  #   Necessaire a la gestion power/CPPC du chipset AMD et a la repartition
-  #   jeu -> CCD 3D (X3D). Ne pas desactiver (fix lag / boost Ryzen).
+  # AMD CRASH DEFENDER (amdfendr / amdfendrmgr, installed by the AMD GPU driver)
+  #   Kept Automatic (AMD default): it recovers the display driver after a GPU
+  #   timeout instead of a black screen. Note: this is NOT the AMD PPM provisioning
+  #   / 3D V-Cache driver (those come with the AMD chipset package and are left at
+  #   their defaults).
   # ============================================
   - !service: { name: 'amdfendr', operation: change, startup: 2 }
   - !service: { name: 'amdfendrmgr', operation: change, startup: 2 }
@@ -298,10 +304,7 @@ actions:
   - !service: { name: 'vmicvss', operation: change, startup: 3 }
   - !service: { name: 'vmvss', operation: change, startup: 3 }
 
-  # SvcHostSplitDisable : SELECTIVE logic (from the playbook's original tweak) :
-  # SVC-SPLIT-DISABLE.PS1 removes =1 on the full list (60 services),
-  # then if RAM < 8 GB re-applies =1 on the reduced list (36 services),
-  # skipping the protected services (Xbox/GameBar, NVIDIA/GPU, VM).
-  # Single source of truth in the playbook : the network finalize step no longer touches this registry.
+  # svchost grouping (SvcHostSplitThresholdInKB > RAM): ~20-30 svchost instead of 60-90.
+  # Skipped inside a VM. Single source of truth: SVC-SPLIT-DISABLE.PS1.
   - !powerShell: {command: '.\\Scripts\\SVC-SPLIT-DISABLE.PS1', exeDir: true, runas: currentUserElevated, wait: true}
 

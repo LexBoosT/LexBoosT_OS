@@ -4,17 +4,6 @@ description: Post-finalization utility scripts for LexBoosT OS NexT
 privilege: TrustedInstaller
 actions:
   # ============================================
-  # DEPLOY ROLLBACK SCRIPT (copies ROLLBACK.PS1 to %ProgramData%\LexBoosTOS\Scripts
-  # and registers the desktop context menu entry "Restore LexBoosT OS Backup")
-  # ============================================
-  - !status: {status: 'Deploying Rollback'}
-  - !run:
-      exeDir: true
-      exe: 'powershell.exe'
-      args: '-NoProfile -ExecutionPolicy Bypass -File ".\Scripts\DEPLOY-ROLLBACKSCRIPT.PS1"'
-      wait: true
-
-  # ============================================
   # POWER: EXTRAS (desktop hibernate off + AC timers)
   # NOTE: power.yml values are applied first; POWER-EXTRAS.PS1 applies additional
   # desktop-only hibernate/sleep tweaks that complement (not override) the YML.
@@ -26,6 +15,12 @@ actions:
       args: '-NoProfile -ExecutionPolicy Bypass -File ".\Scripts\POWER-EXTRAS.PS1"'
       wait: true
 
+
+  # ============================================
+  # Optional features (playbook.conf "Optional features" page)
+  # ============================================
+  - !task: {path: 'Tasks\features\phonelink.yml', option: 'phonelink'}
+  - !task: {path: 'Tasks\features\hvci-off.yml', option: 'hvci-off'}
 
   # ============================================
   # Install Browser(s)
@@ -64,21 +59,6 @@ actions:
       runas: currentUserElevated,
       wait: true,
       weight: 50,
-    }
-
-  # ============================================
-  # BOOT WELCOME PANEL (post-sign-in)
-  # CONFIGURE-BOOT-WELCOME.PS1 deploys SHOW-WELCOME-PANEL.PS1 +
-  # LAUNCH-WELCOME-PANEL.VBS and registers the LOGON task
-  # "LexBoosT OS - Welcome".
-  # ============================================
-  - !status: {status: 'Configuring Boot Welcome Panel'}
-  - !run: {
-      exeDir: true,
-      exe: 'powershell.exe',
-      args: '-NoProfile -ExecutionPolicy Bypass -File ".\Scripts\CONFIGURE-BOOT-WELCOME.PS1"',
-      runas: currentUserElevated,
-      wait: true,
     }
 
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run', value: 'SecurityHealth', type: REG_SZ, data: 'C:\Windows\System32\SecurityHealthSystray.exe'}

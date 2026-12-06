@@ -37,11 +37,8 @@ actions:
   # ============================================
   # MMCSS SYSTEM PROFILE — Additional scheduling tweaks
   # ============================================
-  - !status: {status: 'Configuring MMCSS system profile'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'AlwaysOn', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'SchedulerPeriod', type: REG_DWORD, data: '50000'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'MaxThreadsTotal', type: REG_DWORD, data: '65535'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'MaxThreadsPerProcess', type: REG_DWORD, data: '128'}
+  # MMCSS SystemProfile (SystemResponsiveness, NetworkThrottlingIndex, AlwaysOn, lazy mode...)
+  # has ONE source of truth: Scripts\MMCSS-NIC.PS1 (laptop/desktop aware).
 
   - !status: {status: 'Config Memory Compression', onUpgrade: false}
   - !run:
@@ -64,4 +61,18 @@ actions:
   # ============================================
   # Enable Optimizations for Windowed/Borderless Games
   # ============================================
-  - !registryValue: {path: 'HKCU\Software\Microsoft\DirectX\UserGpuPreferences', value: 'SwapEffectUpgradeEnable', type: REG_DWORD, data: '1'}
+  # (Optimizations for windowed games: set in GRAPHICS.PS1 as DirectXUserGlobalSettings
+  #  "SwapEffectUpgradeEnable=1;" - the DWORD that was here is not read by DirectX)
+  - !registryValue: {path: 'HKCU\Software\Microsoft\DirectX\UserGpuPreferences', value: 'SwapEffectUpgradeEnable', operation: delete}
+
+  # Game Mode ON: Windows prioritizes the game, pauses Windows Update installs/restarts
+  # and driver installs while playing.
+  - !registryValue: {path: 'HKCU\Software\Microsoft\GameBar', value: 'AutoGameModeEnabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\GameBar', value: 'AllowAutoGameMode', type: REG_DWORD, data: '1'}
+  # Background recording ("record what happened") OFF: it keeps the GPU encoder busy all the
+  # time. Manual capture (Win+Alt+R) still works.
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', value: 'HistoricalCaptureEnabled', type: REG_DWORD, data: '0'}
+
+  # Xbox mode OFF (Settings > Gaming > Xbox mode, full-screen Xbox home on 25H2+):
+  # empties the account's gaming home app. The Xbox app itself stays installed.
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\GamingConfiguration', value: 'GamingHomeApp', type: REG_SZ, data: ''}

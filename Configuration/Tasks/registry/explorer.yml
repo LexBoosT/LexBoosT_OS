@@ -37,6 +37,9 @@ actions:
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'LaunchTo', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'LaunchTo', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Dsh', value: 'IsPrelaunchEnabled', type: REG_DWORD, data: '0'}
+  # Widgets hidden by default (no Widgets.exe / WidgetService in the background). Not a policy:
+  # LexBoosT Widgets Manager can turn them back on. Fresh install only (upgrade keeps the user's choice).
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'TaskbarDa', type: REG_DWORD, data: '0', onUpgrade: false}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer', value: "link", type: REG_BINARY, data: "00000000"}
   - !registryValue: {path: 'HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer', value: "link", type: REG_BINARY, data: "00000000"}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer', value: "MultipleInvokePromptMinimum", type: REG_DWORD, data: '200'}

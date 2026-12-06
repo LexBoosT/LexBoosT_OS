@@ -19,7 +19,10 @@ function Write-Log {
     Write-Host "[$Status] $Message"
 }
 
-$Script:LogPath = Join-Path (Split-Path $MyInvocation.MyCommand.Path -Parent) "DeviceTweakerAuto_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
+# Log kept in ProgramData (the playbook's temp folder is deleted after deployment).
+$Script:LogDir = Join-Path $env:ProgramData 'LexBoosTOS\Logs'
+$null = New-Item -ItemType Directory -Path $Script:LogDir -Force -ErrorAction SilentlyContinue
+$Script:LogPath = Join-Path $Script:LogDir "DeviceTweakerAuto_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
 function _log($msg) {
     $line = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff')] $msg"
     Add-Content -Path $Script:LogPath -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
@@ -235,7 +238,18 @@ foreach ($dev in $rawDevices) {
     $usbRoles = ''; $audioEndpoints = ''; $isIntegratedGpu = $false; $diskTag = ''
 
     if ($kind -eq 'AUDIO') { $audioEndpoints = _audioEndpoints $did $dname }
-    if ($kind -eq 'GPU') { $isIntegratedGpu = $dname -match '(?i)(Intel.*UHD|Intel.*HD Graphics|AMD Radeon.*Graphics\s*$|AMD Radeon\(TM\) Graphics)' }
+    if ($kind -eq 'GPU') {
+        # Names: UHD/HD/Iris, "Intel(R) Graphics" (Core Ultra / Arrow Lake), "Intel(R) Arc(TM) Graphics"
+        # (Meteor/Lunar Lake iGPU, NOT the discrete "Arc(TM) A770 Graphics"), AMD APUs.
+        $isIntegratedGpu = $dname -match '(?i)(Intel.*UHD|Intel.*HD Graphics|Intel.*Iris|^Intel\(R\) Graphics\b|^Intel\(R\) Arc\(TM\) Graphics$|AMD Radeon.*Graphics\s*$|AMD Radeon\(TM\) Graphics)'
+        # Name-independent fallback: the Intel iGPU always sits on PCI bus 0 (00:02.0).
+        if (-not $isIntegratedGpu -and $did -match '^PCI\\VEN_8086&') {
+            try {
+                $bus = (Get-PnpDeviceProperty -InstanceId $did -KeyName 'DEVPKEY_Device_BusNumber' -ErrorAction Stop).Data
+                if ($null -ne $bus -and [int]$bus -eq 0) { $isIntegratedGpu = $true }
+            } catch {}
+        }
+    }
     if ($kind -eq 'STOR') {
         if ($dname -match '(?i)NVM\s*Express|NVMe') { $diskTag = 'SSD' }
         elseif ($dname -match '(?i)\bSATA\b|AHCI|IDE') {
@@ -275,6 +289,44 @@ foreach ($d in $Devices | Where-Object Kind -eq AUDIO) {
         $SkipAutoIds[$d.InstanceId] = $true
         _log "AUTO.SKIP.AUDIO: $($d.InstanceId) ($(if($isSpdif){'S/PDIF'}else{'Display/HDMI'}))"
     }
+}
+
+# ──────────────────────────────────────────────
+# SAFETY HELPERS (26.12): interrupt-capability check, backup, stale-value cleanup
+# ──────────────────────────────────────────────
+# DEVPKEY_PciDevice_InterruptSupport bitmask: 1 = line-based, 2 = MSI, 4 = MSI-X. $null = unknown.
+function _interruptSupport($instanceId) {
+    try {
+        $v = (Get-PnpDeviceProperty -InstanceId $instanceId -KeyName 'DEVPKEY_PciDevice_InterruptSupport' -ErrorAction Stop).Data
+        if ($null -ne $v) { return [int]$v }
+    } catch {}
+    return $null
+}
+
+$Script:BackupDir = Join-Path $env:ProgramData 'LexBoosTOS\Backups\InterruptManagement'
+$Script:BackupIndex = [System.Collections.Generic.List[PSCustomObject]]::new()
+function _backupDevice($d) {
+    if ($DryRun) { return }
+    if ($Script:BackupIndex | Where-Object { $_.InstanceId -eq $d.InstanceId }) { return }
+    $null = New-Item -ItemType Directory -Path $Script:BackupDir -Force -ErrorAction SilentlyContinue
+    $safe = ($d.InstanceId -replace '[\\/:*?"<>|&]', '_')
+    $regKey = "HKLM\$($d.RegBase)\Device Parameters\Interrupt Management"
+    $file = Join-Path $Script:BackupDir "$safe.reg"
+    $existed = Test-Path "HKLM:\$($d.RegBase)\Device Parameters\Interrupt Management"
+    if ($existed) { & reg.exe export $regKey $file /y 2>&1 | Out-Null }
+    [void]$Script:BackupIndex.Add([PSCustomObject]@{ InstanceId = $d.InstanceId; Key = $regKey; File = $(if ($existed) { $file } else { '' }) })
+}
+
+# MessageNumberLimit = 0 leaves an MSI-only device with NO interrupt (Code 43). Never write it;
+# remove a 0 left by an older LexBoosT version.
+function _removeZeroMessageLimit($msiP, $id) {
+    try {
+        $cur = (Get-ItemProperty -Path $msiP -Name MessageNumberLimit -ErrorAction Stop).MessageNumberLimit
+        if ($null -ne $cur -and [int]$cur -eq 0) {
+            if (-not $DryRun) { Remove-ItemProperty -Path $msiP -Name MessageNumberLimit -ErrorAction SilentlyContinue }
+            _warn "CLEANUP: $id MessageNumberLimit=0 removed"
+        }
+    } catch {}
 }
 
 # ──────────────────────────────────────────────
@@ -378,6 +430,9 @@ try {
     $mobileTypes = @(8,9,10,11,12,14,18,21,30,31)
     if ($chassis -and ($chassis | Where-Object { $mobileTypes -contains $_ })) { $isLaptopChassis = $true }
 } catch { $isLaptopChassis = $false }
+# Single source of truth written by DETECT-DEVICE-PROFILE.PS1 (also catches battery-only detection)
+$lexProfile = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+if ($null -ne $lexProfile -and [int]$lexProfile -eq 1) { $isLaptopChassis = $true }
 if ($isLaptopChassis) { _warn "AUTO.LAPTOP: portable chassis - interrupt AFFINITY pinning skipped (MSI + priority only)." }
 if ($IsAmdX3D) { _warn "AUTO.X3D: AMD 3D V-Cache - interrupt AFFINITY pinning skipped (MSI + priority only)." }
 $skipAffinity = $lowThreadCpu -or $IsAmdX3D -or $isLaptopChassis
@@ -397,7 +452,8 @@ if ($gpuEntries.Count -and $pool.Count -ge 1) {
     $gpuLps = @($gpuCore.LPS)
     $gpuMask = [UInt64]0
     foreach ($l in $gpuLps) { $gpuMask = $gpuMask -bor ([UInt64]1 -shl $l) }
-    $gpuValid = (Test-AffinityMaskValid -Mask $gpuMask -LogicalCount $CpuInfo.Logical)
+    $gpuValid = (-not $skipAffinity) -and (Test-AffinityMaskValid -Mask $gpuMask -LogicalCount $CpuInfo.Logical)
+    if ($skipAffinity) { _warn "AUTO.GPU: affinity guard active (laptop/X3D/low threads) - GPU gets MSI + priority only" }
     foreach ($d in $gpuEntries) {
         [void]$Results.Add([PSCustomObject]@{ Device=$d; LPs=$gpuLps; Mask=$gpuMask; Policy='SpecCPU'; Prio='High'; AffinityValid=$gpuValid })
         _ok "AUTO.GPU: $($d.Name) -> Core=$($gpuLps -join '+') Mask=0x$($gpuMask.ToString('X')) valid=$gpuValid"
@@ -424,7 +480,7 @@ foreach ($d in $orderedDevices) {
 
     $policy = 'SpecCPU'
     $affinityRestricted = $d.Kind -eq 'AUDIO'
-    if ($affinityRestricted) { _log "AUTO.RESTRICT: $($d.Kind) $($d.InstanceId) -> MSI + priority only (affinity restricted in 26.10.1)" }
+    if ($affinityRestricted) { _log "AUTO.RESTRICT: $($d.Kind) $($d.InstanceId) -> MSI + priority only (affinity restricted in 26.12)" }
       # NIC overrides the LOWTHREADS guard: pinning the NIC to 2 cores on an 8-thread CPU is safe
       # (it is the whole point of RSS/DPC confinement). X3D + laptop guards still apply.
       $nicOverrideLowThreads = ($d.Kind -match 'NET') -and $lowThreadCpu -and (-not ($IsAmdX3D -or $isLaptopChassis))
@@ -447,15 +503,21 @@ _info "=== PHASE 6: Apply Registry Settings ==="
 function _applyDevice($r) {
     $d = $r.Device; $rb = $d.RegBase
     $imKey = "HKLM:\$rb\Device Parameters\Interrupt Management"
-    if ($DryRun) { _log "DRYRUN: $($d.InstanceId) Kind=$($d.Kind) LP=[$($r.LPs -join ',')]"; return }
+    $intSup = _interruptSupport $d.InstanceId
+    if ($null -ne $intSup -and -not ($intSup -band 6)) {
+        _warn "APPLY.SKIP.NOMSI: $($d.Kind) $($d.InstanceId) InterruptSupport=$intSup (no MSI/MSI-X) - left stock"
+        return
+    }
+    if ($DryRun) { _log "DRYRUN: $($d.InstanceId) Kind=$($d.Kind) LP=[$($r.LPs -join ',')] InterruptSupport=$intSup"; return }
 
     try {
+        _backupDevice $d
         $null = New-Item "$imKey" -Force -EA SilentlyContinue
-        # MSI
+        # MSI (MessageNumberLimit is never written - see _removeZeroMessageLimit)
         $msiP = "$imKey\MessageSignaledInterruptProperties"
         $null = New-Item $msiP -Force -EA SilentlyContinue
         Set-ItemProperty $msiP -Name MSISupported -Value 1 -Type DWord -Force
-        if ($d.Kind -notmatch 'NET') { Set-ItemProperty $msiP -Name MessageNumberLimit -Value 0 -Type DWord -Force }
+        _removeZeroMessageLimit $msiP $d.InstanceId
         # Priority
         $affP = "$imKey\Affinity Policy"
         $null = New-Item $affP -Force -EA SilentlyContinue
@@ -476,17 +538,19 @@ function _applyDevice($r) {
     } catch { _err "APPLY.FAIL: $($d.InstanceId): $_" }
 }
 
-# Integrated GPUs: MSI only
+# Integrated GPUs: left 100% stock. The driver INF already sets MSISupported=1, and on
+# hybrid laptops the iGPU drives the internal panel: a bad interrupt value = Code 43,
+# single refresh rate, no brightness. Only values written by older LexBoosT builds are removed.
 foreach ($d in $Devices | Where-Object { $MsiOnlyGpuIds.ContainsKey($_.InstanceId) }) {
+    $imKey = "HKLM:\$($d.RegBase)\Device Parameters\Interrupt Management"
+    if (-not $DryRun) { _backupDevice $d }
+    _removeZeroMessageLimit "$imKey\MessageSignaledInterruptProperties" $d.InstanceId
     if (-not $DryRun) {
-        try {
-            $msiP = "HKLM:\$($d.RegBase)\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
-            $null = New-Item $msiP -Force -EA SilentlyContinue
-            Set-ItemProperty $msiP -Name MSISupported -Value 1 -Type DWord -Force
-            Set-ItemProperty $msiP -Name MessageNumberLimit -Value 0 -Type DWord -Force
-            _log "APPLY.MSIONLY.GPU: $($d.InstanceId)"
-        } catch { _err "APPLY.MSIONLY.GPU.FAIL: $($d.InstanceId): $_" }
+        foreach ($n in 'DevicePolicy','AssignmentSetOverride','DevicePriority') {
+            Remove-ItemProperty -Path "$imKey\Affinity Policy" -Name $n -ErrorAction SilentlyContinue
+        }
     }
+    _log "APPLY.IGPU.STOCK: $($d.InstanceId) (no MSI/affinity/priority change)"
 }
 
 foreach ($d in $Devices | Where-Object { $SkipAutoIds.ContainsKey($_.InstanceId) }) {
@@ -495,10 +559,13 @@ foreach ($d in $Devices | Where-Object { $SkipAutoIds.ContainsKey($_.InstanceId)
         try {
             $msiP = "HKLM:\$($d.RegBase)\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
             $affP = "HKLM:\$($d.RegBase)\Device Parameters\Interrupt Management\Affinity Policy"
+            $intSup = _interruptSupport $d.InstanceId
+            if ($null -ne $intSup -and -not ($intSup -band 6)) { _warn "APPLY.SKIPAUTO.NOMSI: $($d.InstanceId) InterruptSupport=$intSup - left stock"; continue }
+            _backupDevice $d
             $null = New-Item $msiP -Force -EA SilentlyContinue
             $null = New-Item $affP -Force -EA SilentlyContinue
             Set-ItemProperty $msiP -Name MSISupported -Value 1 -Type DWord -Force
-            Set-ItemProperty $msiP -Name MessageNumberLimit -Value 0 -Type DWord -Force
+            _removeZeroMessageLimit $msiP $d.InstanceId
             Set-ItemProperty $affP -Name DevicePriority -Value 2 -Type DWord -Force
             if ($d.Kind -notmatch 'NET') {
                 Set-ItemProperty $affP -Name DevicePolicy -Value 0 -Type DWord -Force
@@ -511,6 +578,55 @@ foreach ($d in $Devices | Where-Object { $SkipAutoIds.ContainsKey($_.InstanceId)
 
 # Main assignments
 foreach ($r in $Results) { _applyDevice $r }
+
+# ──────────────────────────────────────────────
+# ROLLBACK + POST-REBOOT CHECK (26.12)
+# Interrupt changes only take effect after a reboot, so the health check runs at the
+# next boot: any touched device that is no longer OK gets its original key restored.
+# ──────────────────────────────────────────────
+if (-not $DryRun -and $Script:BackupIndex.Count) {
+    $indexFile   = Join-Path $Script:BackupDir 'index.json'
+    $restorePs1  = Join-Path $Script:BackupDir 'RESTORE-INTERRUPTS.ps1'
+    $checkPs1    = Join-Path $Script:BackupDir 'CHECK-INTERRUPTS.ps1'
+    $Script:BackupIndex | ConvertTo-Json -Depth 3 | Set-Content -Path $indexFile -Encoding UTF8
+
+    @'
+# Restores the Interrupt Management keys saved by DEVICES-TWEAKER-AUTO.PS1.
+# Usage: RESTORE-INTERRUPTS.ps1 [-InstanceId <id>,...]   (no argument = every device). Reboot afterwards.
+param([string[]]$InstanceId)
+$dir = Split-Path $MyInvocation.MyCommand.Path -Parent
+$entries = Get-Content (Join-Path $dir 'index.json') -Raw | ConvertFrom-Json
+foreach ($e in @($entries)) {
+    if ($InstanceId -and $InstanceId -notcontains $e.InstanceId) { continue }
+    & reg.exe delete "$($e.Key)" /f 2>&1 | Out-Null
+    if ($e.File -and (Test-Path $e.File)) { & reg.exe import "$($e.File)" 2>&1 | Out-Null }
+    Write-Host "[+] Restored: $($e.InstanceId)"
+}
+'@ | Set-Content -Path $restorePs1 -Encoding UTF8
+
+    @'
+# One-shot boot check: restores the interrupt settings of any touched device that failed to start.
+$dir = Split-Path $MyInvocation.MyCommand.Path -Parent
+$log = Join-Path $env:ProgramData 'LexBoosTOS\Logs\InterruptCheck.log'
+Start-Sleep -Seconds 60
+$entries = @(Get-Content (Join-Path $dir 'index.json') -Raw | ConvertFrom-Json)
+$bad = @()
+foreach ($e in $entries) {
+    $dev = Get-PnpDevice -InstanceId $e.InstanceId -ErrorAction SilentlyContinue
+    if ($dev -and $dev.Status -ne 'OK') { $bad += $e.InstanceId; Add-Content $log "$(Get-Date -f s) FAIL $($e.InstanceId) status=$($dev.Status) problem=$($dev.Problem)" }
+}
+if ($bad.Count) {
+    & (Join-Path $dir 'RESTORE-INTERRUPTS.ps1') -InstanceId $bad
+    Add-Content $log "$(Get-Date -f s) restored $($bad.Count) device(s), rebooting"
+    & shutdown.exe /r /t 120 /c "LexBoosT OS: restoring interrupt settings for $($bad.Count) device(s)"
+} else { Add-Content $log "$(Get-Date -f s) all $($entries.Count) device(s) OK" }
+& schtasks.exe /Delete /TN 'LexBoosT\InterruptCheck' /F 2>&1 | Out-Null
+'@ | Set-Content -Path $checkPs1 -Encoding UTF8
+
+    & schtasks.exe /Create /TN 'LexBoosT\InterruptCheck' /SC ONSTART /RU SYSTEM /RL HIGHEST /F `
+        /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$checkPs1`"" 2>&1 | Out-Null
+    _ok "BACKUP: $($Script:BackupIndex.Count) device key(s) saved to $Script:BackupDir (restore: RESTORE-INTERRUPTS.ps1); boot check scheduled"
+}
 
 # ──────────────────────────────────────────────
 # NVIDIA GPU: RmForceEnableMSI - prerequisite for SpecCPU affinity

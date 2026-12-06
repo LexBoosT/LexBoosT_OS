@@ -64,7 +64,7 @@ function New-ScaledFont {
     return New-Object System.Drawing.Font -ArgumentList @($Family, [single]($Size * $script:scale), $Style, [System.Drawing.GraphicsUnit]::Point)
 }
 
-function Draw-AnimatedDots {
+function Invoke-AnimatedDots {
     param($g, [string]$BaseText, [System.Drawing.RectangleF]$Rect, $Font, $Brush)
     $dots = ''
     for ($i = 0; $i -lt $script:dotCount; $i++) { $dots += '.' }
@@ -93,7 +93,7 @@ function New-RoundRect {
     return $p
 }
 
-function Draw-SpacedText {
+function Invoke-SpacedText {
     param($gr, [string]$Text, $Font, $Brush, [single]$CenterX, [single]$Y, [single]$Tracking, [single]$MaxWidth = 0)
     if (-not $Text) { return }
     $chars = $Text.ToCharArray()
@@ -121,7 +121,7 @@ function Draw-SpacedText {
     $sf.Dispose()
 }
 
-function Draw-PathGlow {
+function Invoke-PathGlow {
     param($g, $Path, $Color, [int]$Passes, [int]$BaseAlpha, [single]$Step)
     for ($i = 0; $i -lt $Passes; $i++) {
         $a = [int]($BaseAlpha * (1.0 - ($i / [double]$Passes)))
@@ -343,6 +343,25 @@ function Close-Overlay {
     $form.Close()
 }
 
+# ============================================================
+# Auto-fit font: biggest size whose longest text still fits
+# the given max width (GDI+ text size is proportional, so
+# width scales ~linearly with the point size).
+# ============================================================
+function Get-FitFontSize {
+    param($g, [string]$Text, [string]$Family, [double]$MaxSize, [System.Drawing.FontStyle]$Style, [double]$MaxWidth)
+    if (-not $Text -or $MaxWidth -le 1) { return $MaxSize }
+    $size = $MaxSize
+    $f = New-Object System.Drawing.Font -ArgumentList @($Family, [single]($size * $script:scale), $Style, [System.Drawing.GraphicsUnit]::Point)
+    $tw = $g.MeasureString($Text, $f).Width
+    $f.Dispose()
+    if ($tw -gt $MaxWidth) {
+        $ratio = [math]::Min(1.0, $MaxWidth / $tw)
+        $size = [math]::Max(7, $size * $ratio)
+    }
+    return $size
+}
+
 function Layout {
     $W = $form.ClientSize.Width
     $H = $form.ClientSize.Height
@@ -362,6 +381,15 @@ function Layout {
         }
     }
 
+    # ---- text auto-fit (measured before the card width is known) ----
+    $mg = [System.Graphics.Graphics]::FromHwnd($script:backdrop.Handle)
+    $cardAvail = [single]($W - [int](64 * $script:scale))
+    $script:fitHeadSize = Get-FitFontSize $mg $script:headText 'Segoe UI' 13 ([System.Drawing.FontStyle]::Bold) ([single]([math]::Min(760, $cardAvail - [int](40 * $script:scale))))
+    $script:fitTitleSize = Get-FitFontSize $mg $script:titleText 'Segoe UI' 25 ([System.Drawing.FontStyle]::Bold) ([single]([math]::Min(760, $cardAvail - [int](48 * $script:scale))))
+    $script:fitStatusSize = Get-FitFontSize $mg $script:statusText 'Segoe UI' 16 ([System.Drawing.FontStyle]::Regular) ([single]([math]::Min(760, $cardAvail - [int](32 * $script:scale))))
+    $script:fitFooterSize = Get-FitFontSize $mg $script:bottomText 'Segoe UI' 12 ([System.Drawing.FontStyle]::Regular) ([single]($W * 0.88))
+    $mg.Dispose()
+
     # ---- live log terminal (right column) ----
     $termH = [int]($H * 0.54)
     $termW = [int][math]::Min([int]($W * 0.45), 1100)
@@ -369,7 +397,8 @@ function Layout {
     # ---- central glass card + terminal as a centered group ----
     $termGap = [int](20 * $script:scale)
     $maxCardW = $W - [int](48 * $script:scale) * 2 - $termGap - $termW
-    $cardW = [int][math]::Max(420, [math]::Min(860, $maxCardW))
+    if ($maxCardW -lt 360) { $maxCardW = [int]([math]::Max(300, $W * 0.5)) }
+    $cardW = [int][math]::Max(360, [math]::Min(860, $maxCardW))
     $groupW = $cardW + $termGap + $termW
     $groupX = [int]([math]::Max([int](48 * $script:scale), ($W - $groupW) / 2))
     $cardX = $groupX
@@ -386,17 +415,36 @@ function Layout {
     $script:termRadius = [single](14 * $script:scale)
     $script:hackerPad = [int](14 * $script:scale)
 
+    # ---- vertical budget inside the card: fit every row inside the frame ----
+    $insetY = [int](28 * $script:scale)
+    $headH = [int]($script:fitHeadSize * 2.0) + [int](10 * $script:scale)
+    $titleH = [int]([math]::Max($script:fitTitleSize * 1.9, 34)) + [int](12 * $script:scale)
+    $logoW = [int][math]::Min($script:logoDisplay, [math]::Min([math]::Max(120, $cardW * 0.38), [math]::Floor(($H * 0.30))))
+    $logoH = $logoW
+    $statusH = [int]([math]::Max($script:fitStatusSize * 1.9, 26)) + [int](12 * $script:scale)
+    $barH = [int](14 * $script:scale)
+    $barGap = [int](20 * $script:scale)
+    $totalNeeded = [int]($insetY + $headH + $titleH + $logoH + $statusH + $barH + $barGap + [int](24 * $script:scale))
+    $scaleF = [math]::Min(1.0, ($cardH - [int](2 * $insetY)) / [math]::Max(1, $totalNeeded))
+    if ($scaleF -lt 1.0) {
+        $headH = [int]($headH * $scaleF)
+        $titleH = [int]($titleH * $scaleF)
+        $logoW = [int]($logoW * $scaleF)
+        $logoH = $logoW
+        $statusH = [int]($statusH * $scaleF)
+    }
+
     # ---- headline / title (centered on the CARD, not the screen) ----
-    $script:headY = $cardY + [int](28 * $script:scale)
-    $script:headRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:headY, [single]$cardW, 40)
-    $script:titleY = $script:headY + [int](34 * $script:scale)
-    $script:titleRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:titleY, [single]$cardW, 56)
+    $script:headY = $cardY + $insetY
+    $script:headRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:headY, [single]$cardW, [single]$headH)
+    $script:titleY = $script:headY + $headH
+    $script:titleRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:titleY, [single]$cardW, [single]$titleH)
 
     # ---- logo (with orbital ring) ----
-    $script:logoW = [int][math]::Min($script:logoDisplay, $cardW * 0.38)
-    $script:logoH = $script:logoW
+    $script:logoW = $logoW
+    $script:logoH = $logoH
     $script:logoCX = [single]($cardX + $cardW / 2)
-    $script:logoCY = [single]($script:titleY + [int](72 * $script:scale) + $script:logoH / 2)
+    $script:logoCY = [single]($script:titleY + $titleH + [int](18 * $script:scale) + $script:logoH / 2)
     $script:logoX = [int]($script:logoCX - $script:logoW / 2)
     $script:logoY = [int]($script:logoCY - $script:logoH / 2)
 
@@ -432,13 +480,13 @@ function Layout {
     $script:animStep = [int]($diam / 2)
 
     # ---- status (centered on the CARD) ----
-    $script:statusY = [int]($script:logoCY + $script:logoH / 2 + [int](28 * $script:scale))
-    $script:statusRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:statusY, [single]$cardW, 40)
+    $script:statusY = [int]($script:logoCY + $script:logoH / 2 + [int](20 * $script:scale))
+    $script:statusRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:statusY, [single]$cardW, [single]$statusH)
 
     # ---- progress bar + percent chip (centered on the CARD) ----
-    $script:barY = $script:statusY + [int](48 * $script:scale)
+    $script:barY = [int]($script:statusY + $statusH + [int](18 * $script:scale))
     $script:barW = [int]($cardW * 0.58)
-    $script:barH = [int](14 * $script:scale)
+    $script:barH = $barH
     $script:barX = [int]($cardX + ($cardW - $script:barW) / 2)
     $script:chipW = [int](56 * $script:scale)
     $script:chipH = $script:barH
@@ -503,13 +551,19 @@ if (Test-Path -LiteralPath $script:gifPath) {
     }
 }
 
-$script:fontHead = New-ScaledFont 'Segoe UI' 13 ([System.Drawing.FontStyle]::Bold)
-$script:fontTitle = New-ScaledFont 'Segoe UI' 25 ([System.Drawing.FontStyle]::Bold)
-$script:fontStatus = New-ScaledFont 'Segoe UI' 16 ([System.Drawing.FontStyle]::Regular)
+# Text sizes: auto-fit values measured in Layout() win over the defaults,
+# so long lines (head line, status, footer) shrink to stay inside their frame.
+$script:fitHeadSize = 13
+$script:fitTitleSize = 25
+$script:fitStatusSize = 16
+$script:fitFooterSize = 12
+$script:fontHead = New-ScaledFont 'Segoe UI' $script:fitHeadSize ([System.Drawing.FontStyle]::Bold)
+$script:fontTitle = New-ScaledFont 'Segoe UI' $script:fitTitleSize ([System.Drawing.FontStyle]::Bold)
+$script:fontStatus = New-ScaledFont 'Segoe UI' $script:fitStatusSize ([System.Drawing.FontStyle]::Regular)
 $script:fontSmall = New-ScaledFont 'Segoe UI' 12 ([System.Drawing.FontStyle]::Regular)
 $script:fontPercent = New-ScaledFont 'Segoe UI' 11 ([System.Drawing.FontStyle]::Bold)
 $script:fontHack = New-ScaledFont 'Consolas' 10 ([System.Drawing.FontStyle]::Regular)
-$script:fontFooter = New-ScaledFont 'Segoe UI' 12 ([System.Drawing.FontStyle]::Regular)
+$script:fontFooter = New-ScaledFont 'Segoe UI' $script:fitFooterSize ([System.Drawing.FontStyle]::Regular)
 $script:fontTermTitle = New-ScaledFont 'Segoe UI' 10 ([System.Drawing.FontStyle]::Bold)
 $script:brushWhite = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
 $script:brushHead = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, 160, 190))
@@ -564,7 +618,7 @@ try {
     if ($m) { [void]$m.Invoke($script:backdrop, @($style, $true)) }
 } catch { }
 $script:backdrop.Add_Paint({
-    param($sender, $e)
+    param($ctrl, $e)
     $g = $e.Graphics
     $g.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceOver
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
@@ -678,11 +732,11 @@ $script:backdrop.Add_Paint({
     $spacedCy = [single]$script:headY
     $spacedTr = [single](3 * $script:scale)
     $spacedMax = [single]($cr.Width - [int](56 * $script:scale))
-    Draw-SpacedText $g $script:headText $script:fontHead $script:brushHead $spacedCx $spacedCy $spacedTr $spacedMax
+    Invoke-SpacedText $g $script:headText $script:fontHead $script:brushHead $spacedCx $spacedCy $spacedTr $spacedMax
 
     # ---- title (centered, with animated dots right next to it) ----
     if (-not $script:showSummary) {
-        Draw-AnimatedDots $g $script:titleText $script:titleRect $script:fontTitle $script:brushWhite
+        Invoke-AnimatedDots $g $script:titleText $script:titleRect $script:fontTitle $script:brushWhite
     } else {
         $g.DrawString($script:titleText, $script:fontTitle, $script:brushWhite, $script:titleRect, $script:fmtCenter)
     }
@@ -700,7 +754,7 @@ $script:backdrop.Add_Paint({
     # ---- status (animated dots right next to it, when summary) ----
     $statusBrush = New-Object System.Drawing.SolidBrush($script:statusColor)
     if ($script:showSummary -and $script:errorCount -eq 0) {
-        Draw-AnimatedDots $g $script:statusText $script:statusRect $script:fontStatus $statusBrush
+        Invoke-AnimatedDots $g $script:statusText $script:statusRect $script:fontStatus $statusBrush
     } else {
         $g.DrawString($script:statusText, $script:fontStatus, $statusBrush, $script:statusRect, $script:fmtCenter)
     }
@@ -721,7 +775,7 @@ $script:backdrop.Add_Paint({
         if ($fw -ge 1) {
             $fill = New-Object System.Drawing.RectangleF($full.X, $full.Y, [single][math]::Max($fw, $bhh), $full.Height)
             $glowPath = New-RoundRect $fill ([single]$rad)
-            Draw-PathGlow $g $glowPath ([System.Drawing.Color]::FromArgb(255, 0, 229, 255)) 1 40 ([single](5 * $script:scale))
+            Invoke-PathGlow $g $glowPath ([System.Drawing.Color]::FromArgb(255, 0, 229, 255)) 1 40 ([single](5 * $script:scale))
             $glowPath.Dispose()
             $path = New-RoundRect $fill ([single]$rad)
             $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush($fill, [System.Drawing.Color]::FromArgb(124, 77, 255), [System.Drawing.Color]::FromArgb(0, 229, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
@@ -862,12 +916,15 @@ $timer.Add_Tick({
 # Start
 # ============================================================
 $form.Add_Shown({
-    Layout
     [System.Windows.Forms.Cursor]::Hide()
     $form.Activate()
     $timer.Start()
     $dotTimer.Start()
     $bgTimer.Start()
 })
+$form.Add_Resize({
+    if ($form.ClientSize.Width -gt 0 -and $form.ClientSize.Height -gt 0) { Layout }
+})
+Layout
 
 [void]$form.ShowDialog()

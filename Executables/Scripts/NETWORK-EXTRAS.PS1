@@ -25,7 +25,10 @@ netsh int tcp set global timestamps=disabled| Out-Null
 #     config of every NIC and wiped manually configured DNS servers)
 # -----------------------------------------------------------------------------
 try {
-    Disable-NetAdapterBinding -Name '*' -ComponentID 'vmware_bridge','ms_lldp','ms_lltdio','ms_implat','ms_rspndr','ms_server','ms_msclient' -ErrorAction SilentlyContinue
+    Disable-NetAdapterBinding -Name '*' -ComponentID 'vmware_bridge','ms_lldp','ms_lltdio','ms_implat','ms_rspndr' -ErrorAction SilentlyContinue
+    # SMB client + file/printer sharing bindings KEPT (NAS, shared folders, network printers).
+    # Older versions unbound them: re-enabled on upgrade.
+    Enable-NetAdapterBinding -Name '*' -ComponentID 'ms_msclient','ms_server' -ErrorAction SilentlyContinue
 } catch {}
 
 # -----------------------------------------------------------------------------
@@ -47,7 +50,13 @@ Get-ChildItem "$netbtParams\Interfaces" -ErrorAction SilentlyContinue | ForEach-
 # -----------------------------------------------------------------------------
 # 1. Per-adapter low-latency NIC settings (RSS handled by NIC-TWEAKS.PS1)
 # -----------------------------------------------------------------------------
-$adapters = Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' -and $_.InterfaceDescription -notmatch 'Wi-?Fi|Wireless|802\.11|Bluetooth|Virtual|Loopback|Hyper-V|VMware' }
+# Include DISCONNECTED adapters too: the advanced-property settings below are stored
+# in the driver/registry and do not require a live link. Selecting only Status=Up
+# silently skipped wired Ethernet when the cable was unplugged during deployment
+# (e.g. deploying over Wi-Fi) — the adapter exists, its TCP/IP key exists, it just
+# has no link. Exclude only virtual/wireless categories.
+$adapters = Get-NetAdapter -Physical -ErrorAction SilentlyContinue |
+    Where-Object { $_.PhysicalMediaType -eq '802.3' }
 
 foreach ($nic in $adapters) {
     $name = $nic.Name
@@ -161,18 +170,8 @@ try {
     Write-Log '-' "Could not optimize LanmanServer: $_"
 }
 
-# -----------------------------------------------------------------------------
-# 8. Disable Automatic Scheduled Maintenance
-# -----------------------------------------------------------------------------
-Write-Log '+' 'Disabling Automatic Scheduled Maintenance...'
-try {
-    $maintPath = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance'
-    if (-not (Test-Path $maintPath)) { New-Item -Path $maintPath -Force | Out-Null }
-    Set-ItemProperty -Path $maintPath -Name 'MaintenanceDisabled' -Value 1 -Type DWord -Force
-    Write-Log '+' 'Automatic Scheduled Maintenance disabled'
-} catch {
-    Write-Log '-' "Could not disable Scheduled Maintenance: $_"
-}
+# 8. Automatic Maintenance is NOT disabled anymore (see systemservices.yml): it runs
+#    the .NET NGEN queue, WinSxS cleanup and search index upkeep, at night, without wake.
 
 Write-Log '+' 'Network extras applied.'
 exit 0

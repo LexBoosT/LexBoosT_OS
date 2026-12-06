@@ -23,6 +23,9 @@ function Move-FileAtReboot {
 }
 
 function Test-Laptop {
+    # Single source of truth written by DETECT-DEVICE-PROFILE.PS1 (runs earlier in setup.yml)
+    $lexProfile = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+    if ($null -ne $lexProfile) { return ([int]$lexProfile -eq 1) }
     $isLaptop = $false
     $mobileChassisTypes = @(8, 9, 10, 11, 12, 13, 14, 18, 21, 30, 31, 32)
 
@@ -148,6 +151,30 @@ if (Test-Path -LiteralPath $sourcePath) {
     }
     $robocopyArgs += @('/XD', 'Logs', 'Backup', 'Games')
     & robocopy @robocopyArgs
+
+    # Upgrade the preserved Force Timer Resolution.xml: keep the user's resolution
+    # (Arguments, set by the INSTALLSOFTS benchmark) but take the new task settings
+    # (laptop: runs on AC only, restarts when the charger is plugged in). If the task is
+    # registered, re-register it from the updated XML.
+    $timerXmlSrc = Join-Path $sourcePath 'Utilities\TimerResolution\Force Timer Resolution.xml'
+    if ((Test-Path -LiteralPath $timerXmlDst) -and (Test-Path -LiteralPath $timerXmlSrc)) {
+        try {
+            [xml]$oldTimerXml = Get-Content -LiteralPath $timerXmlDst -Raw
+            [xml]$newTimerXml = Get-Content -LiteralPath $timerXmlSrc -Raw
+            $tns = @{ t = 'http://schemas.microsoft.com/windows/2004/02/mit/task' }
+            $oldArgs = (Select-Xml -Xml $oldTimerXml -XPath '//t:Exec/t:Arguments' -Namespace $tns).Node.InnerText
+            if ($oldArgs) { (Select-Xml -Xml $newTimerXml -XPath '//t:Exec/t:Arguments' -Namespace $tns).Node.InnerText = $oldArgs }
+            $newTimerXml.Save($timerXmlDst)
+            Write-Log '+' "Force Timer Resolution.xml updated (resolution kept: $oldArgs)"
+            $timerTaskQuery = schtasks /Query /TN 'Force Timer Resolution' 2>$null
+            if ($timerTaskQuery) {
+                schtasks /Create /TN 'Force Timer Resolution' /XML "$timerXmlDst" /F 2>$null | Out-Null
+                Write-Log '+' 'Force Timer Resolution task re-registered with the new settings'
+            }
+        } catch {
+            Write-Log '-' "Could not update Force Timer Resolution.xml: $_"
+        }
+    }
 
     foreach ($pair in @(@{S=$shellSrc; D=$shellDst}, @{S=$blurSrc; D=$blurDst})) {
         if (Test-Path $pair.S) {

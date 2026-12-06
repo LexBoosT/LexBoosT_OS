@@ -36,6 +36,15 @@
             Write-Host '[-] No packages specified. Use -Packages or -PackageCsv.'
             exit 1
         }
+
+        # Option "Keep Phone Link" (playbook.conf): Phone Link and the Cross Device
+        # experience host are not removed.
+        $keepPhoneLink = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'KeepPhoneLink' -ErrorAction SilentlyContinue).KeepPhoneLink
+        if ($null -ne $keepPhoneLink -and [int]$keepPhoneLink -eq 1) {
+            $before = @($Packages).Count
+            $Packages = @($Packages | Where-Object { $_ -notmatch 'YourPhone|CrossDevice' })
+            Write-Host ("[+] Keep Phone Link: {0} Phone Link / Cross Device entries skipped" -f ($before - $Packages.Count))
+        }
     }
 
     # [SAFETY] Packages that must never be removed because they break winget / Store / shell.
@@ -377,7 +386,7 @@ public class TokenManipulator {
     function Add-RebootDeletion {
         param([string]$path)
         if (-not (Test-Path -LiteralPath $path)) { return $true }
-        Write-Log '-' "26.10.1: reboot-deletion disabled (PendingFileRenameOperations) - leftover folder kept: $path"
+        Write-Log '-' "26.12: reboot-deletion disabled (PendingFileRenameOperations) - leftover folder kept: $path"
         return $false
     }
 
@@ -645,7 +654,7 @@ public class TokenManipulator {
                                 Where-Object { $_ -and (Test-Path -LiteralPath $_) }
                             $stillRegistered = [bool](Get-AppxPackage -AllUsers -Name $pkg.Name -ErrorAction SilentlyContinue)
                             if ($leftovers -or $stillRegistered) {
-                                Write-Log '-' "Still locked after SYSTEM purge - leftover folder kept (reboot-deletion disabled, 26.10.1): '$fullPackageName'"
+                                Write-Log '-' "Still locked after SYSTEM purge - leftover folder kept (reboot-deletion disabled, 26.12): '$fullPackageName'"
                                 foreach ($p in $leftovers) {
                                     Add-RebootDeletion -path $p | Out-Null
                                 }

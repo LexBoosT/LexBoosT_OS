@@ -1,5 +1,12 @@
 @echo off
 
+:: Option "Keep Phone Link": Cross Device Resume is part of Phone Link, do not kill it.
+reg query "HKLM\SOFTWARE\LexBoosTOS" /v KeepPhoneLink 2>nul | find "0x1" >nul
+if %errorlevel% equ 0 (
+    schtasks /Delete /TN "LexBoosT_CDR_Kill" /F >NUL 2>&1
+    exit /b 0
+)
+
 :: 1. Deploy the kill script + exe to the persistent LexBoosT location.
 ::    (elevation is inherited from the playbook's runas: currentUserElevated)
 if not exist "C:\ProgramData\LexBoosTOS\Scripts" (

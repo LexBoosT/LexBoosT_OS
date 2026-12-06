@@ -228,9 +228,18 @@ function Get-NicPreset {
 # -----------------------------------------------------------------------------
 # 1. Per-adapter advanced settings + RSS (ALL adapters, wired + wireless)
 # -----------------------------------------------------------------------------
-$adapters = Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' }
+# Include DISCONNECTED adapters too: the registry-based advanced parameters and the
+# per-interface IP settings below do not require a live link. Selecting only
+# Status=Up silently skipped wired Ethernet when the cable was unplugged during
+# deployment (e.g. deploying over Wi-Fi). RSS on a downed adapter fails and is
+# caught below (re-applied at next link-up / reboot).
+# Device profile (single source of truth written by DETECT-DEVICE-PROFILE.PS1)
+$profileValue = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+$isLaptop = ($null -ne $profileValue -and [int]$profileValue -eq 1)
+
+$adapters = Get-NetAdapter -Physical
 if (-not $adapters) {
-    Write-Log '-' 'No active physical adapter found'
+    Write-Log '-' 'No physical adapter found'
     exit 0
 }
 
@@ -238,6 +247,13 @@ foreach ($adapter in $adapters) {
     $preset = Get-NicPreset -Adapter $adapter
     if (-not $preset) {
         Write-Log '-' "Adapter $($adapter.Name): vendor not Intel/Realtek, skipped ($($adapter.Manufacturer))"
+        continue
+    }
+    # Laptop: the Wi-Fi presets turn off Wi-Fi power saving, interrupt moderation and
+    # roaming (battery drain, worse roaming between access points). Vendor defaults kept;
+    # the power plan already switches Wi-Fi to max performance on AC / medium on battery.
+    if ($isLaptop -and $preset.Name -like '*WiFi*') {
+        Write-Log '-' "Adapter $($adapter.Name): laptop Wi-Fi, vendor power/roaming defaults kept"
         continue
     }
     Write-Log '+' "Adapter: $($adapter.Name) -> $($preset.Name)"
@@ -327,14 +343,20 @@ Write-Log '+' 'Disabling PCIe ASPM power saving (AC+DC)...'
 $pcieQuery = powercfg /query SCHEME_CURRENT SUB_PCIEXPRESS 2>$null | Out-String
 if ($pcieQuery -match 'ee12f906-d277-404b-b6da-e5fa1a576df5') {
     powercfg -setacvalueindex SCHEME_CURRENT SUB_PCIEXPRESS ee12f906-d277-404b-b6da-e5fa1a576df5 0
-    powercfg -setdcvalueindex SCHEME_CURRENT SUB_PCIEXPRESS ee12f906-d277-404b-b6da-e5fa1a576df5 0
-    Write-Log '+' '  PCIe ASPM disabled (AC+DC)'
+    if ($isLaptop) {
+        # Laptop on battery: maximum ASPM power savings (the plugged-in state stays at 0 = off)
+        powercfg -setdcvalueindex SCHEME_CURRENT SUB_PCIEXPRESS ee12f906-d277-404b-b6da-e5fa1a576df5 2
+        Write-Log '+' '  PCIe ASPM disabled on AC, max power savings on battery (laptop)'
+    } else {
+        powercfg -setdcvalueindex SCHEME_CURRENT SUB_PCIEXPRESS ee12f906-d277-404b-b6da-e5fa1a576df5 0
+        Write-Log '+' '  PCIe ASPM disabled (AC+DC)'
+    }
 } else {
     Write-Log '-' '  PCIe ASPM setting not present in active scheme, skipped'
 }
 if ($pcieQuery -match '5c3a0811-1ece-4cf6-b131-a8ea20779e1a') {
     powercfg -setacvalueindex SCHEME_CURRENT SUB_PCIEXPRESS 5c3a0811-1ece-4cf6-b131-a8ea20779e1a 0
-    powercfg -setdcvalueindex SCHEME_CURRENT SUB_PCIEXPRESS 5c3a0811-1ece-4cf6-b131-a8ea20779e1a 0
+    if (-not $isLaptop) { powercfg -setdcvalueindex SCHEME_CURRENT SUB_PCIEXPRESS 5c3a0811-1ece-4cf6-b131-a8ea20779e1a 0 }
     Write-Log '+' '  PCIe L0s/L1 disabled (AC+DC)'
 } else {
     Write-Log '-' '  PCIe L0s/L1 setting not present in active scheme, skipped'

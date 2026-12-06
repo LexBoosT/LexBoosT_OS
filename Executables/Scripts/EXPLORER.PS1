@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 
 [CmdletBinding()]
 param()
@@ -22,7 +22,7 @@ $regValues = @(
     @{ Path = 'Registry::HKCU\Control Panel\Desktop'; Name = 'ActiveWndTrkTimeout'; Value = '10'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKU\.DEFAULT\Control Panel\Desktop'; Name = 'ActiveWndTrkTimeout'; Value = '10'; Type = 'REG_DWORD' }
     # Deliberate (Noverse cross-check, kept): AutoEndTasks=1 auto-kills hung apps without the
-    # "program not responding" dialog; HungAppTimeout=1000ms is aggressive vs the 5000ms default —
+    # "program not responding" dialog; HungAppTimeout=1000ms is aggressive vs the 5000ms default �
     # intentional for max responsiveness (may kill slow apps during heavy load).
     @{ Path = 'Registry::HKCU\Control Panel\Desktop'; Name = 'AutoEndTasks'; Value = '1'; Type = 'REG_SZ' }
     @{ Path = 'Registry::HKU\.DEFAULT\Control Panel\Desktop'; Name = 'AutoEndTasks'; Value = '1'; Type = 'REG_SZ' }
@@ -40,8 +40,6 @@ $regValues = @(
     @{ Path = 'Registry::HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'EnableXamlStartMenu'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_AccountNotifications'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_AccountNotifications'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings'; Name = 'TaskbarEndTask'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings'; Name = 'TaskbarEndTask'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowInfoTip'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowInfoTip'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ExtendedUIHoverTime'; Value = '32'; Type = 'REG_DWORD' }
@@ -51,10 +49,6 @@ $regValues = @(
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowSecondsInSystemClock'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShouldPrelaunchFileExplorer'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'SeparateProcess'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Control Panel\Desktop'; Name = 'DragFullWindows'; Value = '1'; Type = 'REG_SZ' }
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'IconsOnly'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ListviewAlphaSelect'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Control Panel\Desktop'; Name = 'FontSmoothing'; Value = '2'; Type = 'REG_SZ' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'UseCompactMode'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowTypeOverlay'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'HideMergeConflicts'; Value = '0'; Type = 'REG_DWORD' }
@@ -93,7 +87,6 @@ $regValues = @(
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowNotificationIcon'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_IrisRecommendations'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_IrisRecommendations'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_TrackDocs'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowTaskViewButton'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowTaskViewButton'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'LastActiveClick'; Value = '1'; Type = 'REG_DWORD' }
@@ -106,8 +99,6 @@ $regValues = @(
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'MMTaskbarMode'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarSn'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarSd'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarGlomLevel'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'MMTaskbarGlomLevel'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarCompanion'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'CopilotPWAPin'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'RecallPin'; Value = '0'; Type = 'REG_DWORD' }
@@ -118,10 +109,6 @@ $regValues = @(
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize'; Name = 'WaitForIdleState'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState'; Name = 'FullPath'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState'; Name = 'FullPath'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'HideFileExt'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'HideFileExt'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Hidden'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Hidden'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowSyncProviderNotifications'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowSyncProviderNotifications'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\ImmersiveShell'; Name = 'SignInMode'; Value = '1'; Type = 'REG_DWORD' }
@@ -138,11 +125,9 @@ $regValues = @(
     @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers'; Name = 'DisableAutoplay'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowCopilotButton'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowCopilotNudges'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_TrackProgs'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Search\Preferences'; Name = 'WholeFileSystem'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Control Panel\Desktop'; Name = 'JPEGImportQuality'; Value = '100'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'MultiTaskingAltTabFilter'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata'; Name = 'PreventDeviceMetadataFromNetwork'; Value = '1'; Type = 'REG_DWORD' }
 )
 
 $set = 0

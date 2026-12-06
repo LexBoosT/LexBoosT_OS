@@ -1,5 +1,19 @@
 ﻿Add-Type -AssemblyName System.Drawing
 
+$pictureDir = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'Microsoft\User Account Pictures'
+$backupZip = Join-Path $pictureDir 'LexBoosT_Backup.zip'
+
+# Backup the original Microsoft account pictures once (before overwriting),
+# so INSTALLSOFTS "Profile Picture > Restore" can bring them back.
+if (-not (Test-Path $backupZip) -and (Test-Path (Join-Path $pictureDir 'user.png'))) {
+    try {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [System.IO.Compression.ZipFile]::CreateFromDirectory($pictureDir, $backupZip)
+    } catch {
+        # Non-fatal: the playbook keeps working, the Restore button will stay greyed.
+    }
+}
+
 $img = [System.Drawing.Image]::FromFile((Get-Item (Join-Path (Split-Path -Parent $PSScriptRoot) 'user.png')))
 
 $resolutions = @{

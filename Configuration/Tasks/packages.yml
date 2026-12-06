@@ -3,6 +3,10 @@ title: Packages
 description: AppX, features, Edge and OneDrive removal
 privilege: TrustedInstaller
 actions:
+  # Optional features chosen in AME Wizard, stored for the scripts (APPX-REMOVER, CROSSDEVICERESUME...)
+  - !registryValue: {path: 'HKLM\SOFTWARE\LexBoosTOS', value: 'KeepPhoneLink', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\LexBoosTOS', value: 'KeepPhoneLink', type: REG_DWORD, data: '1', option: 'phonelink'}
+
   - !status: {status: 'Config onedrive', onUpgrade: false}
   - !task: {path: 'Tasks\packages\onedrive.yml', onUpgrade: false}
   - !status: {status: 'Config appx', onUpgrade: false}
@@ -13,3 +17,14 @@ actions:
   - !task: {path: 'Tasks\packages\tasks.yml', onUpgrade: false}
   - !status: {status: 'Config edge', onUpgrade: false}
   - !task: {path: 'Tasks\packages\edge.yml', onUpgrade: false}
+
+  # Edge kept: no Startup Boost / background mode / prelaunch (no msedge.exe left running
+  # after Edge is closed). Runs whether Edge is removed or not.
+  - !status: {status: 'Disabling Edge background processes'}
+  - !run:
+      exeDir: true
+      exe: 'powershell.exe'
+      args: '-NoProfile -ExecutionPolicy Bypass -File ".\Scripts\EDGE-LATENCY.PS1"'
+      runas: currentUserElevated
+      wait: true
+      weight: 200

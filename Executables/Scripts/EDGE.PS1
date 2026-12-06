@@ -34,7 +34,7 @@ function Invoke-WithTimeout {
     }
 }
 
-function Kill-EdgeProcesses {
+function Stop-EdgeProcesses {
     Write-Log '+' 'Killing Edge processes and tasks...'
     'MicrosoftEdgeUpdate', 'msedge', 'MicrosoftEdge*' | ForEach-Object {
         Get-Process -Name $_ -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -61,12 +61,12 @@ function Get-MsiexecAppByName {
     return $results
 }
 
-function Edge-Installed {
+function Test-EdgeInstalled {
     $msedgeExe = "$([Environment]::GetFolderPath('ProgramFilesx86'))\Microsoft\Edge\Application\msedge.exe"
     return Test-Path $msedgeExe
 }
 
-function Delete-IfExists {
+function Remove-IfExists {
     param([string]$Path)
     if (Test-Path $Path) { Remove-Item -Path $Path -Force -Recurse -Confirm:$false -ErrorAction SilentlyContinue }
 }
@@ -79,7 +79,7 @@ function Remove-EdgeChromium {
     Write-Log '+' 'Trying to find Edge uninstallers...'
 
     # Quick pre-check: if Edge executable is already gone, skip straight to cleanup
-    if (-not (Edge-Installed)) {
+    if (-not (Test-EdgeInstalled)) {
         Write-Log '+' 'Edge not installed — skipping uninstall, continuing with cleanup.'
         return
     }
@@ -102,7 +102,7 @@ function Remove-EdgeChromium {
         Remove-ItemProperty -Path $p -Name 'NoRemove' -ErrorAction SilentlyContinue | Out-Null
     }
 
-    Kill-EdgeProcesses
+    Stop-EdgeProcesses
 
     # Find MSI uninstallers
     $msis = Get-MsiexecAppByName -Name 'Microsoft Edge'
@@ -140,7 +140,7 @@ function Remove-EdgeChromium {
     while ($fail) {
         switch ($method) {
             1 {
-                Kill-EdgeProcesses
+                Stop-EdgeProcesses
                 # Create fake UWP Edge stub to trick installer
                 $edgeUWP = "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe"
                 $created = $false
@@ -165,10 +165,10 @@ function Remove-EdgeChromium {
                     }
                 }
                 if ($created) { Remove-Item "$edgeUWP\MicrosoftEdge.exe" -Force -EA 0 }
-                $fail = Edge-Installed
+                $fail = Test-EdgeInstalled
             }
             2 {
-                Kill-EdgeProcesses
+                Stop-EdgeProcesses
                 # Delete windir temporarily
                 $envPath = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
                 try {
@@ -187,10 +187,10 @@ function Remove-EdgeChromium {
                 } finally {
                     Set-ItemProperty -Path $envPath -Name 'windir' -Value '%SystemRoot%' -Type ExpandString -Force -ErrorAction SilentlyContinue
                 }
-                $fail = Edge-Installed
+                $fail = Test-EdgeInstalled
             }
             3 {
-                Kill-EdgeProcesses
+                Stop-EdgeProcesses
                 # Toggle EEA region
                 $geoKey = 'Registry::HKEY_USERS\.DEFAULT\Control Panel\International\Geo'
                 try {
@@ -215,10 +215,10 @@ function Remove-EdgeChromium {
                     Rename-ItemProperty -Path $geoKey -Name 'NameEdgeSaved' -NewName 'Name' -Force -EA 0
                     Rename-ItemProperty -Path $geoKey -Name 'NationEdgeSaved' -NewName 'Nation' -Force -EA 0
                 }
-                $fail = Edge-Installed
+                $fail = Test-EdgeInstalled
             }
             4 {
-                Kill-EdgeProcesses
+                Stop-EdgeProcesses
                 # Modify IntegratedServicesRegionPolicySet
                 $sys32 = [Environment]::GetFolderPath('System')
                 $integratedServicesPath = "$sys32\IntegratedServicesRegionPolicySet.json"
@@ -261,7 +261,7 @@ function Remove-EdgeChromium {
                         Write-Log '-' "Method 4 failed: $_"
                     }
                 }
-                $fail = Edge-Installed
+                $fail = Test-EdgeInstalled
             }
             default {
                 Write-Log '-' 'All uninstall methods failed — Edge may be partially removed.'
@@ -271,7 +271,7 @@ function Remove-EdgeChromium {
         $method++
     }
 
-    if (-not (Edge-Installed)) {
+    if (-not (Test-EdgeInstalled)) {
         Write-Log '+' 'Edge Chromium uninstalled successfully.'
     }
 }
@@ -308,14 +308,14 @@ function Remove-EdgeFiles {
         "$env:ProgramFiles(x86)\Microsoft\EdgeUpdate",
         "$env:ProgramFiles(x86)\Microsoft\EdgeCore"
     )
-    $paths | ForEach-Object { Delete-IfExists $_ }
+    $paths | ForEach-Object { Remove-IfExists $_ }
 
     # Per-user Edge data
     Get-ChildItem "$env:SystemDrive\Users" -Directory -ErrorAction SilentlyContinue | ForEach-Object {
         $userEdge = Join-Path $_.FullName 'AppData\Local\Microsoft\Edge'
         $userEdgeUpdate = Join-Path $_.FullName 'AppData\Local\Microsoft\EdgeUpdate'
-        if (Test-Path $userEdge) { Delete-IfExists $userEdge; Write-Log '+' "Removed: $userEdge" }
-        if (Test-Path $userEdgeUpdate) { Delete-IfExists $userEdgeUpdate; Write-Log '+' "Removed: $userEdgeUpdate" }
+        if (Test-Path $userEdge) { Remove-IfExists $userEdge; Write-Log '+' "Removed: $userEdge" }
+        if (Test-Path $userEdgeUpdate) { Remove-IfExists $userEdgeUpdate; Write-Log '+' "Removed: $userEdgeUpdate" }
     }
 }
 
@@ -573,7 +573,7 @@ function Invoke-EdgeBrowser {
         "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk",
         "$env:PUBLIC\Desktop\Microsoft Edge.lnk",
         "$env:USERPROFILE\Desktop\Microsoft Edge.lnk"
-    ) | ForEach-Object { Delete-IfExists $_ }
+    ) | ForEach-Object { Remove-IfExists $_ }
 }
 
 function Invoke-Full {

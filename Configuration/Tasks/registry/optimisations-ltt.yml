@@ -1,0 +1,13 @@
+---
+title: Optimisations
+description: Applies shared LexBoosT Tweaks and Tools/Playbook optimisation tweaks via OPTIMISATIONS-LTT.PS1
+privilege: TrustedInstaller
+actions:
+
+  - !powerShell: {
+      command: '.\\Scripts\\OPTIMISATIONS-LTT.PS1',
+      exeDir: true,
+      runas: currentUserElevated,
+      wait: true,
+      onUpgrade: false,
+    }

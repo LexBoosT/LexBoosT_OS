@@ -15,7 +15,9 @@ function Test-IsLaptop {
     return $false
 }
 
-if (Test-IsLaptop) {
+$profileValue = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+$isLaptop = if ($null -ne $profileValue) { [int]$profileValue -eq 1 } else { Test-IsLaptop }
+if ($isLaptop) {
     Write-Host '[-] Laptop detected - device power saving left enabled (battery).'
     exit 0
 }

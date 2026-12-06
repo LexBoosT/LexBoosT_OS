@@ -43,33 +43,13 @@ echo [+] USB selective suspend left at Windows defaults
 echo [+] Disabling network card power saving...
 PowerShell -WindowStyle Hidden -Command "try { Get-CimInstance -ClassName Win32_NetworkAdapter | Where-Object {($_.NetEnabled -eq $true) -and ($_.Name -like '*Ethernet*' -or $_.Name -like '*Network*')} | ForEach-Object { $path='HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\'+$_.GUID; if (Test-Path $path) { Set-ItemProperty $path PowerSavingMode 0 -Force -ErrorAction SilentlyContinue; Write-Output ('Disabled: '+$_.Name) } else { Write-Warning ('Skipped: '+$path) } } } catch { Write-Warning 'Failed to disable network card power saving' }" >nul 2>&1
 
-:: Audio Tweaks
-echo [+] Disabling Nagle's Algorithm...
+:: AFD: send datagrams up to 1500 bytes on the fast path (lower UDP latency).
+:: (Not Nagle: Nagle is per-socket / per-interface TcpNoDelay.)
+echo [+] AFD fast datagram threshold...
 reg add "HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters" /v FastSendDatagramThreshold /t REG_DWORD /d 1500 /f >nul 2>&1
 
-:: Audio Tweaks
-echo [+] Audio optimizations...
-:: NOTE: GPU Priority set to 8 (HIGH) instead of 31 (REALTIME) to avoid GPU driver conflicts
-:: REALTIME priority can interfere with GPU scheduling and cause display/BSOD issues
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v Affinity /t REG_DWORD /d 0 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v BackgroundPriority /t REG_DWORD /d 1 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v "Background Only" /t REG_SZ /d False /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v "Clock Rate" /t REG_DWORD /d 10000 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v "GPU Priority" /t REG_DWORD /d 8 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v Priority /t REG_DWORD /d 1 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v "Scheduling Category" /t REG_SZ /d High /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v "SFIO Priority" /t REG_SZ /d Normal /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Audio" /v "Latency Sensitive" /t REG_SZ /d True /f >nul 2>&1
-
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v Affinity /t REG_DWORD /d 0 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v BackgroundPriority /t REG_DWORD /d 1 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v "Background Only" /t REG_SZ /d False /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v "Clock Rate" /t REG_DWORD /d 10000 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v "GPU Priority" /t REG_DWORD /d 8 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v Priority /t REG_DWORD /d 1 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v "Scheduling Category" /t REG_SZ /d Medium /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v "SFIO Priority" /t REG_SZ /d Normal /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Pro Audio" /v "Latency Sensitive" /t REG_SZ /d True /f >nul 2>&1
+:: MMCSS (Audio / Pro Audio tasks): single source of truth = MMCSS-NIC.PS1 (+ audio.yml).
+:: The block that was here overwrote it with inverted categories.
 
 :: Pro Audio Format a 24bit/48kHz (studio standard for gaming)
 echo [+] Configuring Pro Audio format (24bit/48kHz)...
@@ -96,7 +76,6 @@ IF %ERRORLEVEL% EQU 0 (
 :: Memory optimizations
 echo [+] Memory optimizations...
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager" /v HeapDeCommitFreeBlockThreshold /t REG_DWORD /d 40000 /f >nul 2>&1
-reg add "HKLM\System\CurrentControlSet\Control\Session Manager\Memory Management" /v CacheUnmapBehindLengthInMB /t REG_DWORD /d 100 /f >nul 2>&1
 reg add "HKLM\System\CurrentControlSet\Control\Session Manager\Memory Management" /v ModifiedWriteMaximum /t REG_DWORD /d 20 /f >nul 2>&1
 
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager" /v AlpcWakePolicy /t REG_DWORD /d 1 /f >nul 2>&1
@@ -116,7 +95,8 @@ echo [+] Advanced gaming optimizations...
 
 :: Network Gaming Optimizations
 echo [+] Network gaming optimizations...
-reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS" /v "GamingQoS" /t REG_SZ /d "1" /f >nul 2>&1
+:: (GamingQoS policy value removed: not a Windows setting)
+reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS" /v "GamingQoS" /f >nul 2>&1
 
 :: CPU Gaming Optimizations
 echo [+] CPU gaming optimizations...

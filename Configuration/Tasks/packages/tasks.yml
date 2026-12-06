@@ -14,6 +14,7 @@ actions:
   - !scheduledTask: {path: '\Microsoft\Windows\ApplicationData\appuriverifierdaily', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\ApplicationData\appuriverifierinstall', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\AppxDeploymentClient\UCPD velocity', operation: disable, ignoreErrors: true}
+  - !scheduledTask: {path: '\Microsoft\Windows\Autochk\Proxy', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\BitLocker\BitLocker Encrypt All Drives', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\BitLocker\BitLocker MDM policy Refresh', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\BrokerInfrastructure\BgTaskRegistrationMaintenanceTask', operation: disable, ignoreErrors: true}
@@ -77,12 +78,10 @@ actions:
   - !scheduledTask: {path: '\Microsoft\Windows\Setup\SetupCleanupTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Shell\FamilySafetyMonitor', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Shell\FamilySafetyRefreshTask', operation: disable, ignoreErrors: true}
-  - !scheduledTask: {path: '\Microsoft\Windows\Shell\IndexerAutomaticMaintenance', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Shell\sSyncedImageDownload', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\SpacePort\SpaceAgentTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\SpacePort\SpaceManagerTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Speech\SpeechModelDownloadTask', operation: disable, ignoreErrors: true}
-  - !scheduledTask: {path: '\Microsoft\Windows\StateRepository\MaintenanceTasks', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Storage Tiers Management\Storage Tiers Management Initialization', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Sustainability\PowerGridForecastTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Sustainability\SustainabilityTelemetry', operation: disable, ignoreErrors: true}
@@ -91,6 +90,7 @@ actions:
   - !scheduledTask: {path: '\Microsoft\Windows\Task Manager\Interactive', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\UPnP\UPnPHostConfig', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\USB\Usb-Notifications', operation: disable, ignoreErrors: true}
+  - !scheduledTask: {path: '\Microsoft\Windows\UsageAndQualityInsights\UsageAndQualityInsights-MaintenanceTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\WDI\ResolutionHost', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Windows Error Reporting\QueueReporting', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Wininet\CacheTask', operation: disable, ignoreErrors: true}

@@ -7,6 +7,9 @@ actions:
     exeDir: true
     exe: 'powershell.exe'
     args: '-NoProfile -ExecutionPolicy Bypass -File ".\Scripts\SYSTEM_TWEAKS.PS1"'
+    # Elevated user (not TrustedInstaller): the script also writes HKCU values (background
+    # apps, theme, taskbar) that must land in the user's hive, not in the SYSTEM one.
+    runas: currentUserElevated
     weight: 200
     wait: true
 
@@ -52,9 +55,12 @@ actions:
     weight: 200
     onUpgrade: false
 
-  # Win32PrioritySeparation - 24 = 0x18 = 3 (foreground boost, background normal)
+  # Win32PrioritySeparation - 38 = 0x26 (short, variable quanta, 3x foreground boost)
   - !status: {status: 'Configuring Win32PrioritySeparation', onUpgrade: false}
-  - !registryValue: {path: HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl', value: 'Win32PrioritySeparation', type: REG_DWORD, data: '24', onUpgrade: false}
+  # 0x26 (38) = short, variable quanta + 3x foreground boost: best interactive responsiveness.
+  # (The old line had no opening quote on the path: the value went to a dead key
+  # "PriorityControl'" and was never applied. INSTALLSOFTS benchmark can refine it per PC.)
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl', value: 'Win32PrioritySeparation', type: REG_DWORD, data: '38', onUpgrade: false}
 
   # Enables full drive indexing
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows Search\Gather\Windows\SystemIndex', value: 'EnableFindMyFiles', type: REG_DWORD, data: '1'}

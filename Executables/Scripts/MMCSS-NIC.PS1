@@ -8,28 +8,73 @@
 # Skipped when the CPU has < 6 physical cores OR CPU family < 6
 # (Haswell). Detection failure = guard is not applied.
 # ============================================================
-try {
-    $cpu = Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop | Select-Object -First 1
-    $cores = [int]$cpu.NumberOfCores
-    $family = [int]$cpu.Family
-    if ($cores -lt 6) {
-        Write-Host "[SKIP] CPU guard: only $cores physical cores (< 6) - MMCSS aggressive profile not applied."
-        exit 0
-    }
-    if ($family -lt 6) {
-        Write-Host "[SKIP] CPU guard: CPU family $family (< 6, pre-Haswell) - MMCSS aggressive profile not applied."
-        exit 0
-    }
-} catch {
-    Write-Host "[WARN] CPU guard: detection failed (applied anyway): $_"
-}
-
+# ============================================================
+# SINGLE SOURCE OF TRUTH for the MMCSS SystemProfile (globals + audio
+# tasks). gaming.yml only sets the "Games" task, audio.yml the "Pro Audio"
+# task; FINALIZE2 no longer touches MMCSS.
+#
+# Always (every PC): the MMCSS service stays enabled. The audio engine
+# (audiodg) and games register their threads with MMCSS; disabling it
+# made audio threads run at normal priority (crackles under load).
+# Audio / Pro Audio / Playback tasks are put back to the Windows values.
+# ============================================================
 $MP      = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
 $MMCSS   = 'HKLM:\SYSTEM\CurrentControlSet\Services\MMCSS'
 
 function Set-Reg($Path, $Name, $Type, $Value) {
     if (-not (Test-Path $Path)) { New-Item -Path $Path -Force | Out-Null }
     Set-ItemProperty -Path $Path -Name $Name -Type $Type -Value $Value -Force
+}
+
+Set-Reg $MMCSS 'Start' DWord 2
+# Windows defaults for the audio tasks (older versions forced Priority 1 / Medium and
+# 'Priority When Yielded' 16, and FINALIZE2 then re-forced other values).
+Set-Reg "$MP\Tasks\Audio"     'Priority' DWord 6
+Set-Reg "$MP\Tasks\Audio"     'Scheduling Category' String 'Medium'
+Set-Reg "$MP\Tasks\Pro Audio" 'Priority' DWord 1
+Set-Reg "$MP\Tasks\Pro Audio" 'Scheduling Category' String 'High'
+Set-Reg "$MP\Tasks\Playback"  'Priority' DWord 3
+Set-Reg "$MP\Tasks\Playback"  'Scheduling Category' String 'Medium'
+foreach ($task in 'Audio', 'Pro Audio', 'Playback') {
+    Remove-ItemProperty -Path "$MP\Tasks\$task" -Name 'Priority When Yielded' -ErrorAction SilentlyContinue
+}
+# Obsolete / placebo globals from older versions
+foreach ($n in 'SchedulerPeriod', 'IdleDetectionCycles', 'MaxThreadsTotal', 'MaxThreadsPerProcess') {
+    Remove-ItemProperty -Path $MP -Name $n -ErrorAction SilentlyContinue
+}
+
+# Device profile (single source of truth written by DETECT-DEVICE-PROFILE.PS1)
+$profileValue = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+$isLaptop = ($null -ne $profileValue -and [int]$profileValue -eq 1)
+
+# Values that keep MMCSS (and the 0.5 ms timer it requests) active all the time.
+$alwaysActive = @('NoLazyMode', 'LazyModeTimeout', 'AlwaysOn', 'SchedulerTimerResolution')
+
+if ($isLaptop) {
+    # Laptop: MMCSS goes back to lazy mode when nothing is playing = CPU can idle (battery).
+    foreach ($n in $alwaysActive) { Remove-ItemProperty -Path $MP -Name $n -ErrorAction SilentlyContinue }
+    Set-Reg $MP 'SystemResponsiveness'   DWord 10
+    Set-Reg $MP 'NetworkThrottlingIndex' DWord 0xffffffff
+    Write-Host '[+] Laptop: MMCSS lazy mode kept (battery), SystemResponsiveness=10.'
+    exit 0
+}
+
+try {
+    $cpu = Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop | Select-Object -First 1
+    $cores = [int]$cpu.NumberOfCores
+    $family = [int]$cpu.Family
+    if ($cores -lt 6) {
+        Write-Host "[SKIP] CPU guard: only $cores physical cores (< 6) - MMCSS aggressive profile not applied."
+        foreach ($n in $alwaysActive) { Remove-ItemProperty -Path $MP -Name $n -ErrorAction SilentlyContinue }
+        exit 0
+    }
+    if ($family -lt 6) {
+        Write-Host "[SKIP] CPU guard: CPU family $family (< 6, pre-Haswell) - MMCSS aggressive profile not applied."
+        foreach ($n in $alwaysActive) { Remove-ItemProperty -Path $MP -Name $n -ErrorAction SilentlyContinue }
+        exit 0
+    }
+} catch {
+    Write-Host "[WARN] CPU guard: detection failed (applied anyway): $_"
 }
 
 function Get-DriverType($PnpDeviceId) {
@@ -90,28 +135,22 @@ if (-not $primaryType) {
     }
 }
 
-if (-not $primaryType) {
-    exit 1
-}
-
-# ── Apply ─────────────────────────────────────────────────────────────────────
-if ($primaryType -eq 'NetAdapterCx') {
-    Set-Reg $MMCSS 'Start' DWord 4
-    Set-Reg $MP 'SystemResponsiveness'      DWord 100
+# ── Apply (desktop) ───────────────────────────────────────────────────────────
+if ($primaryType -ne 'NDIS') {
+    # NetAdapterCx (or unknown) NIC: minimal profile. MMCSS itself stays ENABLED
+    # (it used to be disabled here, which broke audio thread priorities).
+    foreach ($n in $alwaysActive) { Remove-ItemProperty -Path $MP -Name $n -ErrorAction SilentlyContinue }
+    Set-Reg $MP 'SystemResponsiveness'   DWord 10
+    Set-Reg $MP 'NetworkThrottlingIndex' DWord 0xffffffff
+    Write-Host "[+] Desktop ($primaryType NIC): MMCSS minimal profile (SystemResponsiveness=10)."
 } else {
-    # NDIS detected — applying custom MMCSS profile
-    Set-Reg $MMCSS 'Start' DWord 2
-    Set-Reg $MP 'SystemResponsiveness'      DWord 100
-    Set-Reg $MP 'NoLazyMode'                DWord 1
-    Set-Reg $MP 'NetworkThrottlingIndex' DWord 4294967295
-    Set-Reg $MP 'LazyModeTimeout' DWord 4294967295
-    Set-Reg $MP 'SchedulerPeriod' DWord 1000000
-    Set-Reg $MP 'IdleDetectionCycles'      DWord 1
+    # NDIS NIC: low-latency profile (MMCSS always active, 0.5 ms scheduler timer)
+    Set-Reg $MP 'SystemResponsiveness'     DWord 10
+    Set-Reg $MP 'NetworkThrottlingIndex'   DWord 0xffffffff
+    Set-Reg $MP 'NoLazyMode'               DWord 1
+    Set-Reg $MP 'LazyModeTimeout'          DWord 0xffffffff
+    Set-Reg $MP 'AlwaysOn'                 DWord 1
     Set-Reg $MP 'SchedulerTimerResolution' DWord 5000
-
-    foreach ($task in 'Audio', 'Pro Audio', 'Playback') {
-        Set-Reg "$MP\Tasks\$task" 'Priority'              DWord  1
-        Set-Reg "$MP\Tasks\$task" 'Scheduling Category'  String 'Medium'
-        Set-Reg "$MP\Tasks\$task" 'Priority When Yielded' DWord  16
-    }
+    Write-Host '[+] Desktop (NDIS NIC): MMCSS low-latency profile applied.'
 }
+exit 0

@@ -25,7 +25,9 @@ function Test-IsLaptop {
     return $false
 }
 
-$isLaptop = Test-IsLaptop
+# Single source of truth written by DETECT-DEVICE-PROFILE.PS1 (fallback: local detection)
+$profileValue = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+$isLaptop = if ($null -ne $profileValue) { [int]$profileValue -eq 1 } else { Test-IsLaptop }
 
 # -----------------------------------------------------------------------------
 # 1. Hibernation: respect DEVICES.PS1 decision (kept enabled on desktop for
@@ -46,7 +48,7 @@ if (-not $isLaptop -and -not $hibernateKept) {
         Write-Log '-' "Could not disable hibernation: $_"
     }
 } else {
-    Write-Log '+' 'Hibernation kept enabled (required by DEVICES.PS1 for CUDA/TensorRT memory reservations)'
+    Write-Log '+' 'Hibernation kept enabled (laptop: hibernate on low battery / long sleep; desktop: Fast Startup)'
 }
 
 # -----------------------------------------------------------------------------
@@ -70,8 +72,9 @@ try {
         $standbyIdleAC = 0
         $standbyIdleDC = 0
         if ($isLaptop) {
-            $standbyIdleAC = 600000  # 10 min on AC
-            $standbyIdleDC = 600000  # 10 min on DC
+            # STANDBYIDLE is in SECONDS (the old 600000 = ~7 days: the laptop never slept).
+            $standbyIdleAC = 1800  # 30 min on AC
+            $standbyIdleDC = 900   # 15 min on battery
         }
         powercfg /setacvalueindex $active SUB_SLEEP STANDBYIDLE $standbyIdleAC | Out-Null
         powercfg /setdcvalueindex $active SUB_SLEEP STANDBYIDLE $standbyIdleDC | Out-Null
@@ -108,6 +111,19 @@ if ($isLaptop) {
             powercfg /setdcvalueindex $g SUB_BUTTONS $lidSetting $lidAction | Out-Null
         }
         Write-Log '+' 'Lid-close action set to Sleep (AC + DC) on all schemes.'
+
+        # The playbook start (custom.yml) sets every timeout to 0 on the plan that was
+        # active at that time (usually Balanced) so the install is never interrupted.
+        # Put the Balanced plan back to sane battery values in case the user switches to it.
+        $balanced = '381b4222-f694-41f0-9685-ff5bb260df2e'
+        powercfg /setacvalueindex $balanced SUB_VIDEO VIDEOIDLE 600   2>$null | Out-Null
+        powercfg /setdcvalueindex $balanced SUB_VIDEO VIDEOIDLE 300   2>$null | Out-Null
+        powercfg /setacvalueindex $balanced SUB_SLEEP STANDBYIDLE 1800 2>$null | Out-Null
+        powercfg /setdcvalueindex $balanced SUB_SLEEP STANDBYIDLE 900  2>$null | Out-Null
+        powercfg /setdcvalueindex $balanced SUB_SLEEP HIBERNATEIDLE 10800 2>$null | Out-Null
+        powercfg /setacvalueindex $balanced SUB_DISK DISKIDLE 1200    2>$null | Out-Null
+        powercfg /setdcvalueindex $balanced SUB_DISK DISKIDLE 600     2>$null | Out-Null
+        Write-Log '+' 'Balanced plan battery timeouts restored (screen 5 min, sleep 15 min on battery).'
     } catch {
         Write-Log '-' "Could not set lid-close action: $_"
     }

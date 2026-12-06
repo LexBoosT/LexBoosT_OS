@@ -15,6 +15,8 @@ $tasksToDisable = @(
     '\Microsoft\Windows\Application Experience\StartupAppTask'
     '\Microsoft\Windows\Application Experience\MareBackup'
     '\Microsoft\Windows\PI\Sqm-Tasks'
+    '\Microsoft\Windows\Autochk\Proxy'
+    '\Microsoft\Windows\UsageAndQualityInsights\UsageAndQualityInsights-MaintenanceTask'
     '\Microsoft\Windows\Feedback\Siuf\DmClient'
     '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload'
 
@@ -122,21 +124,16 @@ $tasksToDisable = @(
 
     # --- Maintenance & WinSAT ---
     '\Microsoft\Windows\Maintenance\WinSAT'
-    '\Microsoft\Windows\Servicing\StartComponentCleanup'
     '\Microsoft\Windows\Setup\SetupCleanupTask'
     '\Microsoft\Windows\Setup\SnapshotCleanupTask'
     '\Microsoft\Windows\Registry\RegIdleBackup'
-    '\Microsoft\Windows\StateRepository\MaintenanceTasks'
     '\Microsoft\Windows\BrokerInfrastructure\BgTaskRegistrationMaintenanceTask'
     '\Microsoft\Windows\ApplicationData\CleanupTemporaryState'
     '\Microsoft\Windows\ApplicationData\appuriverifierdaily'
     '\Microsoft\Windows\ApplicationData\appuriverifierinstall'
     '\Microsoft\Windows\ApplicationData\DsSvcCleanup'
 
-    # --- TaskScheduler maintenance (from NETWORK-EXTRAS) ---
-    '\Microsoft\Windows\TaskScheduler\MaintenanceConfigurator'
-    '\Microsoft\Windows\TaskScheduler\IdleMaintenance'
-    '\Microsoft\Windows\TaskScheduler\RegularMaintenance'
+    # --- TaskScheduler maintenance: KEPT ENABLED (see the re-enable block below) ---
 
     # --- MUI & Language ---
     '\Microsoft\Windows\MUI\LPRemove'
@@ -188,9 +185,13 @@ $tasksToDisable = @(
     '\Microsoft\Windows\Time Synchronization\SynchronizeTime'
     '\Microsoft\Windows\Time Zone\SynchronizeTimeZone'
 
-    # --- TPM ---
-    '\Microsoft\Windows\TPM\Tpm-HASCertRetr'
-    '\Microsoft\Windows\TPM\Tpm-Maintenance'
+    # --- TPM (EXCLUDED ON PURPOSE — do not re-add) ---
+    # Tpm-HASCertRetr / Tpm-Maintenance are TPM provisioning/attestation tasks:
+    # disabling them prevents Windows from retrieving EK certificates and
+    # populating the TPM intermediate CA cache (HKLM\...\TPM\WMI\Endorsement\
+    # IntermediateCACertStore). This broke TPM/COD attestation diagnostics on
+    # Playbook-based images (AMD: no EK certs, Intel: 404 AIK enrollment).
+    # TPM provisioning must stay intact, separately from telemetry tweaks.
 
     # --- UPnP ---
     '\Microsoft\Windows\UPnP\UPnPHostConfig'
@@ -349,6 +350,25 @@ try {
     }
 } catch {
     Write-Log '-' "Could not disable Office tasks: $_"
+}
+
+# ----------------------------------------------------------------
+# Automatic Maintenance KEPT (re-enabled on upgrade)
+# Runs at night, cannot wake the PC (systemservices.yml: WakeUp=0):
+#  - .NET NGEN queue after .NET updates (faster .NET app launches)
+#  - WinSxS component cleanup (disk space)
+#  - Search index / AppX state repository upkeep (fast Start and search)
+# ----------------------------------------------------------------
+Write-Log '+' 'Keeping Automatic Maintenance tasks enabled...'
+foreach ($mt in @(
+    '\Microsoft\Windows\TaskScheduler\MaintenanceConfigurator',
+    '\Microsoft\Windows\TaskScheduler\IdleMaintenance',
+    '\Microsoft\Windows\TaskScheduler\RegularMaintenance',
+    '\Microsoft\Windows\Servicing\StartComponentCleanup',
+    '\Microsoft\Windows\StateRepository\MaintenanceTasks',
+    '\Microsoft\Windows\Shell\IndexerAutomaticMaintenance'
+)) {
+    $null = (& schtasks /Change /TN "$mt" /Enable 2>&1)
 }
 
 # ----------------------------------------------------------------

@@ -10,6 +10,7 @@ call :CheckAdmin
 call :EventLogs
 call :QoSConfig
 call :RegistryCleanup
+call :WelcomePanelCleanup
 goto :eof
 
 :: ================================================
@@ -41,12 +42,10 @@ wevtutil sl Microsoft-Windows-SleepStudy/Diagnostic /e:false >NUL 2>nul
 wevtutil sl Microsoft-Windows-Kernel-Processor-Power/Diagnostic /e:false >NUL 2>nul
 wevtutil sl Microsoft-Windows-UserModePowerService/Diagnostic /e:false >NUL 2>nul
 
-::: Disable all WINEVT analytic/debug channels (reduces disk I/O and CPU from event logging)
-::: Deliberate (Noverse cross-check, kept): global disable of every enabled WINEVT channel - more
-::: aggressive than Noverse's targeted Sleep-Study channels. Accepted trade-off: some operational
-::: (diagnostic) channels get disabled too. The classic Security/System/Application channels are
-::: not defined under WINEVT\Channels and are NOT affected.
-echo [+] Disabling WINEVT channels...
+:: Disable WINEVT ANALYTIC and DEBUG channels only (Type 2/3): these are the high-volume
+:: tracing channels. Admin/Operational channels (Task Scheduler, Defender, PowerShell, Kernel-PnP,
+:: ...) stay as Windows set them: they cost almost nothing and are needed to diagnose issues.
+echo [+] Disabling WINEVT analytic/debug channels...
 powershell -NoProfile -Command ^
   "try { " ^
   "  $root = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels', $true); " ^
@@ -55,13 +54,13 @@ powershell -NoProfile -Command ^
   "      $sub = $null; " ^
   "      try { " ^
   "        $sub = $root.OpenSubKey($name, $true); " ^
-  "        if ($sub -and ($sub.GetValue('Enabled') -eq 1)) { $sub.SetValue('Enabled', 0, 'DWord') } " ^
+  "        if ($sub -and ($sub.GetValue('Enabled') -eq 1) -and (@(2,3) -contains [int]$sub.GetValue('Type', 0))) { $sub.SetValue('Enabled', 0, 'DWord') } " ^
   "      } catch {} finally { if ($sub) { $sub.Close() } } " ^
   "    } " ^
   "    $root.Close() " ^
   "  } " ^
   "} catch {}" >nul 2>&1
-echo [OK] WINEVT channels disabled
+echo [OK] WINEVT analytic/debug channels disabled
 goto :eof
 
 :QoSConfig
@@ -69,12 +68,11 @@ echo.
 echo ================================================
 echo QoS CONFIGURATION
 echo ================================================
-echo [+] Creating persistent QoS task...
-powershell -Command "try { $trigger = New-ScheduledTaskTrigger -AtStartup; $psCommand = 'Get-NetQosPolicy -PolicyStore ActiveStore | Remove-NetQosPolicy -Confirm:$false; New-NetQosPolicy -Name Bufferbloat_throttle -PolicyStore ActiveStore -NetworkProfile 2 -IPProtocol TCP -Precedence 254 -DSCPAction 24 -MinBandwidthWeightAction 2; New-NetQosPolicy -Name Bufferbloat_priority -PolicyStore ActiveStore -NetworkProfile 2 -Default -Precedence 252 -DSCPAction 40 -MinBandwidthWeightAction 98'; $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-ExecutionPolicy Bypass -Command \"\"' + $psCommand + '\"\"'); Register-ScheduledTask -TaskName 'Bufferbloat' -Action $action -Trigger $trigger -User 'NT AUTHORITY\SYSTEM' -Force -ErrorAction SilentlyContinue } catch { Write-Warning 'Failed to create QoS task' }" >nul 2>&1
-echo [OK] QoS task configured
-echo [+] Disabling TCP Nagle Algorithm (reduces latency)...
-powershell -NoProfile -Command "Get-NetTCPSetting -Profile Internet | Where-Object { $_.TCPNoDelay -eq 1 } | Set-NetTCPSetting -TCPNoDelay 0" >nul 2>&1
-echo [OK] TCP Nagle disabled (TCP_NODELAY)
+:: The old "Bufferbloat" startup task launched PowerShell at every boot, deleted ALL
+:: QoS policies and set DSCP marks that home routers ignore. Removed (also on upgrade).
+echo [+] Removing legacy Bufferbloat QoS startup task...
+schtasks /Delete /TN "Bufferbloat" /F >nul 2>&1
+echo [OK] Legacy QoS task removed
 goto :eof
 
 :RegistryCleanup
@@ -90,5 +88,17 @@ reg delete "HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\D
 :: Driver Install kept enabled required for CUDA/TensorRT driver updates
 schtasks /Change /TN "\Microsoft\Windows\UpdateOrchestrator\Driver Install" /Enable >NUL 2>nul
 echo [OK] Registry cleanup complete
+goto :eof
+
+:WelcomePanelCleanup
+set "OEM_VERSION="
+for /f "tokens=2,*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation" /v Model 2^>nul ^| find "Model"') do (
+    for /f "tokens=3" %%v in ("%%b") do set "OEM_VERSION=%%v"
+)
+if not defined OEM_VERSION goto :eof
+echo %OEM_VERSION% | findstr /i "^26\.10" >nul
+if %errorlevel% neq 0 goto :eof
+if exist "C:\ProgramData\LexBoosTOS\Welcome" rmdir /s /q "C:\ProgramData\LexBoosTOS\Welcome" 2>nul
+schtasks /delete /tn "LexBoosT OS - Welcome" /f >nul 2>&1
 goto :eof
 

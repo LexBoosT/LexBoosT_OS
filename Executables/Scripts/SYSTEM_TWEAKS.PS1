@@ -36,6 +36,19 @@ function Write-Log {
 
 Write-Log '+' 'Applying YML system registry tweaks...'
 
+# Device profile (single source of truth written by DETECT-DEVICE-PROFILE.PS1)
+$profileValue = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+if ($null -ne $profileValue) {
+    $isLaptop = ([int]$profileValue -eq 1)
+} else {
+    $isLaptop = $false
+    try {
+        $ch = (Get-CimInstance Win32_SystemEnclosure -ErrorAction Stop).ChassisTypes
+        if ($ch | Where-Object { $_ -in @(8,9,10,11,12,13,14,18,21,30,31,32) }) { $isLaptop = $true }
+        if (Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue) { $isLaptop = $true }
+    } catch { }
+}
+
 # ================================================
 # DPC KERNEL TWEAKS
 # ================================================
@@ -56,6 +69,18 @@ if ($coresG -gt 0 -and $coresG -lt 6) {
 } elseif ($coresG -gt 0 -and $familyG -lt 6) {
     Write-Log 'SKIP' "CPU guard: CPU family $familyG (< 6, pre-Haswell) - timer/DPC kernel tweaks skipped (audio stability)"
     $skipTimerTweaks = $true
+}
+if ($isLaptop) {
+    # Laptop: shorter ticks, global timer requests and per-DPC interrupts keep the CPU
+    # out of its deep idle states = battery drain. Values from older versions removed.
+    Write-Log 'SKIP' 'Laptop: timer/DPC kernel tweaks skipped (battery), previous values removed'
+    $skipTimerTweaks = $true
+    $kernelKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel'
+    foreach ($n in 'IdealDpcRate','DpcQueueDepth','MinimumDpcRate','ThreadDpcEnable','MaxDynamicTickDuration',
+                   'MaximumSharedReadyQueueSize','GlobalTimerResolutionRequests','EnablePerCpuClockTickScheduling',
+                   'SplitLargeCaches') {
+        Remove-ItemProperty -Path $kernelKey -Name $n -ErrorAction SilentlyContinue
+    }
 }
 if (-not $skipTimerTweaks) {
 Write-Log '+' 'Applying DPC kernel tweaks...'
@@ -94,39 +119,12 @@ if (Test-IsIntelCPU) {
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'MaximumSharedReadyQueueSize' /t REG_DWORD /d 128 /f 2>&1 | Out-Null
 }
 
-# ================================================
-# CLOCK TIMER SETTINGS (KERNEL) - Performance
-# ================================================
-if (-not $skipTimerTweaks) {
-Write-Log '+' 'Applying clock timer kernel tweaks...'
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel' /v 'KiClockTimerPerCpu' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel' /v 'ClockTimerPerCpu' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel' /v 'KiClockTimerHighLatency' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel' /v 'ClockTimerHighLatency' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel' /v 'KiClockTimerAlwaysOnPresent' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel' /v 'ClockTimerAlwaysOnPresent' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-}
+# CLOCK TIMER (Ki*/ClockTimer*) values removed: they are kernel variables, not registry
+# settings, and had no effect.
 
 
-# ================================================
-# D3D11-D3D12 DIRECTX TWEAKS
-# ================================================
-
-Write-Log '+' 'Applying DirectX D3D11/D3D12 tweaks...'
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_ENABLE_UNSAFE_COMMAND_BUFFER_REUSE' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_ENABLE_RUNTIME_DRIVER_OPTIMIZATIONS' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_RESOURCE_ALIGNMENT' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D11_MULTITHREADED' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_MULTITHREADED' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D11_DEFERRED_CONTEXTS' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_DEFERRED_CONTEXTS' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D11_ALLOW_TILING' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D11_ENABLE_DYNAMIC_CODEGEN' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_ALLOW_TILING' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_CPU_PAGE_TABLE_ENABLED' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_HEAP_SERIALIZATION_ENABLED' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_MAP_HEAP_ALLOCATIONS' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectX' /v 'D3D12_RESIDENCY_MANAGEMENT_ENABLED' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
+# D3D11_*/D3D12_* values under HKLM\SOFTWARE\Microsoft\DirectX removed: not read by the
+# DirectX runtime or drivers (no effect).
 
 function Test-IntelIGpu {
     try {
@@ -137,25 +135,16 @@ function Test-IntelIGpu {
 }
 
 $hasIntelIGpu = Test-IntelIGpu
-if (-not $hasIntelIGpu) {
+# Laptop: these values keep the GPU and the internal panel out of their low-power states
+# (panel self refresh, frame buffer compression, device power) = battery drain. Desktop only.
+if (-not $hasIntelIGpu -and -not $isLaptop) {
 # ================================================
 # DXGKrnl (DIRECTX GRAPHICS KERNEL)
 # ================================================
 
 Write-Log '+' 'Applying DirectX Graphics Kernel tweaks...'
+# (DXGKrnl Dxgk* values removed: they are driver DDI names, not settings)
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' /v 'CreateGdiPrimaryOnSlaveGPU' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DriverSupportsCddDwmInterop' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkCddSyncDxAccess' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkCddSyncGPUAccess' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkCddWaitForVerticalBlankEvent' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkCreateSwapChain' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkFreeGpuVirtualAddress' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkOpenSwapChain' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkShareSwapChainObject' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkWaitForVerticalBlankEvent' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'DxgkWaitForVerticalBlankEvent2' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'SwapChainBackBuffer' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl' /v 'TdrResetFromTimeoutAsync' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
 
 # ================================================
 # GRAPHICS DRIVERS (GPU SCHEDULING & POWER)
@@ -179,55 +168,27 @@ reg add 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\DMM' /v 'LongLink
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Power' /v 'DisableDevicePowerRequired' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler' /v 'EnableFrameBufferCompression' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
 }
-# (fin garde iGPU Intel - DXGKrnl + GraphicsDrivers)
-
-# ================================================
-# DIRECT3D / DIRECTDRAW
-# ================================================
-
-Write-Log '+' 'Applying Direct3D tweaks...'
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D' /v 'UseNonLocalVidMem' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D' /v 'FullDebug' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D' /v 'DisableDM' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D' /v 'EnableMultimonDebugging' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D' /v 'LoadDebugRuntime' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D' /v 'FewVertices' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D' /v 'DisableMMX' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D' /v 'UseMMXForRGB' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKCU\SOFTWARE\Microsoft\Direct3D' /v 'DisableVidMemVBs' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKCU\SOFTWARE\Microsoft\Direct3D' /v 'FlipNoVsync' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-if (Test-IsIntelCPU) {
-    reg add 'HKCU\SOFTWARE\Microsoft\Direct3D' /v 'MMX Fast Path' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-    Write-Log '+' 'Intel CPU detected - MMX Fast Path enabled'
-} else {
-    Write-Log '+' 'AMD CPU detected - skipping MMX Fast Path'
+# (fin garde iGPU Intel / portable - DXGKrnl + GraphicsDrivers)
+if ($isLaptop) {
+    $gd = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'
+    foreach ($n in 'PowerSavingModeEnabled','PanelSelfRefresh','ForceOffScreenTimeout') { Remove-ItemProperty -Path $gd -Name $n -ErrorAction SilentlyContinue }
+    Remove-ItemProperty -Path "$gd\Power" -Name 'DisableDevicePowerRequired' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -Path "$gd\Scheduler" -Name 'EnableFrameBufferCompression' -ErrorAction SilentlyContinue
 }
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D\Drivers' /v 'ForceRgbRasterizer' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D\Drivers' /v 'EnumReference' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D\Drivers' /v 'EnumSeparateMMX' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D\Drivers' /v 'EnumRamp' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D\Drivers' /v 'EnumNullDevice' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D\Drivers' /v 'UseMMXForRGB' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Direct3D\Drivers' /v 'SoftwareOnly' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectDraw' /v 'DisableAGPSupport' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectDraw' /v 'UseNonLocalVidMem' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectDraw' /v 'DisableDDSCAPSInDDSD' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectDraw' /v 'EmulatePointSprites' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectDraw' /v 'EmulateStateBlocks' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\DirectDraw' /v 'EmulationOnly' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Direct3D\Drivers' /v 'ForceRgbRasterizer' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Direct3D\Drivers' /v 'EnumReference' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Direct3D\Drivers' /v 'EnumSeparateMMX' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Direct3D\Drivers' /v 'EnumRamp' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Direct3D\Drivers' /v 'EnumNullDevice' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Direct3D\Drivers' /v 'UseMMXForRGB' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Direct3D\Drivers' /v 'SoftwareOnly' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\DirectDraw' /v 'DisableAGPSupport' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\DirectDraw' /v 'UseNonLocalVidMem' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\DirectDraw' /v 'DisableDDSCAPSInDDSD' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\DirectDraw' /v 'EmulatePointSprites' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\DirectDraw' /v 'EmulateStateBlocks' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\WOW6432Node\Microsoft\DirectDraw' /v 'EmulationOnly' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
+
+# ================================================
+# DIRECT3D / DIRECTDRAW (legacy DX7-era keys)
+# ================================================
+# The old MMX/AGP/RGB rasterizer values were removed (no effect on DX9+ games).
+# EnumReference/EnumNullDevice=1 could make old games enumerate the software
+# reference / null device: removed on upgrade.
+foreach ($d3dKey in 'HKLM:\SOFTWARE\Microsoft\Direct3D\Drivers','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Direct3D\Drivers') {
+    foreach ($n in 'EnumReference','EnumNullDevice','EnumRamp','EnumSeparateMMX','UseMMXForRGB','ForceRgbRasterizer') {
+        Remove-ItemProperty -Path $d3dKey -Name $n -ErrorAction SilentlyContinue
+    }
+}
+Remove-ItemProperty -Path 'HKCU:\SOFTWARE\Microsoft\Direct3D' -Name 'MMX Fast Path' -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKCU:\SOFTWARE\Microsoft\Direct3D' -Name 'FlipNoVsync' -ErrorAction SilentlyContinue
 
 # ================================================
 # KERNEL / SESSION MANAGER (existing)
@@ -239,20 +200,15 @@ reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'Seria
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'EnableWerUserReporting' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'InterruptSteeringFlags' /t REG_DWORD /d 17 /f 2>&1 | Out-Null
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'DriveRemappingMitigation' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'DisableExceptionChainValidation' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'DisableControlFlowGuardExportSuppression' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
+# Security mitigations KEPT (SEHOP, CFG export suppression, Spectre/Meltdown): ~0-2 % on
+# Zen 3+/Intel 12th gen+, not worth the exposure. Values from older versions removed.
+Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' -Name 'DisableExceptionChainValidation' -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' -Name 'DisableControlFlowGuardExportSuppression' -ErrorAction SilentlyContinue
 
-# Timer resolution kernel tweaks (TimerTweaks)
-# reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'DisableDynamicTick' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-if (-not $skipTimerTweaks) {
-if (-not (Test-IsAMD3DVCache)) {
-    reg add 'HKLM\SYSTEM\CurrentControlSet\Services\TimeBroker' /v 'TimerResolution' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-}
-}
+# TimeBroker\TimerResolution removed (not a Windows setting, no effect).
 
 # Psched (QoS) timer tweaks (TimerTweaks)
 if (-not $skipTimerTweaks) {
-reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Psched' /v 'TimerResolution' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
 reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Psched' /v 'MaxOutstandingSends' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
 reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Psched' /v 'NonBestEffortLimit' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
 }
@@ -265,8 +221,8 @@ if (-not (Test-IsAMD3DVCache)) {
 # Memory Management
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' /v 'DisablePageCombining' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' /v 'DisablePagingExecutive' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' /v 'FeatureSettingsOverride' /t REG_DWORD /d 3 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' /v 'FeatureSettingsOverrideMask' /t REG_DWORD /d 3 /f 2>&1 | Out-Null
+Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name 'FeatureSettingsOverride' -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name 'FeatureSettingsOverrideMask' -ErrorAction SilentlyContinue
 
 if (-not $skipTimerTweaks) {
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'GlobalTimerResolutionRequests' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
@@ -279,15 +235,14 @@ reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Diagnostics\Performance' /v 'Disa
 # WINDOWS / RIT / DESKTOP HEAP
 # ================================================
 
-reg add 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' /v 'RITdemonTimerPowerSaveElapse' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' /v 'RITdemonTimerPowerSaveCoalescing' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
 reg add 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' /v 'DesktopHeapLogging' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
 
 # ================================================
 # DIRECTX (existing)
 # ================================================
 
-reg add 'HKCU\Software\Microsoft\DirectX\UserGpuPreferences' /v 'DirectXUserGlobalSettings' /t REG_SZ /d '0' /f 2>&1 | Out-Null
+# DirectXUserGlobalSettings is set by GRAPHICS.PS1 ("SwapEffectUpgradeEnable=1;", merged with
+# the user's other DirectX settings). The '0' written here was not a valid value.
 
 # ================================================
 # NETWORK / DMA / MISCELLANEOUS (existing)
@@ -330,8 +285,9 @@ foreach ($ifeoP in 'SecurityHealthService.exe','SecurityHealthSystray.exe','Secu
     reg add $k /v 'CpuPriorityClass' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
     reg add $k /v 'IoPriority' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
     reg add $k /v 'PagePriority' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-    reg add $k /v 'EcoQoS' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-    reg add $k /v 'WorkingSetLimitInKB' /t REG_DWORD /d 65536 /f 2>&1 | Out-Null
+    # EcoQoS / WorkingSetLimitInKB are not IFEO PerfOptions settings (no effect): removed.
+    reg delete $k /v 'EcoQoS' /f 2>&1 | Out-Null
+    reg delete $k /v 'WorkingSetLimitInKB' /f 2>&1 | Out-Null
 }
 
 Write-Log '+' 'System tweaks applied'

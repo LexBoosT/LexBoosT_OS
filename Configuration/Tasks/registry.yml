@@ -17,6 +17,8 @@ actions:
   - !task: {path: 'Tasks\registry\explorer.yml'}
   - !status: {status: 'Config search'}
   - !task: {path: 'Tasks\registry\search.yml'}
+  - !status: {status: 'Config optimisations'}
+  - !task: {path: 'Tasks\registry\optimisations-ltt.yml'}
   - !status: {status: 'Config notifications'}
   - !task: {path: 'Tasks\registry\notifications.yml'}
   - !status: {status: 'Config clipboard'}

@@ -1,0 +1,21 @@
+---
+title: Phone Link
+description: Option "Keep Phone Link" - undoes the playbook settings that block Phone Link / Cross Device
+privilege: TrustedInstaller
+actions:
+  - !status: {status: 'Enabling Phone Link'}
+  # Shared experiences / cross-device clipboard / Connected Devices Platform
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'EnableMmx', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'AllowCrossDeviceClipboard', operation: delete}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CDP', value: 'CdpSessionUserAuthzPolicy', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CDP', value: 'RomeSdkChannelUserAuthzPolicy', type: REG_DWORD, data: '1'}
+  # Phone companion in the Start menu
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Start\Companions\Microsoft.YourPhone_8wekyb3d8bbwe', value: 'IsEnabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Start\Companions\Microsoft.YourPhone_8wekyb3d8bbwe', value: 'IsAvailable', type: REG_DWORD, data: '1'}
+  - !run:
+      exeDir: true
+      exe: 'powershell.exe'
+      args: '-NoProfile -ExecutionPolicy Bypass -File ".\Scripts\PHONELINK.PS1"'
+      runas: currentUserElevated
+      wait: true
+      weight: 100

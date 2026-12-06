@@ -38,8 +38,6 @@ $regValues = @(
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'DebugFailFast'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'DDisplayTestMode'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'ForceDirectDrawSync'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'RenderThreadWatchdogTimeoutMilliseconds'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'MaxD3DFeatureLevel'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'ResizeTimeoutModern'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'ResizeTimeoutGdi'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'AnimationAttributionEnabled'; Value = '0'; Type = 'REG_DWORD' }
@@ -56,10 +54,15 @@ $regValues = @(
     # ============================================================
     #  DWM Schedule MASTER VALUES - Performance
     # ============================================================
-    @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'FrameRateMin'; Value = '4294967295'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'LingerInterval'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'RestrictedNvcpuIUMode'; Value = '0'; Type = 'REG_DWORD' }
 )
+
+# Removed (debug/test keys that can disable the DWM render watchdog or clamp DWM to a
+# lower D3D feature level / odd frame-rate floor): deleted on upgrade.
+foreach ($n in 'RenderThreadWatchdogTimeoutMilliseconds','MaxD3DFeatureLevel','FrameRateMin') {
+    Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Name $n -ErrorAction SilentlyContinue
+}
 
 $set = 0
 foreach ($entry in $regValues) {
