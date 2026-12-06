@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LexBoosT OS™ V26.10.1 / V26.10 / V26.09.1 / V26.09 / V26.08.1 / V26.08 / V26.07 / V26.06.2 / V26.06.1 / V26.06 — Changelog</title>
+    <title>LexBoosT OS&#8482; V26.12 / V26.10.1 / v26.10.1 / v26.10 / v26.09.1 / V26.09 / V26.08.1 / V26.08 / V26.07 / V26.06.2 / V26.06.1 / V26.06 &#8212; Changelog</title>
     <style>
         :root {
             --bg: #050508;
@@ -182,7 +182,157 @@
 </nav>
 
 <div class="container">
-    <h1>LexBoosT OS&#8482; V26.10.1</h1>
+    ﻿<h1>LexBoosT OS&#8482; V26.12</h1>
+<ul>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Improvements of Disk Cleanup in Lex Toolbox in context menu.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Delete cleanup folders during the installation of the playbook (Windows.old...)</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Auto fit text in Install overlay for small screen resolutions.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Save your user account avatar before replacing it with a wolf's head. You can restore it with LexBoosT Tweaks &amp; Tools</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Fixed BBR2 congestion control so Steam and other apps no longer get blocked (Compat template kept on NewReno).</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Preserved TPM provisioning/attestation: no longer disabling the DeviceHealthAttestationService policy and the TPM scheduled tasks (Tpm-HASCertRetr / Tpm-Maintenance). Disabling them prevented Windows from retrieving EK certificates and populating the TPM intermediate CA cache, breaking TPM/COD attestation diagnostics on Playbook-based images (AMD: no EK certs, Intel: 404 AIK enrollment). TPM provisioning now stays intact, separately from telemetry tweaks.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>NVMe SSD detection: DEVICES.PS1 now checks the system disk's MediaType / BusType (NVMe, SSD) first and falls back to Model/Caption name matching only when the media type is unknown. Fixes Samsung MZVL2 (and similar) NVMe drives being misdetected as HDDs.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Ethernet tuning no longer skipped when the cable is unplugged during deployment: NETWORK-EXTRAS.PS1 now includes disconnected physical Ethernet adapters (Status = Disconnected) in addition to Up adapters, so driver-level TCP/IP settings are applied even over Wi-Fi.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>FINAL_POST.PS1: MessagingService added to the per-user instance stop filter (was in the template list but missing from the regex).</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>RESET_WEBEXPERIENCE.PS1: no longer prints WebExperience reset when the package is absent or the reset fails; logs the actual outcome.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>DISABLE-HIDDEVICEWAKE.PS1: wake-armed HID devices are now resolved via Get-PnpDevice -Class HIDClass (language-independent) instead of matching powercfg -devicequery wake_armed friendly names against HID|Keyboard|Mouse. Prevents missing localized names and catching non-input HID devices (touch screens, gamepads).</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>TIME_NTP.PS1: script now exits with code 1 when any w32tm step fails, instead of always exiting 0.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>SEARCH.PS1: registry writes now use proper PowerShell provider paths (HKCU:\... instead of Registry::HKCU\... which was silently rejected, forcing every write through reg.exe with stderr discarded). HKCU values are verified through HKU:&lt;SID&gt; (independent of the process's HKCU context) before reporting success. reg.exe fallback logs the target SID, registry path, exit code and error text. A write is only reported as success once the value has been read back and matches the expected content.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Laptop/desktop detected once at the start of the install, shared by all scripts. Why: 6 scripts had their own detection with different rules, a laptop could be treated as a desktop by some of them.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Laptops: real battery profile in the power plan (CPU, screen, sleep, hibernate, Wi-Fi/USB/PCIe, GPU). Plugged in = max performance. Why: on battery the plan kept CPU at 50 % min, screen never off, dGPU forced and power saving off = battery drained fast.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Laptops: desktop-only latency tweaks (timer/DPC, ASPM off, GPU/panel power, MMCSS always-on, Wi-Fi presets) no longer applied. Why: they keep CPU, GPU, screen and Wi-Fi out of their low-power states, even on battery and during sleep.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Sleep timeout fixed (600000 s = ~7 days), full hibernation restored on laptops. Why: the value is in seconds so laptops never slept, and the &quot;reduced&quot; hibernation file could not hibernate, so a sleeping laptop drained to 0 %.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Win32PrioritySeparation was never applied (YAML quote typo). Now 0x26. Why: short variable quanta + foreground boost = the most responsive setting for the active app.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Prefetcher and app launch prefetching re-enabled. Why: with it off, apps and boot loaded their files from scratch every time = slower starts.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Automatic Maintenance re-enabled (night only, no wake). Why: without it .NET apps were never recompiled after updates (slower launch), WinSxS kept growing and the search index degraded.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>MMCSS: one source of truth, service never disabled, Windows audio task values restored. Why: 4 files overwrote each other (Pro Audio ended lower than Audio) and disabling MMCSS removed audio thread priority (crackles under load).</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Removed risky tweaks: USN journal deletion, disk write-cache flush off, crash dumps blocked, callout watchdog BSOD. Why: file corruption on power cut, full search re-index, no dump to diagnose a BSOD, hangs turned into BSODs, for no measurable gain.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Security mitigations kept (Spectre/Meltdown, SEHOP, CFG, DMA remapping, registry virtualization). Why: ~0-2 % on current CPUs, not worth the exposure; registry virtualization off broke legacy installers.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>SMB client and file sharing kept. Why: unbinding them broke NAS, shared folders and network printers, with no latency gain.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Event logs: only analytic/debug channels disabled. Bufferbloat startup task removed. Why: operational logs cost almost nothing and are needed to diagnose issues; the task ran PowerShell at every boot for DSCP marks that home routers ignore.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>TCP: initialRTO and congestion control back to Windows defaults. Why: initialRTO 2000 doubled the wait before a lost packet is resent; CUBIC is better than CTCP on modern links.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>GPU scheduler priority boosts no longer disabled. Why: those values turned off the GPU boost of the foreground app, the opposite of the goal.</li>
+  <li><span class="tag tag-fix">&#x1F4A5; REMOVED</span>Removed placebo tweaks (D3D/DirectDraw legacy, Dxgk*, Ki*ClockTimer*, TimerResolution keys, DWM debug keys...). Why: Windows never reads them; some could even make old games pick the software renderer or clamp DWM.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Force Timer Resolution task: AC only on laptops, restarts when the charger is plugged in. Why: a 0.5 ms timer keeps the CPU awake and costs a lot of battery.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>svchost grouping (threshold above installed RAM, not in VMs): ~20-30 svchost instead of 60-90. Why: Windows gives each service its own process above 3.5 GB RAM = more processes and RAM for nothing.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Edge background policies (Startup Boost, background mode, prelaunch) now applied when Edge is kept. Why: they only ran when Edge was removed, so msedge.exe kept running after closing Edge.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Widgets hidden by default (LexBoosT Widgets Manager can turn them back on). Why: no Widgets.exe / WidgetService running in the background.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Option &quot;Keep Phone Link (Cross Device)&quot;. Why: Phone Link was always removed; users who link their phone can now keep it (packages, permissions and Cross Device Resume left working).</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Option &quot;Disable Memory Integrity&quot; (off by default). Why: HVCI costs FPS in some games (Microsoft's own gaming guidance); security choice left to the user, VBS/WSL2/Hyper-V untouched.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Optimizations for windowed games enabled (SwapEffectUpgradeEnable). Why: windowed/borderless DX10/11 games use the flip model = lower latency, VRR and Auto HDR; the old value was invalid and never read.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Hardware-accelerated GPU scheduling on NVIDIA/AMD/Arc GPUs. Why: lower CPU overhead and latency, required by DLSS Frame Generation.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Game Mode on, background recording off. Why: Windows prioritizes the game and pauses updates while playing; background recording kept the GPU encoder busy all the time.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>SYSTEM_TWEAKS.PS1 runs as the user (elevated). Why: as TrustedInstaller its HKCU values (background apps, theme, taskbar) went to the SYSTEM profile instead of the user's.</li>
+  <li><span class="tag tag-fix">&#x1FA9B; FIX</span>Ultimate Disk Cleanup: Windows Update and risky options made safe (TrustedInstaller never stopped, update database and $WINDOWS.~BT kept while an update is pending, folders emptied instead of deleted, real DISM + SFC repair). Why: stopping servicing mid-install and wiping its folders can break Windows Update (0x800f0831).</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>## Software Improvements</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>## LexBoosT Tweaks &amp; Tools V2.5</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Auto Hide Scrollbars.</li>
+  <li><span class="tag tag-fix">&#x1F4A5; REMOVED</span>Delete Home Tabs with Ram animations etc... It's useless</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>The Home Tab is now an module for installation/update the playbook without going through AME Wizard.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Rework systray menu of LexBoosT Tweaks &amp; Tools and Add Ram Clean Interval indeed.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Before installing the playbook, you will now be asked to provide a crafting point and a restore point.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>You can now change the user account avatar. Starting with this version of the playbook, and upon installation on a clean system, a backup of your account image will be created and can also be restored.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>The machine name is LexBoosT_OS-PC by default during the first installation of the playbook; you can now change its name in LexBoosT Tweaks &amp; Tools.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Added a frame for indexing configuration instead of placing the buttons alone at the bottom of the list for better readability, and including the relevant information.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>New Tab &quot;Système&quot; (56 toggles) — the Win Settings section has been merged into it:</li>
+  <li><span class="tag tag-fix">&#x1F4A5; REMOVED</span>Delete LexBoosT Desktop Icons Toggle.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>LexBoosT Toolbox is now completly in 1 Menu and compatible Win11 Menu.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Timer resolution now has a button to automatically benchmark the best value for your PC.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>### General (3 cards)</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Computer Name — Rename the PC (default LexBoosT_OS-PC), with a safe name format check.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Profile Picture — Change, back up and restore your account avatar.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Search Indexing Presets — One-click Disable / Minimal / Default indexing configuration.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Option for dimming taskbar</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Option for dimming Desktop icons</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>### Tweaks (17 toggles)</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>Storage &amp; System:</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Automatic Maintenance — Idle-maintenance tasks (defrag, disk cleanup, quick analysis).</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Auto-reboot After BSOD — Automatically reboots after a BSOD. Disable to keep the stop-code on screen.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Hibernation &amp; Sleep — Controls hibernation, Fast Startup, and the Sleep entry in the Start power menu. Turning it off disables all three and reclaims hiberfil.sys space.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Memory Compression — Compresses inactive RAM pages. Disable to free a little CPU on RAM-heavy systems.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>NTFS Last-Access Updates — Updates a timestamp every time a file is read. Disable for less disk I/O.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Search Indexing — The Windows Search indexer (WSearch) crawls your drives in the background. Disabling frees disk and CPU, at the cost of slower searching.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>SysMain — Pre-caches frequent apps into RAM. Disable for more free RAM on SSDs.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>CPU &amp; Scheduling:</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Fault Tolerant Heap — Mitigation for repeatedly-crashing apps, adds a small overhead, off by default.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Kernel Paging Executive — Keeps kernel drivers in RAM. Best on 16GB+ and may help on memory-heavy systems.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Modern Standby Fix — Disables S0 Modern Standby so S3 sleep can return, avoiding sleep drain.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Windows Game Mode — Detects games and deprioritises background services automatically while one runs.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Xbox Game Bar — Game Bar overlay, Game DVR recording and broadcasting.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>GPU &amp; Display:</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Fullscreen Optimizations — Composited fullscreen. Disabling allows exclusive fullscreen, which may lower input latency.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Multi-Plane Overlay (MPO) — Windows hands compositing to the GPU's overlay planes. Disable if you get flickering, black flashes or stutter.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Extended GPU Timeout — Raises driver TDR delay from 2s to 10s on heavy GPU load.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Variable Refresh Rate — Enables VRR (G-Sync / FreeSync) in borderless and windowed games, separate from the monitor's own VRR setting.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Optimizations for Windowed Games — Windows 11's optimised presentation path for windowed/borderless games, usually lowers latency (disable it if a game tears, stutters or refuses to go borderless).</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>### System (20 toggles)</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Activity History — Timeline feature that tracks and syncs recent apps and files.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Scheduled Defrag / TRIM — Weekly scheduled defrag/trim task. Manual optimization still works via the Defrag UI.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Background Apps — Allow apps to run in the background when not focused.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Consumer Features — Suggested apps, auto-installed bloat, Spotlight tips and tailored ads.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Energy Recommendations — Settings page recommending energy-saving tweaks.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Hyper-V — Hyper-V platform, integration services, and hypervisor launch. Disabled by the playbook's mitigations option.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Storage Sense — Automatic cleanup of temporary files and old downloads.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>System Restore — Automatic restore points before major changes.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Windows Telemetry — Diagnostic data services and scheduled tasks that send data to Microsoft.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Windows Update — Windows Update service. Disable for full manual control over updates.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Windows Copilot — Removes the Copilot assistant from the taskbar and the system.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Phone Link — Hides the Phone Link app from the taskbar.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Windows Recall — Disables the Recall screen-capture and search feature.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Update Notifications — Turn off the update notification pop-ups.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Store App Archiving — Disable automatic archiving of unused Store apps.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Advertising &amp; Suggestions — Removes ads and suggested content from Settings, Start and Search.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Windows Error Reporting — Stops the background error-reporting service and its tasks.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Cloud Settings Sync — Disables the Settings sync across Microsoft accounts.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>App Permissions — Revokes system-wide location, camera and microphone permissions for apps.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Telemetry &amp; Instrumentation — Disables diagnostic data collection and instrumentation.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>### Appearance (7 toggles)</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Animations — Window and menu transitions. Disabling may make the desktop feel snappier.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Center Taskbar Icons — Windows 11 centered taskbar icons. Disable for left alignment.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Combine Taskbar Buttons — Windows 11 groups taskbar buttons and hides labels.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>End Task on Taskbar Right-Click — Adds End Task to the taskbar right-click menu. Kills frozen apps fast.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Show File Extensions — Shows file extensions in Explorer. Applies after Explorer restart.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Show Hidden Files — Makes Explorer show files and folders marked hidden. Applies after Explorer restart.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Transparency Effects — Acrylic/mica blur on Start, taskbar and app surfaces.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>New Windows Context Menu activation.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>New Run dialog activation.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>### Security (8 toggles)</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Control Flow Guard — Runtime indirect branch target validation. Small CPU overhead.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Core Isolation / Memory Integrity — Hypervisor-enforced code integrity. Blocks some kernel-level drivers and anti-cheats.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>CPU Mitigations — Spectre, Meltdown, L1TF, MDS and SSB kernel mitigations. May add latency.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Other Security Mitigations — System-wide exploit protection: ASLR, SEHOP and related process mitigations. May add latency.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>SmartScreen — Reputation-based download and URL filtering in Explorer and the shell.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Virtualization-Based Security (VBS) — Hypervisor-isolated security features: Credential Guard, System Guard, IOMMU. High CPU cost.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Vulnerable Driver Blocklist — Microsoft-maintained blocklist of known-malicious or vulnerable kernel drivers.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Windows Defender — Disable real-time protection and the Defender services (use at your own risk).</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>### Devices (4 toggles)</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Automatic Driver Updates — Let Windows automatically download and install device drivers via Windows Update.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Dynamic Lighting — Windows 11 native RGB control. Disable to let vendor RGB apps take over.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Location — Geolocation service and per-app location access.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Printing — Print spooler, scanning, fax and supporting services.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>New Tab &quot;Internet&quot; (17 toggles) — network adapter selection + TCP congestion control:</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>### TCP Congestion Control</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>TCP Congestion Control — Choose the TCP congestion algorithm: Cubic (standard), BBR / BBR2 (higher throughput), CTCP (high-loss networks, most compatible) or NewReno (balanced). The Compat template stays on NewReno and the loopback large-MTU fix is applied, so localhost apps (Steam, Battle.net, Discord) keep working.</li>
+  <li><span class="tag tag-feat">&#x2728; IMPROVEMENT</span>### Network (17 toggles)</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Nagle Algorithm — Coalesces small TCP packets. Disabling may lower latency; UDP unaffected.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Network Auto-Tuning — Scales the TCP receive window. Disabling may cut latency but also throughput.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>TCP ACK Frequency — Immediate ACKs per segment. May lower latency for game netcode and voice.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>TCP Receive Segment Coalescing — Adapter segment merging. Off may smooth latency on Realtek/Killer NICs.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Network Throttling Index — Windows' 10-packet/ms cap on non-multimedia traffic. Disabling may lower gaming latency.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>QoS Reserved Bandwidth — Windows reserves up to 20% bandwidth for QoS traffic. Disable to free it.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Energy Efficient Ethernet — Lets the NIC enter low-power idle between packets. Disabling removes the tiny wake-up latency. Hardware dependent.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Large Send Offload — Offloads TCP segmentation to the NIC. Disabling can reduce latency and bufferbloat but lowers throughput and raises CPU.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>TCP/IP Task Offload — Offloads checksum and segmentation to the NIC. Disabling forces the CPU to handle them; can help latency on some NICs at a throughput/CPU cost.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Fast UDP Datagram Send — Raises UDP send threshold to 64K, which may help netcode and voice. Reboot required.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Network Data Usage — Per-app network usage tracking. Known cause of DPC latency spikes. Reboot required.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>NetBIOS over TCP/IP — Legacy LAN protocol that broadcasts device names. Adds attack surface.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>LLMNR — Link-Local Multicast Name Resolution. Legacy, insecure, replaced by DNS. Off is recommended.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Update Delivery Optimization (P2P) — Windows Update peer-to-peer sharing. Seeds updates to other PCs in the background; disabling frees upload bandwidth and avoids latency spikes.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Interrupt Moderation — Batches NIC interrupts to save CPU. Disabling can lower latency at the cost of higher CPU usage. Hardware dependent.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Wi-Fi — Wireless networking, connection manager and supporting services.</li>
+  <li><span class="tag tag-new">&#x1F195; NEW</span>Bluetooth — Bluetooth radio, audio, HID and supporting services.</li>
+</ul>
+
+<h1>LexBoosT OS&#8482; V26.10.1</h1>
 
     <div class="stats">
         <div class="stat"><strong>12</strong> changements</div>
