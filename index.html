@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -9,618 +9,220 @@
     <meta property="og:image" content="https://lexboost.github.io/LexBoosT_OS/playbook.png">
     <meta property="og:url" content="https://lexboost.github.io/LexBoosT_OS/">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#050508">
     <link rel="icon" type="image/png" href="playbook.png">
     <title>LexBoosT OS™ — Windows 11 Optimization Playbook</title>
-    <style>
-        :root {
-            --bg: #050508;
-            --bg-card: #0a0b10;
-            --bg-card-hover: #0e0f18;
-            --border: #1a1b2a;
-            --text: #c8c8d4;
-            --text-dim: #6b6b80;
-            --accent: #8b5cf6;
-            --accent-glow: rgba(139, 92, 246, 0.25);
-            --accent2: #f97316;
-            --accent2-glow: rgba(249, 115, 22, 0.2);
-            --green: #10b981;
-            --red: #ef4444;
-            --gradient-1: linear-gradient(135deg, #8b5cf6, #6366f1);
-            --gradient-2: linear-gradient(135deg, #f97316, #ef4444);
-            --gradient-hero: linear-gradient(135deg, #8b5cf6 0%, #a855f7 30%, #f97316 70%, #ef4444 100%);
-            --radius: 12px;
-            --radius-lg: 20px;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.7;
-            overflow-x: hidden;
-        }
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background:
-                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 92, 246, 0.08), transparent),
-                radial-gradient(ellipse 60% 40% at 90% 80%, rgba(249, 115, 22, 0.05), transparent);
-            pointer-events: none;
-            z-index: 0;
-        }
-        body::after {
-            content: '';
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-image:
-                linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
-            background-size: 60px 60px;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 24px;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* ── Navigation ── */
-        nav {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 100;
-            background: rgba(5, 5, 8, 0.85);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--border);
-            padding: 0 24px;
-            transition: background 0.3s;
-        }
-        nav .nav-inner {
-            max-width: 1100px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 56px;
-        }
-        nav .logo {
-            font-weight: 800;
-            font-size: 1.15rem;
-            background: var(--gradient-hero);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            letter-spacing: -0.5px;
-        }
-        nav .nav-links { display: flex; gap: 28px; list-style: none; align-items: center; }
-        nav .nav-links a {
-            color: var(--text-dim);
-            text-decoration: none;
-            font-size: 0.875rem;
-            font-weight: 500;
-            transition: color 0.2s;
-        }
-        nav .nav-links a:hover { color: var(--accent); }
-        @media (max-width: 768px) {
-            nav .nav-links { gap: 10px; }
-            nav .nav-links a { font-size: 0.7rem; }
-        }
-
-        /* ── Language Toggle ── */
-        .lang-toggle {
-            display: flex;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            overflow: hidden;
-        }
-        .lang-toggle button {
-            background: none;
-            border: none;
-            color: var(--text-dim);
-            padding: 5px 12px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: inherit;
-        }
-        .lang-toggle button.active {
-            background: var(--gradient-1);
-            color: #fff;
-        }
-        .lang-toggle button:not(.active):hover { color: var(--accent); }
-
-        /* ── Hero ── */
-        .hero { padding: 140px 0 100px; text-align: center; position: relative; }
-        .hero .badge {
-            display: inline-block;
-            background: rgba(139, 92, 246, 0.12);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            color: var(--accent);
-            padding: 6px 18px;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            margin-bottom: 28px;
-        }
-        .hero-logo {
-            display: block;
-            margin: 0 auto 24px;
-            max-width: 400px;
-            width: 100%;
-            height: auto;
-            filter: drop-shadow(0 0 40px var(--accent-glow));
-        }
-        .hero h1 {
-            font-size: clamp(2.5rem, 6vw, 4.5rem);
-            font-weight: 900;
-            letter-spacing: -2px;
-            line-height: 1.1;
-            background: var(--gradient-hero);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 20px;
-        }
-        .hero .subtitle {
-            font-size: 1.2rem;
-            color: var(--text-dim);
-            max-width: 600px;
-            margin: 0 auto 36px;
-        }
-        .hero .cta-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 28px;
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            text-decoration: none;
-            transition: all 0.25s;
-            cursor: pointer;
-            border: none;
-        }
-        .btn-primary {
-            background: var(--gradient-1);
-            color: #fff;
-            box-shadow: 0 0 30px var(--accent-glow);
-        }
-        .btn-primary:hover { box-shadow: 0 0 50px var(--accent-glow); transform: translateY(-2px); }
-        .btn-outline {
-            border: 1px solid var(--border);
-            color: var(--text);
-            background: transparent;
-        }
-        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-        .btn-accent2 {
-            background: var(--gradient-2);
-            color: #fff;
-            box-shadow: 0 0 25px var(--accent2-glow);
-        }
-        .btn-accent2:hover { box-shadow: 0 0 45px var(--accent2-glow); transform: translateY(-2px); }
-        .btn-download {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #fff;
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
-            font-size: 1rem;
-            padding: 14px 32px;
-        }
-        .btn-download:hover { box-shadow: 0 0 45px rgba(16, 185, 129, 0.4); transform: translateY(-2px); }
-        .btn-ame {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            color: #fff;
-            box-shadow: 0 0 25px rgba(59, 130, 246, 0.25);
-        }
-        .btn-ame:hover { box-shadow: 0 0 45px rgba(59, 130, 246, 0.4); transform: translateY(-2px); }
-        .btn-discord {
-            background: linear-gradient(135deg, #5865F2, #4752C4);
-            color: #fff;
-            box-shadow: 0 0 25px rgba(88, 101, 242, 0.25);
-        }
-        .btn-discord:hover { box-shadow: 0 0 45px rgba(88, 101, 242, 0.4); transform: translateY(-2px); }
-
-        /* ── Section ── */
-        section { padding: 90px 0; }
-        .section-header { text-align: center; margin-bottom: 56px; }
-        .section-header .icon { font-size: 2rem; margin-bottom: 12px; }
-        .section-header h2 { font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
-        .section-header p { color: var(--text-dim); max-width: 560px; margin: 0 auto; font-size: 1.05rem; }
-
-        /* ── Performance Table ── */
-        .perf-table-wrapper {
-            overflow-x: auto;
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-            background: var(--bg-card);
-        }
-        .perf-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-        .perf-table th {
-            text-align: left;
-            padding: 16px 20px;
-            background: rgba(139, 92, 246, 0.06);
-            font-weight: 600;
-            color: var(--text);
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .perf-table td { padding: 16px 20px; border-top: 1px solid var(--border); }
-        .perf-table .metric { font-weight: 700; }
-        .perf-table .gain { color: var(--green); font-weight: 700; }
-        .perf-table tr:hover td { background: var(--bg-card-hover); }
-
-        /* ── Feature Cards ── */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-            gap: 20px;
-        }
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 32px;
-            transition: all 0.3s;
-            position: relative;
-            overflow: hidden;
-        }
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .card:hover {
-            border-color: rgba(139, 92, 246, 0.3);
-            transform: translateY(-4px);
-            box-shadow: 0 8px 40px rgba(0,0,0,0.4);
-        }
-        .card:hover::before { opacity: 1; }
-        .card.accent-purple::before { background: var(--gradient-1); }
-        .card.accent-orange::before { background: var(--gradient-2); }
-        .card .card-icon { font-size: 2rem; margin-bottom: 16px; }
-        .card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.3px; }
-        .card ul { list-style: none; padding: 0; }
-        .card ul li {
-            padding: 3px 0;
-            color: var(--text-dim);
-            font-size: 0.9rem;
-        }
-        .card ul li::before { content: '▸ '; color: var(--accent); font-size: 0.75rem; }
-
-        /* ── Installation Steps ── */
-        .steps { display: flex; flex-direction: column; gap: 20px; max-width: 700px; margin: 0 auto; }
-        .step {
-            display: flex;
-            gap: 20px;
-            padding: 24px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            transition: all 0.3s;
-        }
-        .step:hover { border-color: rgba(139, 92, 246, 0.3); }
-        .step .step-num {
-            flex-shrink: 0;
-            width: 48px; height: 48px;
-            border-radius: 50%;
-            background: var(--gradient-1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1.1rem;
-            color: #fff;
-        }
-        .step .step-content h4 { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-        .step .step-content p { color: var(--text-dim); font-size: 0.9rem; }
-
-        /* ── Compatibility Banner ── */
-        .compat-banner {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 24px 32px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-top: 40px;
-        }
-        .compat-banner .icon { font-size: 1.5rem; }
-        .compat-banner p { color: var(--text-dim); font-size: 0.9rem; }
-
-        /* ── Support ── */
-        .support-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-        }
-        .support-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 40px 28px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            text-decoration: none;
-            color: var(--text);
-            transition: all 0.3s;
-        }
-        .support-card:hover {
-            border-color: rgba(139, 92, 246, 0.3);
-            transform: translateY(-4px);
-        }
-        .support-card .icon { font-size: 2.5rem; margin-bottom: 16px; }
-        .support-card h3 { font-size: 1.1rem; margin-bottom: 6px; }
-        .support-card p { color: var(--text-dim); font-size: 0.85rem; }
-
-        /* ── Footer ── */
-        footer {
-            text-align: center;
-            padding: 48px 24px;
-            border-top: 1px solid var(--border);
-            color: var(--text-dim);
-            font-size: 0.85rem;
-        }
-        footer a { color: var(--accent); text-decoration: none; }
-        footer .version { font-weight: 600; color: var(--text); }
-
-        /* ── Scroll animations ── */
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.7s ease;
-        }
-        .reveal.visible { opacity: 1; transform: translateY(0); }
-
-        /* ── Stats bar ── */
-        .stats-bar {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin: 50px 0 0;
-        }
-        .stat {
-            text-align: center;
-            padding: 20px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-        }
-        .stat .value {
-            font-size: 2rem;
-            font-weight: 900;
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .stat .label { color: var(--text-dim); font-size: 0.8rem; margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
-
-        /* ── Showcase ── */
-        .showcase {
-            text-align: center;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        .showcase-slideshow {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1408 / 760;
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-            box-shadow: 0 8px 60px rgba(0,0,0,0.5);
-            overflow: hidden;
-            background: #000;
-        }
-        .showcase-slideshow img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0;
-            transition: opacity 0.6s ease;
-        }
-        .showcase-slideshow img.active { opacity: 1; }
-        .showcase-nav {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 2;
-            width: 36px;
-            height: 36px;
-            border: 1px solid var(--border);
-            border-radius: 50%;
-            background: rgba(5,5,8,0.6);
-            color: var(--text);
-            font-size: 1rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(4px);
-        }
-        .showcase-nav:hover { background: rgba(139,92,246,0.4); }
-        .showcase-nav.prev { left: 10px; }
-        .showcase-nav.next { right: 10px; }
-        .showcase-dots {
-            position: absolute;
-            bottom: 10px;
-            left: 0;
-            right: 0;
-            z-index: 2;
-            display: flex;
-            justify-content: center;
-            gap: 6px;
-            padding: 0 50px;
-        }
-        .showcase-dots button {
-            width: 8px;
-            height: 8px;
-            border: none;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.35);
-            cursor: pointer;
-            padding: 0;
-        }
-        .showcase-dots button.active { background: var(--accent-1); }
-    </style>
+    <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/site.css">
+    <script>
+        document.documentElement.classList.add('js');
+        try { if (localStorage.getItem('lexboost-lang') === 'fr') document.documentElement.classList.add('show-fr'); } catch (e) {}
+    </script>
 </head>
 <body>
 
-<nav>
-    <div class="nav-inner">
-        <span class="logo">LexBoosT OS™</span>
-        <ul class="nav-links">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2.5V6m6-3.5V6M9 18v3.5m6-3.5v3.5M2.5 9H6m-3.5 6H6m12-6h3.5M18 15h3.5"/></symbol>
+    <symbol id="i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.300 6.400-3.900 9c-2.600-2.600-3.900-5.600-3.900-9S9.400 5.600 12 3Z"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 7h9a5 5 0 0 1 4.900 4.200l.6 3.600a2.700 2.700 0 0 1-4.700 2.200L15.500 15h-7l-1.800 2a2.700 2.700 0 0 1-4.700-2.200l.6-3.600A5 5 0 0 1 7.500 7ZM8 9.500v3M6.500 11h3M15.500 10h.01M17.500 12h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 14.500v2"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.500 7V4.500h5V7M6 7l1 13h10l1-13M10 11v5m4-5v5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.500v5.700c0 4.400 2.900 7.900 7 9.300 4.100-1.400 7-4.900 7-9.300V5.500L12 3Z"/><path d="m9 11.800 2.200 2.200 4-4.300"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.600-2.200-.5-1.500.4-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10Z"/><path d="M7.500 12h.01M9.500 8h.01M14.500 8h.01"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 6.500a4 4 0 0 1 5-3.300L17 5.700 18.300 7l2.500-2.500a4 4 0 0 1-5.300 5L7 18a2.100 2.100 0 0 1-3-3l8.500-8.500"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1.500h1.500a2.500 2.500 0 0 1 0 5H17M8 3v2.500M12.500 3v2.500"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.605-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.075.075 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></symbol>
+</svg>
+
+<nav class="nav">
+    <div class="wrap">
+        <a class="brand" href="#top"><img src="assets/wolf.webp" width="38" height="38" alt="">LexBoosT OS™</a>
+        <ul class="nav-links" id="menu">
             <li><a href="#perf"><span lang-fr>Performances</span><span lang-en>Performance</span></a></li>
             <li><a href="#features"><span lang-fr>Fonctionnalités</span><span lang-en>Features</span></a></li>
-            <li><a href="#launcher"><span lang-fr>Tweaks &amp; Tools</span><span lang-en>Tweaks &amp; Tools</span></a></li>
-            <li><a href="#install"><span lang-fr>Installation</span><span lang-en>Installation</span></a></li>
+            <li><a href="#launcher">Tweaks &amp; Tools</a></li>
+            <li><a href="#install">Installation</a></li>
             <li><a href="#support">Support</a></li>
-            <li><a href="changelog.html" style="color: var(--accent2);"><span lang-fr>📋 Changelog</span><span lang-en>📋 Changelog</span></a></li>
-            <li>
-                <div class="lang-toggle">
-                    <button id="btn-fr" onclick="setLang('fr')">FR</button>
-                    <button id="btn-en" onclick="setLang('en')">EN</button>
-                </div>
-            </li>
+            <li><a class="hot" href="changelog.html">Changelog</a></li>
         </ul>
+        <div class="lang">
+            <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+            <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        </div>
+        <button class="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
     </div>
 </nav>
 
-<!-- ═══════════ HERO ═══════════ -->
-<section class="hero" id="top">
-    <div class="container">
-        <div class="badge">v26.12 — <span lang-fr>Dernière version</span><span lang-en>Latest Release</span> · 📥 <span id="dl-count">...</span> <span lang-fr>téléchargements</span><span lang-en>downloads</span></div>
-        <img src="2.png" alt="LexBoosT OS" class="hero-logo">
-        <h1>LexBoosT OS™</h1>
-        <p class="subtitle">
-            <span lang-fr>Libérez des performances supérieures — sans compromis.<br>Un playbook d'optimisation Windows 11 qui transforme votre système en profondeur.</span>
+<main id="top">
+    <!-- ═══════════ HERO ═══════════ -->
+    <header class="hero">
+        <div class="wrap hero-grid">
+            <div>
+                <p class="release-note"><strong>v26.12</strong> <span lang-fr>Dernière version</span><span lang-en>Latest Release</span> <span class="dl"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-count">...</span> <span lang-fr>téléchargements</span><span lang-en>downloads</span></span></p>
+                <h1>LexBoosT OS<sup>™</sup></h1>
+                <p class="subtitle">
+                    <span lang-fr>Libérez des performances supérieures — sans compromis.<br>Un playbook d'optimisation Windows 11 qui transforme votre système en profondeur.</span>
             <span lang-en>Unleash Superior Performance — Zero Compromise.<br>A Windows 11 optimization playbook that deeply transforms your system.</span>
-        </p>
-        <div class="cta-group">
-            <a href="https://github.com/LexBoosT/LexBoosT_OS/releases/latest/download/LexBoosT_OS.apbx" class="btn btn-download" target="_blank" rel="noopener">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span lang-fr>Télécharger (.apbx)</span><span lang-en>Download (.apbx)</span>
-            </a>
-            <a href="https://amelabs.net/" class="btn btn-ame" target="_blank" rel="noopener">
-                <span lang-fr>🔧 AME Wizard</span><span lang-en>🔧 AME Wizard</span>
-            </a>
-            <a href="https://discord.gg/rWhhb4dPYa" class="btn btn-discord" target="_blank" rel="noopener">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.075.075 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-                <span lang-fr>Rejoins Discord</span><span lang-en>Join Discord</span>
-            </a>
-            <a href="https://github.com/LexBoosT/LexBoosT_OS" class="btn btn-primary" target="_blank" rel="noopener">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.605-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
-                <span lang-fr>Voir sur GitHub</span><span lang-en>View on GitHub</span>
-            </a>
-            <a href="https://ko-fi.com/lexboostdev" class="btn btn-accent2" target="_blank" rel="noopener"><span lang-fr>☕ Soutenir le projet</span><span lang-en>☕ Support the Project</span></a>
+                </p>
+                <div class="cta">
+                    <a class="btn btn-main" href="https://github.com/LexBoosT/LexBoosT_OS/releases/latest/download/LexBoosT_OS.apbx" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span lang-fr>Télécharger (.apbx)</span><span lang-en>Download (.apbx)</span></a>
+                    <a class="btn" href="https://amelabs.net/" target="_blank" rel="noopener"><svg class="icon c-ame" aria-hidden="true"><use href="#i-tool"/></svg>AME Wizard</a>
+                </div>
+                <div class="cta-row">
+                    <a class="btn" href="https://discord.gg/rWhhb4dPYa" target="_blank" rel="noopener"><svg class="icon c-discord" aria-hidden="true"><use href="#i-discord"/></svg><span lang-fr>Rejoins Discord</span><span lang-en>Join Discord</span></a>
+                    <a class="btn" href="https://github.com/LexBoosT/LexBoosT_OS" target="_blank" rel="noopener"><svg class="icon c-github" aria-hidden="true"><use href="#i-github"/></svg><span lang-fr>Voir sur GitHub</span><span lang-en>View on GitHub</span></a>
+                    <a class="btn" href="https://ko-fi.com/lexboostdev" target="_blank" rel="noopener"><svg class="icon c-kofi" aria-hidden="true"><use href="#i-cup"/></svg><span lang-fr>Soutenir le projet</span><span lang-en>Support the Project</span></a>
+                </div>
+            </div>
+            <!-- Chaque trait = un processus en idle : 200 sur Windows 11 stock, 55 sur LexBoosT OS -->
+            <div class="halo">
+                <div class="halo-stage">
+                    <svg viewBox="-260 -260 520 520" aria-hidden="true"></svg>
+                    <img src="assets/wolf.webp" width="550" height="550" alt="LexBoosT OS">
+                </div>
+                <div class="halo-switch">
+                    <button type="button" data-state="stock" aria-pressed="false"><b>~180-220</b>Windows 11 Stock</button>
+                    <button type="button" data-state="lean" aria-pressed="true"><b>~45-65</b>LexBoosT OS™</button>
+                </div>
+                <p><span lang-fr>Processus en idle</span><span lang-en>Idle processes</span></p>
+            </div>
         </div>
-        <div class="stats-bar">
-            <div class="stat"><div class="value">250+</div><div class="label"><span lang-fr>Services Reconfigurés</span><span lang-en>Services Reconfigured</span></div></div>
-            <div class="stat"><div class="value">100+</div><div class="label"><span lang-fr>Bloatware Supprimés</span><span lang-en>Bloatware Removed</span></div></div>
-            <div class="stat"><div class="value">60+</div><div class="label"><span lang-fr>Familles de Tweaks</span><span lang-en>Tweak Families</span></div></div>
-            <div class="stat"><div class="value">7</div><div class="label"><span lang-fr>Phases de Déploiement</span><span lang-en>Deployment Phases</span></div></div>
-        </div>
-    </div>
-</section>
+        <dl class="stats wrap">
+            <div><dt><span lang-fr>Services Reconfigurés</span><span lang-en>Services Reconfigured</span></dt><dd>250+</dd></div>
+            <div><dt><span lang-fr>Bloatware Supprimés</span><span lang-en>Bloatware Removed</span></dt><dd>100+</dd></div>
+            <div><dt><span lang-fr>Familles de Tweaks</span><span lang-en>Tweak Families</span></dt><dd>60+</dd></div>
+            <div><dt><span lang-fr>Phases de Déploiement</span><span lang-en>Deployment Phases</span></dt><dd>7</dd></div>
+        </dl>
+    </header>
 
-<!-- ═══════════ PERFORMANCES ═══════════ -->
-<section id="perf">
-    <div class="container">
-        <div class="section-header reveal">
-            <div class="icon">🚀</div>
-            <h2><span lang-fr>Performances vs Windows 11 Stock</span><span lang-en>Performance vs Stock Windows 11</span></h2>
-            <p><span lang-fr>Mesures indicatives sur hardware moyen (Ryzen 5 / Core i5, 16 GB RAM, NVMe SSD).</span><span lang-en>Indicative measurements on mid-range hardware (Ryzen 5 / Core i5, 16 GB RAM, NVMe SSD).</span></p>
+    <!-- ═══════════ PERFORMANCES ═══════════ -->
+    <section class="section" id="perf">
+        <div class="wrap">
+            <div class="head">
+                <h2><span lang-fr>Performances vs Windows 11 Stock</span><span lang-en>Performance vs Stock Windows 11</span></h2>
+                <p><span lang-fr>Mesures indicatives sur hardware moyen (Ryzen 5 / Core i5, 16 GB RAM, NVMe SSD).</span><span lang-en>Indicative measurements on mid-range hardware (Ryzen 5 / Core i5, 16 GB RAM, NVMe SSD).</span></p>
+            </div>
+            <p class="legend"><span><i></i>Windows 11 Stock</span><span><i class="lex"></i>LexBoosT OS™</span></p>
+            <div class="perf">
+            <div class="perf-row">
+                <h3><span lang-fr>Processus en idle</span><span lang-en>Idle processes</span></h3><span class="gain">-68%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>~180-220</span></div>
+                    <div class="bar lex"><i style="--w:27.5"></i><span><span class="sr">LexBoosT OS™ </span>~45-65</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3>RAM idle (16 GB)</h3><span class="gain">-50%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>~4.5-5.5 GB</span></div>
+                    <div class="bar lex"><i style="--w:43"></i><span><span class="sr">LexBoosT OS™ </span>~1.8-2.5 GB</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3><span lang-fr>Services exécutés</span><span lang-en>Running services</span></h3><span class="gain">-60%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>~120-150</span></div>
+                    <div class="bar lex"><i style="--w:37"></i><span><span class="sr">LexBoosT OS™ </span>~40-60</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3><span lang-fr>Latence DPC</span><span lang-en>DPC latency</span></h3><span class="gain">-75%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>300-800 µs</span></div>
+                    <div class="bar lex"><i style="--w:14.5"></i><span><span class="sr">LexBoosT OS™ </span>40-120 µs</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3><span lang-fr>Temps de boot</span><span lang-en>Boot time</span></h3><span class="gain">-55%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>25-40 sec</span></div>
+                    <div class="bar lex"><i style="--w:43"></i><span><span class="sr">LexBoosT OS™ </span>10-18 sec</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3><span lang-fr>FPS moyen (gaming)</span><span lang-en>Avg FPS (gaming)</span></h3><span class="gain">+17%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:85.5"></i><span><span class="sr">Windows 11 Stock </span>Baseline</span></div>
+                    <div class="bar lex"><i style="--w:100"></i><span><span class="sr">LexBoosT OS™ </span>+12-22%</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3><span lang-fr>Perf CPU (Spectre off)</span><span lang-en>CPU perf (Spectre off)</span></h3><span class="gain">+12%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:89.3"></i><span><span class="sr">Windows 11 Stock </span>Baseline</span></div>
+                    <div class="bar lex"><i style="--w:100"></i><span><span class="sr">LexBoosT OS™ </span>+7-17%</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3><span lang-fr>Latence input (gaming)</span><span lang-en>Input latency (gaming)</span></h3><span class="gain">-55%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>25-40 ms</span></div>
+                    <div class="bar lex"><i style="--w:40"></i><span><span class="sr">LexBoosT OS™ </span>8-18 ms</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3><span lang-fr>Télémétrie sortante</span><span lang-en>Outgoing telemetry</span></h3><span class="gain">-100%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>~250 req/h</span></div>
+                    <div class="bar lex"><i style="--w:0"></i><span><span class="sr">LexBoosT OS™ </span>0</span></div>
+                </div>
+            </div>
+            <div class="perf-row">
+                <h3><span lang-fr>Applications inutiles</span><span lang-en>Bloatware apps</span></h3><span class="gain">-100%</span>
+                <div class="bars">
+                    <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>30+</span></div>
+                    <div class="bar lex"><i style="--w:0"></i><span><span class="sr">LexBoosT OS™ </span>0</span></div>
+                </div>
+            </div>
+            </div>
         </div>
-        <div class="perf-table-wrapper reveal">
-            <table class="perf-table">
-                <thead>
-                    <tr>
-                        <th><span lang-fr>Indicateur</span><span lang-en>Metric</span></th>
-                        <th>Windows 11 Stock</th>
-                        <th>LexBoosT OS™</th>
-                        <th><span lang-fr>Gain</span><span lang-en>Improvement</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td class="metric"><span lang-fr>Processus en idle</span><span lang-en>Idle processes</span></td><td>~180-220</td><td>~45-65</td><td class="gain">-68%</td></tr>
-                    <tr><td class="metric">RAM idle (16 GB)</td><td>~4.5-5.5 GB</td><td>~1.8-2.5 GB</td><td class="gain">-50%</td></tr>
-                    <tr><td class="metric"><span lang-fr>Services exécutés</span><span lang-en>Running services</span></td><td>~120-150</td><td>~40-60</td><td class="gain">-60%</td></tr>
-                    <tr><td class="metric"><span lang-fr>Latence DPC</span><span lang-en>DPC latency</span></td><td>300-800 µs</td><td>40-120 µs</td><td class="gain">-75%</td></tr>
-                    <tr><td class="metric"><span lang-fr>Temps de boot</span><span lang-en>Boot time</span></td><td>25-40 sec</td><td>10-18 sec</td><td class="gain">-55%</td></tr>
-                    <tr><td class="metric"><span lang-fr>FPS moyen (gaming)</span><span lang-en>Avg FPS (gaming)</span></td><td>Baseline</td><td>+12-22%</td><td class="gain">+17%</td></tr>
-                    <tr><td class="metric"><span lang-fr>Perf CPU (Spectre off)</span><span lang-en>CPU perf (Spectre off)</span></td><td>Baseline</td><td>+7-17%</td><td class="gain">+12%</td></tr>
-                    <tr><td class="metric"><span lang-fr>Latence input (gaming)</span><span lang-en>Input latency (gaming)</span></td><td>25-40 ms</td><td>8-18 ms</td><td class="gain">-55%</td></tr>
-                    <tr><td class="metric"><span lang-fr>Télémétrie sortante</span><span lang-en>Outgoing telemetry</span></td><td>~250 req/h</td><td>0</td><td class="gain">-100%</td></tr>
-                    <tr><td class="metric"><span lang-fr>Applications inutiles</span><span lang-en>Bloatware apps</span></td><td>30+</td><td>0</td><td class="gain">-100%</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
+    </section>
 
-
-<!-- ═══════════ FEATURES ═══════════ -->
-<section id="features">
-    <div class="container">
-        <div class="section-header reveal">
-            <div class="icon">⚡</div>
-            <h2><span lang-fr>Ce que fait LexBoosT OS™</span><span lang-en>What LexBoosT OS™ Does</span></h2>
-            <p><span lang-fr>7 catégories d'optimisations pour des performances radicales.</span><span lang-en>7 categories of optimizations for radical performance.</span></p>
-        </div>
-        <div class="cards-grid">
-            <div class="card accent-purple reveal">
-                <div class="card-icon">💻</div>
-                <h3><span lang-fr>Optimisations Système</span><span lang-en>System Optimizations</span></h3>
+    <!-- ═══════════ FONCTIONNALITÉS ═══════════ -->
+    <section class="section" id="features">
+        <div class="wrap">
+            <div class="head">
+                <h2><span lang-fr>Ce que fait LexBoosT OS™</span><span lang-en>What LexBoosT OS™ Does</span></h2>
+                <p><span lang-fr>7 catégories d'optimisations pour des performances radicales.</span><span lang-en>7 categories of optimizations for radical performance.</span></p>
+            </div>
+            <div class="feature">
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><span><span lang-fr>Optimisations Système</span><span lang-en>System Optimizations</span></span></h3>
                 <ul>
                     <li><span lang-fr>MMCSS recalibré, TSX activé, ThreadDpcEnable</span><span lang-en>MMCSS recalibrated, TSX enabled, ThreadDpcEnable</span></li>
                     <li><span lang-fr>Mitigations Spectre/Meltdown désactivées (+5-15% CPU)</span><span lang-en>Spectre/Meltdown mitigations disabled (+5-15% CPU)</span></li>
-                    <li><span lang-fr>Core Parking contrôlable, priorités IFEO par processus</span><span lang-en>Core Parking exposed & controllable, IFEO per-process priorities</span></li>
+                    <li><span lang-fr>Core Parking contrôlable, priorités IFEO par processus</span><span lang-en>Core Parking exposed &amp; controllable, IFEO per-process priorities</span></li>
                     <li><span lang-fr>DisablePagingExecutive, Memory Compression désactivée</span><span lang-en>DisablePagingExecutive, Memory Compression disabled</span></li>
                     <li><span lang-fr>BCD tweaks, NTFS optimisé, ServicesPipeTimeout=30s</span><span lang-en>BCD tweaks, NTFS optimized, ServicesPipeTimeout=30s</span></li>
                 </ul>
             </div>
-            <div class="card accent-purple reveal">
-                <div class="card-icon">🌐</div>
-                <h3><span lang-fr>Optimisations Réseau</span><span lang-en>Network Optimizations</span></h3>
+            <div class="feature">
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-net"/></svg><span><span lang-fr>Optimisations Réseau</span><span lang-en>Network Optimizations</span></span></h3>
                 <ul>
                     <li><span lang-fr>Nagle désactivé, TcpTimedWaitDelay=30s</span><span lang-en>Nagle disabled, TcpTimedWaitDelay=30s</span></li>
-                    <li><span lang-fr>MaxUserPort=65534, MaxFreeTcbs=65536</span><span lang-en>MaxUserPort=65534, MaxFreeTcbs=65536</span></li>
+                    <li>MaxUserPort=65534, MaxFreeTcbs=65536</li>
                     <li><span lang-fr>DNS-over-HTTPS natif, Cache TTL 24h</span><span lang-en>Native DNS-over-HTTPS, Cache TTL 24h</span></li>
                     <li><span lang-fr>29 apps VoIP priorisées (Discord, Teams, Zoom, Skype)</span><span lang-en>29 VoIP apps prioritized (Discord, Teams, Zoom, Skype)</span></li>
                     <li><span lang-fr>EEE désactivé, FlowControl off, RSS activé</span><span lang-en>EEE disabled, FlowControl off, RSS enabled</span></li>
                 </ul>
             </div>
-            <div class="card accent-orange reveal">
-                <div class="card-icon">🎮</div>
-                <h3>Gaming & GPU</h3>
+            <div class="feature warm">
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-game"/></svg><span>Gaming &amp; GPU</span></h3>
                 <ul>
-                    <li><span lang-fr>MMCSS Games Task: GPU Priority=8, SFIO Priority=High</span><span lang-en>MMCSS Games Task: GPU Priority=8, SFIO Priority=High</span></li>
+                    <li>MMCSS Games Task: GPU Priority=8, SFIO Priority=High</li>
                     <li><span lang-fr>HAGS activé (Hardware-Accelerated GPU Scheduling)</span><span lang-en>HAGS enabled (Hardware-Accelerated GPU Scheduling)</span></li>
                     <li><span lang-fr>Game DVR complètement désactivé (HKLM+HKCU)</span><span lang-en>Game DVR fully disabled (HKLM+HKCU)</span></li>
-                    <li><span lang-fr>DWM: MaxQueuedPresentBuffers=2, FrameLatency=1</span><span lang-en>DWM: MaxQueuedPresentBuffers=2, FrameLatency=1</span></li>
+                    <li>DWM: MaxQueuedPresentBuffers=2, FrameLatency=1</li>
                     <li><span lang-fr>MPO/DWM overlays nettoyés (anti-flickering)</span><span lang-en>MPO/DWM overlays cleaned (anti-flickering)</span></li>
                 </ul>
             </div>
-            <div class="card accent-purple reveal">
-                <div class="card-icon">🔒</div>
-                <h3><span lang-fr>Privacy Radicale</span><span lang-en>Radical Privacy</span></h3>
+            <div class="feature">
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span><span lang-fr>Privacy Radicale</span><span lang-en>Radical Privacy</span></span></h3>
                 <ul>
                     <li><span lang-fr>AllowTelemetry=0 sur 5 chemins</span><span lang-en>AllowTelemetry=0 across 5 paths</span></li>
                     <li><span lang-fr>IA bloquée: generativeAI=Deny, Copilot supprimé</span><span lang-en>AI blocked: generativeAI=Deny, Copilot removed</span></li>
@@ -629,297 +231,137 @@
                     <li><span lang-fr>Edge telemetry, WER, Feedback Notifications supprimés</span><span lang-en>Edge telemetry, WER, Feedback Notifications removed</span></li>
                 </ul>
             </div>
-            <div class="card accent-orange reveal">
-                <div class="card-icon">🧹</div>
-                <h3><span lang-fr>Débloat Agressif</span><span lang-en>Aggressive Debloating</span></h3>
+            <div class="feature warm">
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-broom"/></svg><span><span lang-fr>Débloat Agressif</span><span lang-en>Aggressive Debloating</span></span></h3>
                 <ul>
                     <li><span lang-fr>100+ packages AppX supprimés</span><span lang-en>100+ AppX packages removed</span></li>
-                    <li><span lang-fr>Copilot, Teams, Xbox GameBar, OneDrive, Cortana</span><span lang-en>Copilot, Teams, Xbox GameBar, OneDrive, Cortana</span></li>
-                    <li><span lang-fr>Bing*, Zune*, Office Hub, Skype, Spotify, LinkedIn</span><span lang-en>Bing*, Zune*, Office Hub, Skype, Spotify, LinkedIn</span></li>
+                    <li>Copilot, Teams, Xbox GameBar, OneDrive, Cortana</li>
+                    <li>Bing*, Zune*, Office Hub, Skype, Spotify, LinkedIn</li>
                     <li><span lang-fr>Microsoft Edge supprimable, OneDrive désinstallable</span><span lang-en>Microsoft Edge removable, OneDrive uninstallable</span></li>
                     <li><span lang-fr>WinSxS nettoyé, DISM features superflues désactivées</span><span lang-en>WinSxS cleaned, unneeded DISM features disabled</span></li>
                 </ul>
             </div>
-            <div class="card accent-purple reveal">
-                <div class="card-icon">🛡️</div>
-                <h3><span lang-fr>Fiabilité & Stabilité</span><span lang-en>Reliability & Stability</span></h3>
+            <div class="feature">
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span lang-fr>Fiabilité &amp; Stabilité</span><span lang-en>Reliability &amp; Stability</span></span></h3>
                 <ul>
                     <li><span lang-fr>Valeurs conservatrices, pas de DPC &lt; 50ms</span><span lang-en>Conservative values, no DPC &lt; 50ms</span></li>
                     <li><span lang-fr>Pas de Large Pages forcées, SEHOP conservé</span><span lang-en>No forced Large Pages, SEHOP kept enabled</span></li>
                     <li><span lang-fr>Bugs corrigés: DisableExceptionChainValidation, LargePageMinimum</span><span lang-en>Bugs fixed: DisableExceptionChainValidation, LargePageMinimum</span></li>
                     <li><span lang-fr>Compatibilité: SysMain=Manual, ClipSVC=Auto (Win+V)</span><span lang-en>Compatibility: SysMain=Manual, ClipSVC=Auto (Win+V)</span></li>
-                    <li><span lang-fr>TokenBroker=Auto (MS Store), lsass.exe PerfOptions</span><span lang-en>TokenBroker=Auto (MS Store), lsass.exe PerfOptions</span></li>
+                    <li>TokenBroker=Auto (MS Store), lsass.exe PerfOptions</li>
                 </ul>
             </div>
-            <div class="card accent-orange reveal">
-                <div class="card-icon">🎨</div>
-                <h3>UX & <span lang-fr>Personnalisation</span><span lang-en>Customization</span></h3>
+            <div class="feature warm">
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg><span>UX &amp; <span lang-fr>Personnalisation</span><span lang-en>Customization</span></span></h3>
                 <ul>
                     <li><span lang-fr>6 navigateurs au choix (Brave, Firefox, Vivaldi, etc.)</span><span lang-en>6 browsers to choose from (Brave, Firefox, Vivaldi, etc.)</span></li>
                     <li><span lang-fr>Thème dark personnalisé, wallpapers, avatar</span><span lang-en>Custom dark theme, wallpapers, avatar</span></li>
                     <li><span lang-fr>Menu Démarrer nettoyable (Wipe!), icônes desktop</span><span lang-en>Cleanable Start Menu (Wipe!), desktop icons</span></li>
                     <li><span lang-fr>LexBoosT Tweaks &amp; Tools: 40+ outils post-installation</span><span lang-en>LexBoosT Tweaks &amp; Tools: 40+ post-install tools</span></li>
-                    <li><span lang-fr>Runtimes: VC++ 2005-2022, .NET 7/8/9, DirectX, PS7</span><span lang-en>Runtimes: VC++ 2005-2022, .NET 7/8/9, DirectX, PS7</span></li>
+                    <li>Runtimes: VC++ 2005-2022, .NET 7/8/9, DirectX, PS7</li>
                 </ul>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- ═══════════ LAUNCHER SHOWCASE ═══════════ -->
-<section id="launcher">
-    <div class="container">
-        <div class="section-header reveal">
-            <div class="icon">🚀</div>
-            <h2><span lang-fr>LexBoosT Tweaks &amp; Tools</span><span lang-en>LexBoosT Tweaks &amp; Tools</span></h2>
-            <p><span lang-fr>40+ outils post-installation pour garder le contrôle total de votre système.</span><span lang-en>40+ post-install tools to keep full control of your system.</span></p>
-        </div>
-        <div class="showcase reveal">
-            <div class="showcase-slideshow" id="showcase-slideshow">
-            <img src="launcher-01.png" alt="LexBoosT Tweaks &amp; Tools 01/17" loading="lazy">
-            <img src="launcher-02.png" alt="LexBoosT Tweaks &amp; Tools 02/17" loading="lazy">
-            <img src="launcher-03.png" alt="LexBoosT Tweaks &amp; Tools 03/17" loading="lazy">
-            <img src="launcher-04.png" alt="LexBoosT Tweaks &amp; Tools 04/17" loading="lazy">
-            <img src="launcher-05.png" alt="LexBoosT Tweaks &amp; Tools 05/17" loading="lazy">
-            <img src="launcher-06.png" alt="LexBoosT Tweaks &amp; Tools 06/17" loading="lazy">
-            <img src="launcher-07.png" alt="LexBoosT Tweaks &amp; Tools 07/17" loading="lazy">
-            <img src="launcher-08.png" alt="LexBoosT Tweaks &amp; Tools 08/17" loading="lazy">
-            <img src="launcher-09.png" alt="LexBoosT Tweaks &amp; Tools 09/17" loading="lazy">
-            <img src="launcher-10.png" alt="LexBoosT Tweaks &amp; Tools 10/17" loading="lazy">
-            <img src="launcher-11.png" alt="LexBoosT Tweaks &amp; Tools 11/17" loading="lazy">
-            <img src="launcher-12.png" alt="LexBoosT Tweaks &amp; Tools 12/17" loading="lazy">
-            <img src="launcher-13.png" alt="LexBoosT Tweaks &amp; Tools 13/17" loading="lazy">
-            <img src="launcher-14.png" alt="LexBoosT Tweaks &amp; Tools 14/17" loading="lazy">
-            <img src="launcher-15.png" alt="LexBoosT Tweaks &amp; Tools 15/17" loading="lazy">
-            <img src="launcher-16.png" alt="LexBoosT Tweaks &amp; Tools 16/17" loading="lazy">
-            <img src="launcher-17.png" alt="LexBoosT Tweaks &amp; Tools 17/17" loading="lazy">
+    <!-- ═══════════ TWEAKS & TOOLS ═══════════ -->
+    <section class="section tools" id="launcher">
+        <div class="wrap">
+            <div class="head">
+                <h2>LexBoosT Tweaks &amp; Tools</h2>
+                <p><span lang-fr>40+ outils post-installation pour garder le contrôle total de votre système.</span><span lang-en>40+ post-install tools to keep full control of your system.</span></p>
             </div>
-        </div>
-    </div>
-</section>
-
-<!-- ═══════════ INSTALLATION ═══════════ -->
-<section id="install">
-    <div class="container">
-        <div class="section-header reveal">
-            <div class="icon">📥</div>
-            <h2><span lang-fr>Installation</span><span lang-en>Installation</span></h2>
-            <p><span lang-fr>Déployez LexBoosT OS™ en quelques minutes.</span><span lang-en>Deploy LexBoosT OS™ in just a few minutes.</span></p>
-        </div>
-        <div class="steps">
-            <div class="step reveal">
-                <div class="step-num">0</div>
-                <div class="step-content">
-                    <h4><span lang-fr>Téléchargez AME Wizard</span><span lang-en>Download AME Wizard</span></h4>
-                    <p><span lang-fr>Le playbook nécessite <strong>AME Wizard</strong> pour être exécuté. Téléchargez-le sur <a href="https://amelabs.net/" target="_blank" rel="noopener" style="color: var(--accent);">amelabs.net</a>.</span><span lang-en>The playbook requires <strong>AME Wizard</strong> to run. Download it from <a href="https://amelabs.net/" target="_blank" rel="noopener" style="color: var(--accent);">amelabs.net</a>.</span></p>
+            <div class="show">
+                <div class="show-frame">
+                    <button class="show-main" type="button" aria-label="Zoom"><img src="launcher-01.png" alt="LexBoosT Tweaks &amp; Tools 01/17" width="1408" height="760"></button>
+                    <button class="show-nav prev" type="button" aria-label="Previous"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+                    <button class="show-nav next" type="button" aria-label="Next"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+                </div>
+                <div class="thumbs">
+                <button type="button" aria-current="true"><img src="launcher-01.png" alt="LexBoosT Tweaks &amp; Tools 01/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-02.png" alt="LexBoosT Tweaks &amp; Tools 02/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-03.png" alt="LexBoosT Tweaks &amp; Tools 03/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-04.png" alt="LexBoosT Tweaks &amp; Tools 04/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-05.png" alt="LexBoosT Tweaks &amp; Tools 05/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-06.png" alt="LexBoosT Tweaks &amp; Tools 06/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-07.png" alt="LexBoosT Tweaks &amp; Tools 07/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-08.png" alt="LexBoosT Tweaks &amp; Tools 08/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-09.png" alt="LexBoosT Tweaks &amp; Tools 09/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-10.png" alt="LexBoosT Tweaks &amp; Tools 10/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-11.png" alt="LexBoosT Tweaks &amp; Tools 11/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-12.png" alt="LexBoosT Tweaks &amp; Tools 12/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-13.png" alt="LexBoosT Tweaks &amp; Tools 13/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-14.png" alt="LexBoosT Tweaks &amp; Tools 14/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-15.png" alt="LexBoosT Tweaks &amp; Tools 15/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-16.png" alt="LexBoosT Tweaks &amp; Tools 16/17" width="1408" height="760" loading="lazy"></button>
+                <button type="button" aria-current="false"><img src="launcher-17.png" alt="LexBoosT Tweaks &amp; Tools 17/17" width="1408" height="760" loading="lazy"></button>
                 </div>
             </div>
-            <div class="step reveal">
-                <div class="step-num">1</div>
-                <div class="step-content">
-                    <h4><span lang-fr>Prérequis</span><span lang-en>Requirements</span></h4>
+        </div>
+        <dialog class="zoom"><img alt=""></dialog>
+    </section>
+
+    <!-- ═══════════ INSTALLATION ═══════════ -->
+    <section class="section" id="install">
+        <div class="wrap install">
+            <div class="head">
+                <h2>Installation</h2>
+                <p><span lang-fr>Déployez LexBoosT OS™ en quelques minutes.</span><span lang-en>Deploy LexBoosT OS™ in just a few minutes.</span></p>
+                <div class="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><p><span lang-fr><strong>Compatibilité matérielle :</strong> AMD Ryzen / Intel Core 8ᵉ gén+, 8 GB RAM minimum (16 GB recommandé), SSD/NVMe recommandé.</span><span lang-en><strong>Hardware compatibility:</strong> AMD Ryzen / Intel Core 8th gen+, 8 GB RAM minimum (16 GB recommended), SSD/NVMe recommended.</span></p></div>
+            </div>
+            <ol class="steps">
+                <li><span class="num">0</span>
+                    <h3><span lang-fr>Téléchargez AME Wizard</span><span lang-en>Download AME Wizard</span></h3>
+                    <p><span lang-fr>Le playbook nécessite <strong>AME Wizard</strong> pour être exécuté. Téléchargez-le sur <a href="https://amelabs.net/" target="_blank" rel="noopener">amelabs.net</a>.</span><span lang-en>The playbook requires <strong>AME Wizard</strong> to run. Download it from <a href="https://amelabs.net/" target="_blank" rel="noopener">amelabs.net</a>.</span></p>
+                </li>
+                <li><span class="num">1</span>
+                    <h3><span lang-fr>Prérequis</span><span lang-en>Requirements</span></h3>
                     <p><span lang-fr>Windows 11 propre (builds 22000-28020), pilotes à jour, apps Store à jour, Widgets connectés au compte Microsoft. <strong>Créez un point de restauration système.</strong> Redémarrez.</span><span lang-en>Clean Windows 11 (builds 22000-28020 supported), updated drivers, updated Store apps, Widgets connected to your Microsoft account. <strong>Create a system restore point.</strong> Reboot.</span></p>
-                </div>
-            </div>
-            <div class="step reveal">
-                <div class="step-num">2</div>
-                <div class="step-content">
-                    <h4><span lang-fr>Lancez le Playbook</span><span lang-en>Launch the Playbook</span></h4>
+                </li>
+                <li><span class="num">2</span>
+                    <h3><span lang-fr>Lancez le Playbook</span><span lang-en>Launch the Playbook</span></h3>
                     <p><span lang-fr>Téléchargez le fichier <strong>.apbx</strong> depuis les Releases GitHub, puis ouvrez-le avec <strong>AME Wizard</strong>.</span><span lang-en>Download the <strong>.apbx</strong> file from GitHub Releases, then open it with <strong>AME Wizard</strong>.</span></p>
-                </div>
-            </div>
-            <div class="step reveal">
-                <div class="step-num">3</div>
-                <div class="step-content">
-                    <h4><span lang-fr>Suivez les options</span><span lang-en>Follow the options</span></h4>
+                </li>
+                <li><span class="num">3</span>
+                    <h3><span lang-fr>Suivez les options</span><span lang-en>Follow the options</span></h3>
                     <p><span lang-fr>Choisissez votre navigateur, les packages à supprimer, le thème et les personnalisations.</span><span lang-en>Choose your browser, packages to remove, theme, and customizations.</span></p>
-                </div>
-            </div>
-            <div class="step reveal">
-                <div class="step-num">4</div>
-                <div class="step-content">
-                    <h4><span lang-fr>Redémarrez</span><span lang-en>Reboot</span></h4>
+                </li>
+                <li><span class="num">4</span>
+                    <h3><span lang-fr>Redémarrez</span><span lang-en>Reboot</span></h3>
                     <p><span lang-fr>Une fois l'installation terminée, redémarrez pour appliquer tous les changements.</span><span lang-en>Once installation is complete, reboot to apply all changes.</span></p>
-                </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ═══════════ SOUTIEN ═══════════ -->
+    <section class="section" id="support">
+        <div class="wrap">
+            <div class="head">
+                <h2><span lang-fr>Soutenir le Projet</span><span lang-en>Support the Project</span></h2>
+                <p><span lang-fr>LexBoosT OS™ est un projet indépendant. Votre soutien aide à le maintenir.</span><span lang-en>LexBoosT OS™ is an independent project. Your support helps keep it going.</span></p>
+            </div>
+            <div class="support">
+            <a href="https://github.com/LexBoosT/LexBoosT_OS" target="_blank" rel="noopener"><svg class="icon c-github" aria-hidden="true"><use href="#i-github"/></svg><h3>GitHub</h3><p><span lang-fr>Explorez le code source et contribuez</span><span lang-en>Explore the source code and contribute</span></p></a>
+            <a href="https://ko-fi.com/lexboostdev" target="_blank" rel="noopener"><svg class="icon c-kofi" aria-hidden="true"><use href="#i-cup"/></svg><h3>Ko-fi</h3><p><span lang-fr>Soutenez le développement avec un don</span><span lang-en>Support development with a donation</span></p></a>
+            <a href="https://lextermina7.wixsite.com/astralex" target="_blank" rel="noopener"><svg class="icon c-ame" aria-hidden="true"><use href="#i-net"/></svg><h3><span lang-fr>Site Web</span><span lang-en>Website</span></h3><p><span lang-fr>Visitez astralex pour plus d'infos</span><span lang-en>Visit astralex for more info</span></p></a>
             </div>
         </div>
-        <div class="compat-banner reveal">
-            <span class="icon">💡</span>
-            <p><span lang-fr><strong>Compatibilité matérielle :</strong> AMD Ryzen / Intel Core 8ᵉ gén+, 8 GB RAM minimum (16 GB recommandé), SSD/NVMe recommandé.</span><span lang-en><strong>Hardware compatibility:</strong> AMD Ryzen / Intel Core 8th gen+, 8 GB RAM minimum (16 GB recommended), SSD/NVMe recommended.</span></p>
-        </div>
-    </div>
-</section>
+    </section>
+</main>
 
-<!-- ═══════════ SUPPORT ═══════════ -->
-<section id="support">
-    <div class="container">
-        <div class="section-header reveal">
-            <div class="icon">💙</div>
-            <h2><span lang-fr>Soutenir le Projet</span><span lang-en>Support the Project</span></h2>
-            <p><span lang-fr>LexBoosT OS™ est un projet indépendant. Votre soutien aide à le maintenir.</span><span lang-en>LexBoosT OS™ is an independent project. Your support helps keep it going.</span></p>
+<footer class="foot">
+    <div class="wrap">
+        <div class="grow">
+            <p><strong>LexBoosT OS™ v26.12</strong> — <span lang-fr>Conçu pour la performance. Pensé pour la fiabilité.</span><span lang-en>Built for performance. Engineered for reliability.</span></p>
+            <p>© 2025-2026 LexBoosT™</p>
         </div>
-        <div class="support-grid">
-            <a href="https://github.com/LexBoosT/LexBoosT_OS" class="support-card reveal" target="_blank" rel="noopener">
-                <div class="icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.605-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg></div>
-                <h3>GitHub</h3>
-                <p><span lang-fr>Explorez le code source et contribuez</span><span lang-en>Explore the source code and contribute</span></p>
-            </a>
-            <a href="https://ko-fi.com/lexboostdev" class="support-card reveal" target="_blank" rel="noopener">
-                <div class="icon">☕</div>
-                <h3>Ko-fi</h3>
-                <p><span lang-fr>Soutenez le développement avec un don</span><span lang-en>Support development with a donation</span></p>
-            </a>
-            <a href="https://lextermina7.wixsite.com/astralex" class="support-card reveal" target="_blank" rel="noopener">
-                <div class="icon">🌐</div>
-                <h3><span lang-fr>Site Web</span><span lang-en>Website</span></h3>
-                <p><span lang-fr>Visitez astralex pour plus d'infos</span><span lang-en>Visit astralex for more info</span></p>
-            </a>
-        </div>
-    </div>
-</section>
-
-<!-- ═══════════ FOOTER ═══════════ -->
-<footer>
-    <div class="container">
-        <p><span class="version">LexBoosT OS™ v26.12</span> — <span lang-fr>Conçu pour la performance. Pensé pour la fiabilité.</span><span lang-en>Built for performance. Engineered for reliability.</span></p>
-        <p style="margin-top:8px;">© 2025-2026 LexBoosT™ — <a href="https://github.com/LexBoosT/LexBoosT_OS" target="_blank" rel="noopener">GitHub</a> · <a href="https://ko-fi.com/lexboostdev" target="_blank" rel="noopener">Ko-fi</a></p>
-        <p style="margin-top:8px;"><img src="https://hits.sh/lexboost.github.io/LexBoosT_OS.svg?style=flat&amp;label=%F0%9F%91%80+views&amp;color=8b5cf6&amp;labelColor=050508" alt="views" style="height:20px;"></p>
+        <a href="https://github.com/LexBoosT/LexBoosT_OS" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://ko-fi.com/lexboostdev" target="_blank" rel="noopener">Ko-fi</a>
+        <img src="https://hits.sh/lexboost.github.io/LexBoosT_OS.svg?style=flat&amp;label=%F0%9F%91%80+views&amp;color=8b5cf6&amp;labelColor=050508" alt="views" height="20">
     </div>
 </footer>
 
-<style id="lang-dynamic">
-    /* English visible by default */
-    [lang-fr] { display: none !important; }
-    [lang-en] { display: revert !important; }
-    /* When FR is active: French visible, English hidden */
-    html.show-fr [lang-fr] { display: revert !important; }
-    html.show-fr [lang-en] { display: none !important; }
-</style>
-<script>
-(function() {
-    function setLang(lang) {
-        document.documentElement.lang = lang;
-        document.documentElement.classList.toggle('show-fr', lang === 'fr');
-        localStorage.setItem('lexboost-lang', lang);
-        document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
-        document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-    }
-
-    window.setLang = setLang;
-    setLang(localStorage.getItem('lexboost-lang') || 'en');
-
-    // Scroll reveal
-    var observer = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-            if (entry.isIntersecting) entry.target.classList.add('visible');
-        });
-    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
-
-    // Nav background
-    var nav = document.querySelector('nav');
-    window.addEventListener('scroll', function() {
-        nav.style.background = window.scrollY > 50 ? 'rgba(5, 5, 8, 0.95)' : 'rgba(5, 5, 8, 0.85)';
-    });
-
-    // Download counter from GitHub API
-    (function() {
-        var countEl = document.getElementById('dl-count');
-        var cacheKey = 'lexboost-dl-count';
-        var cacheTime = 300000; // 5 minutes
-
-        function format(n) {
-            if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'k';
-            return String(n);
-        }
-
-        function updateCache(count) {
-            localStorage.setItem(cacheKey, JSON.stringify({ count: count, ts: Date.now() }));
-        }
-
-        function showCount(count) {
-            countEl.textContent = format(count);
-        }
-
-        // Try cache first
-        try {
-            var cached = JSON.parse(localStorage.getItem(cacheKey));
-            if (cached && (Date.now() - cached.ts) < cacheTime) {
-                showCount(cached.count);
-                return;
-            }
-        } catch(e) {}
-
-        // Fetch from GitHub API
-        fetch('https://api.github.com/repos/LexBoosT/LexBoosT_OS/releases?per_page=100')
-            .then(function(r) { return r.json(); })
-            .then(function(releases) {
-                var total = 0;
-                releases.forEach(function(rel) {
-                    rel.assets.forEach(function(asset) {
-                        if (asset.name === 'LexBoosT_OS.apbx') {
-                            total += asset.download_count;
-                        }
-                    });
-                });
-                updateCache(total);
-                showCount(total);
-            })
-            .catch(function() {
-                countEl.textContent = '---';
-            });
-    })();
-})();
-
-    // Showcase slideshow (auto + nav + dots)
-    (function() {
-        var wrap = document.getElementById("showcase-slideshow");
-        if (!wrap) return;
-        var imgs = wrap.querySelectorAll("img");
-        var n = imgs.length;
-        if (!n) return;
-        var idx = 0, timer = null;
-        // dots
-        var dots = document.createElement("div");
-        dots.className = "showcase-dots";
-        for (var k = 0; k < n; k++) {
-            (function(k) {
-                var b = document.createElement("button");
-                b.setAttribute("aria-label", "Image " + (k+1));
-                b.addEventListener("click", function() { show(k, true); });
-                dots.appendChild(b);
-            })(k);
-        }
-        wrap.appendChild(dots);
-        var dotEls = dots.querySelectorAll("button");
-        // prev/next arrows
-        function mkArrow(cls, ch, fn) {
-            var a = document.createElement("button");
-            a.className = "showcase-nav " + cls;
-            a.innerHTML = ch;
-            a.addEventListener("click", function() { fn(); });
-            wrap.appendChild(a);
-        }
-        mkArrow("prev", "&#8249;", function() { show(idx-1, true); });
-        mkArrow("next", "&#8250;", function() { show(idx+1, true); });
-        function show(i, user) {
-            idx = (i + n) % n;
-            for (var m = 0; m < n; m++) {
-                imgs[m].classList.toggle("active", m === idx);
-                dotEls[m].classList.toggle("active", m === idx);
-            }
-            if (user) restart();
-        }
-        function restart() {
-            if (timer) clearInterval(timer);
-            timer = setInterval(function() { show(idx+1, false); }, 3000);
-        }
-        show(0, false);
-        // pause on hover
-        wrap.addEventListener("mouseenter", function() { if (timer) { clearInterval(timer); timer = null; } });
-        wrap.addEventListener("mouseleave", function() { restart(); });
-    })();
-</script>
-
+<script src="assets/site.js"></script>
 </body>
 </html>
