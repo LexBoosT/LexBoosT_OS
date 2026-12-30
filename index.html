@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="LexBoosT OS — Unleash superior performance on Windows 11. 250+ reconfigured services, 100+ bloatware removed, radical privacy. Built for gamers & power users.">
+    <meta name="description" content="LexBoosT OS — Unleash superior performance on Windows 11. 200+ reconfigured services, 100+ bloatware removed, radical privacy. Built for gamers & power users.">
     <meta property="og:title" content="LexBoosT OS™ — Windows 11 Optimization Playbook">
     <meta property="og:description" content="Transform your system: -68% processes, -50% RAM, -75% DPC latency. Built for performance. Engineered for reliability.">
     <meta property="og:image" content="https://lexboost.github.io/LexBoosT_OS/playbook.png">
@@ -94,7 +94,7 @@
             </div>
         </div>
         <dl class="stats wrap">
-            <div><dt><span lang-fr>Services Reconfigurés</span><span lang-en>Services Reconfigured</span></dt><dd>250+</dd></div>
+            <div><dt><span lang-fr>Services Reconfigurés</span><span lang-en>Services Reconfigured</span></dt><dd>200+</dd></div>
             <div><dt><span lang-fr>Bloatware Supprimés</span><span lang-en>Bloatware Removed</span></dt><dd>100+</dd></div>
             <div><dt><span lang-fr>Familles de Tweaks</span><span lang-en>Tweak Families</span></dt><dd>60+</dd></div>
             <div><dt><span lang-fr>Phases de Déploiement</span><span lang-en>Deployment Phases</span></dt><dd>7</dd></div>
@@ -153,13 +153,6 @@
                 </div>
             </div>
             <div class="perf-row">
-                <h3><span lang-fr>Perf CPU (Spectre off)</span><span lang-en>CPU perf (Spectre off)</span></h3><span class="gain">+12%</span>
-                <div class="bars">
-                    <div class="bar"><i style="--w:89.3"></i><span><span class="sr">Windows 11 Stock </span>Baseline</span></div>
-                    <div class="bar lex"><i style="--w:100"></i><span><span class="sr">LexBoosT OS™ </span>+7-17%</span></div>
-                </div>
-            </div>
-            <div class="perf-row">
                 <h3><span lang-fr>Latence input (gaming)</span><span lang-en>Input latency (gaming)</span></h3><span class="gain">-55%</span>
                 <div class="bars">
                     <div class="bar"><i style="--w:100"></i><span><span class="sr">Windows 11 Stock </span>25-40 ms</span></div>
@@ -194,21 +187,21 @@
             <div class="feature">
                 <h3><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><span><span lang-fr>Optimisations Système</span><span lang-en>System Optimizations</span></span></h3>
                 <ul>
-                    <li><span lang-fr>MMCSS recalibré, TSX activé, ThreadDpcEnable</span><span lang-en>MMCSS recalibrated, TSX enabled, ThreadDpcEnable</span></li>
-                    <li><span lang-fr>Mitigations Spectre/Meltdown désactivées (+5-15% CPU)</span><span lang-en>Spectre/Meltdown mitigations disabled (+5-15% CPU)</span></li>
-                    <li><span lang-fr>Core Parking contrôlable, priorités IFEO par processus</span><span lang-en>Core Parking exposed &amp; controllable, IFEO per-process priorities</span></li>
-                    <li><span lang-fr>DisablePagingExecutive, Memory Compression désactivée</span><span lang-en>DisablePagingExecutive, Memory Compression disabled</span></li>
-                    <li><span lang-fr>BCD tweaks, NTFS optimisé, ServicesPipeTimeout=30s</span><span lang-en>BCD tweaks, NTFS optimized, ServicesPipeTimeout=30s</span></li>
+                    <li><span lang-fr>Interruptions (MSI, affinité IRQ) réglées d’après une mesure de votre processeur</span><span lang-en>Interrupts (MSI, IRQ affinity) set from a measurement of your CPU</span></li>
+                    <li><span lang-fr>Plan d’alimentation adapté : performances sur PC fixe, vrai profil batterie sur portable</span><span lang-en>Tailored power plan: performance on desktops, a real battery profile on laptops</span></li>
+                    <li><span lang-fr>Réglages noyau timer/DPC sur PC fixe, DisablePagingExecutive</span><span lang-en>Timer/DPC kernel tweaks on desktops, DisablePagingExecutive</span></li>
+                    <li><span lang-fr>Compression mémoire désactivée à partir de 16 Go de RAM</span><span lang-en>Memory Compression disabled with 16 GB of RAM or more</span></li>
+                    <li><span lang-fr>Protections Spectre/Meltdown, SEHOP et CFG conservées</span><span lang-en>Spectre/Meltdown, SEHOP and CFG protections kept</span></li>
                 </ul>
             </div>
             <div class="feature">
                 <h3><svg class="icon" aria-hidden="true"><use href="#i-net"/></svg><span><span lang-fr>Optimisations Réseau</span><span lang-en>Network Optimizations</span></span></h3>
                 <ul>
-                    <li><span lang-fr>Nagle désactivé, TcpTimedWaitDelay=30s</span><span lang-en>Nagle disabled, TcpTimedWaitDelay=30s</span></li>
-                    <li>MaxUserPort=65534, MaxFreeTcbs=65536</li>
-                    <li><span lang-fr>DNS-over-HTTPS natif, Cache TTL 24h</span><span lang-en>Native DNS-over-HTTPS, Cache TTL 24h</span></li>
-                    <li><span lang-fr>29 apps VoIP priorisées (Discord, Teams, Zoom, Skype)</span><span lang-en>29 VoIP apps prioritized (Discord, Teams, Zoom, Skype)</span></li>
-                    <li><span lang-fr>EEE désactivé, FlowControl off, RSS activé</span><span lang-en>EEE disabled, FlowControl off, RSS enabled</span></li>
+                    <li><span lang-fr>Pile TCP ajustée, RSS activé</span><span lang-en>Tuned TCP stack, RSS enabled</span></li>
+                    <li><span lang-fr>Énergie Ethernet (EEE), Green Ethernet et Flow Control désactivés</span><span lang-en>Energy-Efficient Ethernet, Green Ethernet and Flow Control disabled</span></li>
+                    <li><span lang-fr>Interrupt Moderation et RSC désactivés</span><span lang-en>Interrupt Moderation and RSC disabled</span></li>
+                    <li><span lang-fr>Checksum offloads et LSO conservés (faible latence)</span><span lang-en>Checksum offloads and LSO kept on (low latency)</span></li>
+                    <li><span lang-fr>Test de débit, note bufferbloat et profils réseau dans Tweaks &amp; Tools</span><span lang-en>Speed test, bufferbloat grade and network profiles in Tweaks &amp; Tools</span></li>
                 </ul>
             </div>
             <div class="feature warm">
@@ -216,49 +209,49 @@
                 <ul>
                     <li>MMCSS Games Task: GPU Priority=8, SFIO Priority=High</li>
                     <li><span lang-fr>HAGS activé (Hardware-Accelerated GPU Scheduling)</span><span lang-en>HAGS enabled (Hardware-Accelerated GPU Scheduling)</span></li>
-                    <li><span lang-fr>Game DVR complètement désactivé (HKLM+HKCU)</span><span lang-en>Game DVR fully disabled (HKLM+HKCU)</span></li>
-                    <li>DWM: MaxQueuedPresentBuffers=2, FrameLatency=1</li>
-                    <li><span lang-fr>MPO/DWM overlays nettoyés (anti-flickering)</span><span lang-en>MPO/DWM overlays cleaned (anti-flickering)</span></li>
+                    <li><span lang-fr>Mode Jeu activé, enregistrement en arrière-plan désactivé</span><span lang-en>Game Mode on, background recording off</span></li>
+                    <li><span lang-fr>Optimisations des jeux fenêtrés activées</span><span lang-en>Optimizations for windowed games enabled</span></li>
+                    <li><span lang-fr>Profils NVIDIA dédiés, avec et sans G-SYNC</span><span lang-en>Dedicated NVIDIA profiles, with and without G-SYNC</span></li>
                 </ul>
             </div>
             <div class="feature">
                 <h3><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span><span lang-fr>Privacy Radicale</span><span lang-en>Radical Privacy</span></span></h3>
                 <ul>
-                    <li><span lang-fr>AllowTelemetry=0 sur 5 chemins</span><span lang-en>AllowTelemetry=0 across 5 paths</span></li>
-                    <li><span lang-fr>IA bloquée: generativeAI=Deny, Copilot supprimé</span><span lang-en>AI blocked: generativeAI=Deny, Copilot removed</span></li>
-                    <li><span lang-fr>Cortana, Advertising ID, Cloud Search désactivés</span><span lang-en>Cortana, Advertising ID, Cloud Search disabled</span></li>
-                    <li><span lang-fr>OneDrive KFM bloqué, PerfTrack désactivé</span><span lang-en>OneDrive KFM blocked, PerfTrack disabled</span></li>
-                    <li><span lang-fr>Edge telemetry, WER, Feedback Notifications supprimés</span><span lang-en>Edge telemetry, WER, Feedback Notifications removed</span></li>
+                    <li><span lang-fr>Télémétrie Windows au minimum (AllowTelemetry=0)</span><span lang-en>Windows telemetry at its minimum (AllowTelemetry=0)</span></li>
+                    <li><span lang-fr>IA bloquée : generativeAI=Deny, Copilot supprimé</span><span lang-en>AI blocked: generativeAI=Deny, Copilot removed</span></li>
+                    <li><span lang-fr>Cortana et identifiant publicitaire désactivés</span><span lang-en>Cortana and Advertising ID disabled</span></li>
+                    <li><span lang-fr>Sauvegarde automatique des dossiers vers OneDrive bloquée</span><span lang-en>OneDrive Known Folder Move blocked</span></li>
+                    <li><span lang-fr>Télémétrie Edge, rapports d’erreurs et demandes d’avis désactivés</span><span lang-en>Edge telemetry, error reporting and feedback prompts disabled</span></li>
                 </ul>
             </div>
             <div class="feature warm">
                 <h3><svg class="icon" aria-hidden="true"><use href="#i-broom"/></svg><span><span lang-fr>Débloat Agressif</span><span lang-en>Aggressive Debloating</span></span></h3>
                 <ul>
-                    <li><span lang-fr>100+ packages AppX supprimés</span><span lang-en>100+ AppX packages removed</span></li>
-                    <li>Copilot, Teams, Xbox GameBar, OneDrive, Cortana</li>
-                    <li>Bing*, Zune*, Office Hub, Skype, Spotify, LinkedIn</li>
-                    <li><span lang-fr>Microsoft Edge supprimable, OneDrive désinstallable</span><span lang-en>Microsoft Edge removable, OneDrive uninstallable</span></li>
-                    <li><span lang-fr>WinSxS nettoyé, DISM features superflues désactivées</span><span lang-en>WinSxS cleaned, unneeded DISM features disabled</span></li>
+                    <li><span lang-fr>100+ packages AppX ciblés pour suppression</span><span lang-en>100+ AppX packages targeted for removal</span></li>
+                    <li>Copilot, Teams, OneDrive, Outlook, Clipchamp</li>
+                    <li>Bing*, Office Hub, Skype, Spotify, Solitaire</li>
+                    <li><span lang-fr>Microsoft Edge supprimable en option</span><span lang-en>Optional Microsoft Edge removal</span></li>
+                    <li><span lang-fr>Fonctionnalités DISM superflues et tâches de télémétrie désactivées</span><span lang-en>Unneeded DISM features and telemetry tasks disabled</span></li>
                 </ul>
             </div>
             <div class="feature">
                 <h3><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span lang-fr>Fiabilité &amp; Stabilité</span><span lang-en>Reliability &amp; Stability</span></span></h3>
                 <ul>
-                    <li><span lang-fr>Valeurs conservatrices, pas de DPC &lt; 50ms</span><span lang-en>Conservative values, no DPC &lt; 50ms</span></li>
-                    <li><span lang-fr>Pas de Large Pages forcées, SEHOP conservé</span><span lang-en>No forced Large Pages, SEHOP kept enabled</span></li>
-                    <li><span lang-fr>Bugs corrigés: DisableExceptionChainValidation, LargePageMinimum</span><span lang-en>Bugs fixed: DisableExceptionChainValidation, LargePageMinimum</span></li>
-                    <li><span lang-fr>Compatibilité: SysMain=Manual, ClipSVC=Auto (Win+V)</span><span lang-en>Compatibility: SysMain=Manual, ClipSVC=Auto (Win+V)</span></li>
-                    <li>TokenBroker=Auto (MS Store), lsass.exe PerfOptions</li>
+                    <li><span lang-fr><strong>LexBoosT Guardian</strong> rétablit vos réglages après les mises à jour Windows</span><span lang-en><strong>LexBoosT Guardian</strong> restores your settings after Windows updates</span></li>
+                    <li><span lang-fr>Point de restauration créé avant les modifications</span><span lang-en>Restore point created before any change</span></li>
+                    <li><span lang-fr>Windows Update jamais bloqué</span><span lang-en>Windows Update is never blocked</span></li>
+                    <li><span lang-fr>Partage de fichiers (SMB) et maintenance automatique conservés</span><span lang-en>File sharing (SMB) and Automatic Maintenance kept</span></li>
+                    <li><span lang-fr>Réglages appliqués à tous les comptes, actuels et futurs</span><span lang-en>Settings applied to every user account, current and future</span></li>
                 </ul>
             </div>
             <div class="feature warm">
                 <h3><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg><span>UX &amp; <span lang-fr>Personnalisation</span><span lang-en>Customization</span></span></h3>
                 <ul>
-                    <li><span lang-fr>6 navigateurs au choix (Brave, Firefox, Vivaldi, etc.)</span><span lang-en>6 browsers to choose from (Brave, Firefox, Vivaldi, etc.)</span></li>
-                    <li><span lang-fr>Thème dark personnalisé, wallpapers, avatar</span><span lang-en>Custom dark theme, wallpapers, avatar</span></li>
-                    <li><span lang-fr>Menu Démarrer nettoyable (Wipe!), icônes desktop</span><span lang-en>Cleanable Start Menu (Wipe!), desktop icons</span></li>
+                    <li><span lang-fr>6 navigateurs au choix (Brave, Firefox, Vivaldi, Chrome, Opera GX, Zen)</span><span lang-en>6 browsers to choose from (Brave, Firefox, Vivaldi, Chrome, Opera GX, Zen)</span></li>
+                    <li><span lang-fr>Thème sombre, curseurs LexBoosT Neon, pack d’icônes, fonds d’écran, avatar</span><span lang-en>Dark theme, LexBoosT Neon cursors, icon pack, wallpapers, avatar</span></li>
+                    <li><span lang-fr>Menu Démarrer épuré, icônes sur le bureau</span><span lang-en>Clean Start menu, desktop icons</span></li>
                     <li><span lang-fr>LexBoosT Tweaks &amp; Tools: 40+ outils post-installation</span><span lang-en>LexBoosT Tweaks &amp; Tools: 40+ post-install tools</span></li>
-                    <li>Runtimes: VC++ 2005-2022, .NET 7/8/9, DirectX, PS7</li>
+                    <li>Runtimes: VC++, .NET, DirectX, OpenAL, XNA, PowerShell 7</li>
                 </ul>
             </div>
         </div>
