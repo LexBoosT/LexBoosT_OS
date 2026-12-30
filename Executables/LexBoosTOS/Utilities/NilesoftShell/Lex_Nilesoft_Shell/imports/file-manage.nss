@@ -2,9 +2,10 @@ menu(where=sel.count>0 type='file|dir|drive|namespace|back' mode="multiple" titl
 {
 	menu(separator="after" title=title.copy_path image=icon.copy_path)
 	{
-		item(where=sel.count > 1 title='Copy (@sel.count) items selected' cmd=command.copy(sel(false, "\n")))
+		item(where=sel.count > 1 title=loc.copy_multiple_paths cmd=command.copy(sel(false, "\n")))
 		item(mode="single" title=@sel.path tip=sel.path cmd=command.copy(sel.path))
-		item(mode="single" type='file' separator="before" find='.lnk' title='open file location')
+		item(mode="single" type='file' separator="before" find='.lnk' title=loc.open_file_location
+			cmd='explorer.exe' args='/select,"@sel.lnk"')
 		separator
 		item(mode="single" where=@sel.parent.len>3 title=sel.parent cmd=@command.copy(sel.parent))
 		separator
@@ -23,8 +24,10 @@ menu(where=sel.count>0 type='file|dir|drive|namespace|back' mode="multiple" titl
 		item(title=loc.none image=icon.select_none cmd=command.select_none)
 	}
 
-	item(type='file|dir|back.dir|drive' title=loc.take_ownership image=[\uE194,#f00] admin
-		cmd args='/K %windir%\LexBoosTOS\Utilities\NilesoftShell\Lex_Nilesoft_Shell\takeown-lang.bat "@sel.path" @if(sel.type==1,file,dir)')
+	// No 'drive' type: recursive takeown on a drive root breaks Windows ACLs.
+	// takeown-lang.bat also refuses critical system folders and asks for confirmation.
+	item(type='file|dir|back.dir' title=loc.take_ownership image=[\uE194,#f00] admin
+		cmd args='/K ""@app.dir\takeown-lang.bat" "@sel.path""')
 	separator
 	menu(title=loc.show_hide image=icon.show_hidden_files)
 	{
@@ -34,11 +37,15 @@ menu(where=sel.count>0 type='file|dir|drive|namespace|back' mode="multiple" titl
 
 	menu(mode="single" type='dir|dir.back' sep="top" title=loc.add_to_path image=\uE218)
 	{
-		item(title=loc.path_user image=\uE108 cmd args='/c setx PATH "%PATH%;@sel.path"' window=hidden)
-		item(title=loc.path_system image=\uE192 admin cmd args='/c setx /M PATH "%PATH%;@sel.path"' window=hidden)
+		// add-to-path.ps1 replaces setx (setx merged user+system PATH, truncated at 1024 chars
+		// and flattened %VARIABLES%). It edits only the target scope and backs up the old value.
+		item(title=loc.path_user image=\uE108 window=hidden cmd='powershell.exe'
+			args='-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "@app.dir\add-to-path.ps1" -Path "@sel.path" -Scope User')
+		item(title=loc.path_system image=\uE192 admin window=hidden cmd='powershell.exe'
+			args='-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "@app.dir\add-to-path.ps1" -Path "@sel.path" -Scope Machine')
 	}
 
-	menu(mode="single" type='file' find='.dll|.ocx' separator="before" title=loc.register_erver image=\uea86)
+	menu(mode="single" type='file' find='.dll|.ocx' separator="before" title=loc.register_server image=\uea86)
 	{
 		item(title=loc.register admin cmd='regsvr32.exe' args='@sel.path.quote' invoke="multiple")
 		item(title=loc.unregister admin cmd='regsvr32.exe' args='/u @sel.path.quote' invoke="multiple")

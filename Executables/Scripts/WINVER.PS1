@@ -15,11 +15,12 @@ $sourceFile = Join-Path $PSScriptRoot '..\winver.exe'
 $targetPath = "$env:SystemRoot\System32\winver.exe"
 $targetBak  = "$env:SystemRoot\System32\winver.exe.bak"
 
-$sourceFile = Resolve-Path $sourceFile -ErrorAction SilentlyContinue
-if (-not $sourceFile) {
-    Write-Log '-' "winver.exe not found at: $sourceFile"
+$resolved = Resolve-Path $sourceFile -ErrorAction SilentlyContinue
+if (-not $resolved) {
+    Write-Log '-' "winver.exe not found at: $([IO.Path]::GetFullPath($sourceFile)) (step skipped)"
     exit
 }
+$sourceFile = $resolved
 
 Write-Log '+' "Source file   : $sourceFile"
 Write-Log '+' "Destination   : $targetPath"

@@ -20,18 +20,14 @@ actions:
   - !service: { name: 'diagtrack', operation: change, startup: 4 }
   - !service: { name: 'diagsvc', operation: change, startup: 4 }
   - !service: { name: 'DPS', operation: change, startup: 4 }
-  - !service: { name: 'Telemetry', operation: change, startup: 4 }
   - !service: { name: 'troubleshootingsvc', operation: change, startup: 4 }
   - !service: { name: 'WdiServiceHost', operation: change, startup: 4 }
   - !service: { name: 'WdiSystemHost', operation: change, startup: 4 }
   - !service: { name: 'wercplsupport', operation: change, startup: 4 }
   - !service: { name: 'wersvc', operation: change, startup: 3 }
-  - !service: { name: 'cdpsvc', operation: change, startup: 3 }
-  - !service: { name: 'cdpusersvc', operation: change, startup: 3 }
   - !service: { name: 'Wecsvc', operation: change, startup: 4 }
   - !service: { name: 'pla', operation: change, startup: 4 }
   - !service: { name: 'dmwappushservice', operation: change, startup: 4 }
-  - !service: { name: 'dmwappushsvc', operation: change, startup: 3 }
   - !service: { name: 'dusmsvc', operation: change, startup: 4 }
   - !service: { name: 'UCPD', operation: change, startup: 4 }
   - !service: { name: 'Ndu', operation: change, startup: 2 }
@@ -43,7 +39,6 @@ actions:
   # ============================================
   # -- Disabled --
   - !service: { name: 'AppMgmt', operation: change, startup: 4 }
-  - !service: { name: 'pcasvc', operation: change, startup: 4 }
   - !service: { name: 'uhssvc', operation: change, startup: 4 }
   - !service: { name: 'PcaSvc', operation: change, startup: 4 }
   # Program Compatibility Assistant fully off: if PcaSvc starts once (e.g. after an update)
@@ -69,7 +64,7 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\DoSvc', value: 'Start', type: REG_DWORD, data: '3'}
   - !service: { name: 'icssvc', operation: change, startup: 3 }
   - !service: { name: 'LanmanServer', operation: change, startup: 3 }
-  - !service: { name: 'NetBT', operation: change, startup: 3 }
+  # NetBT: single source of truth = Scripts\NETWORK-EXTRAS.PS1 (NetBIOS over TCP/IP off).
   - !service: { name: 'ShellHWDetection', operation: change, startup: 3 }
   - !service: { name: 'dot3svc', operation: change, startup: 3 }
   - !service: { name: 'EapHost', operation: change, startup: 3 }
@@ -162,6 +157,29 @@ actions:
   # ============================================
   # -- Automatic --
   - !service: { name: 'BITS', operation: change, startup: 2 }
+  # SysMain (prefetch) back to Automatic, the Windows default, only where it is Manual: versions
+  # up to 26.08.1 set it to Manual and nothing put it back. A PC where it is Disabled is not
+  # touched. FINALIZE.CMD (application launch prefetching) relies on this service.
+  # EnableSuperfetch = 0 came from older versions too: deleted, because Windows does not
+  # declare this value (read in the SysMain component manifest, build 26100).
+  # Microsoft: Automatic, "Don't disable". No measured gain. Safe to run again.
+  # Source: https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services
+  # Undo: Set-Service SysMain -StartupType Manual
+  - !powerShell:
+    command: |
+      $start = (Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\SysMain' -Name 'Start' -ErrorAction SilentlyContinue).Start
+      if ($start -ne 3) { Write-Host ('SysMain: not Manual (Start = {0}), nothing changed' -f $start); exit 0 }
+      $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters'
+      if ((Get-ItemProperty -Path $key -Name 'EnableSuperfetch' -ErrorAction SilentlyContinue).EnableSuperfetch -eq 0) {
+        Remove-ItemProperty -Path $key -Name 'EnableSuperfetch' -ErrorAction Continue
+      }
+      Set-Service -Name 'SysMain' -StartupType Automatic -ErrorAction Continue
+      Start-Service -Name 'SysMain' -ErrorAction Continue
+      Write-Host ('SysMain: was Manual, now {0}' -f (Get-Service -Name 'SysMain').StartType)
+      exit 0
+    runas: currentUserElevated
+    wait: true
+    ignoreErrors: true
   # -- Manual --
   - !service: { name: 'CDPSvc', operation: change, startup: 3 }
   - !service: { name: 'CDPUserSvc', operation: change, startup: 3 }
@@ -205,7 +223,8 @@ actions:
   - !service: { name: 'workfolderssvc', operation: change, startup: 3 }
   - !service: { name: 'WpcMonSvc', operation: change, startup: 3 }
   - !service: { name: 'wudfsvc', operation: change, startup: 3 }
-  - !service: { name: 'midisrv', operation: change, startup: 4 }
+  # Windows MIDI Services: Manual (trigger-started), disabled broke MIDI keyboards/controllers.
+  - !service: { name: 'midisrv', operation: change, startup: 3 }
   - !service: { name: 'perceptionsimulation', operation: change, startup: 3 }
   - !service: { name: 'upnphost', operation: change, startup: 3 }
 
@@ -215,16 +234,16 @@ actions:
   # -- Automatic --
   - !service: { name: 'cbdhsvc', operation: change, startup: 2 }
   - !service: { name: 'ClipSVC', operation: change, startup: 2 }
-  - !service: { name: 'smphost', operation: change, startup: 2 }
   - !service: { name: 'StateRepository', operation: change, startup: 2 }
-  - !service: { name: 'StorSvc', operation: change, startup: 2 }
   - !service: { name: 'TextInputManagementService', operation: change, startup: 2 }
-  - !service: { name: 'TokenBroker', operation: change, startup: 2 }
-  - !service: { name: 'UserDataSvc', operation: change, startup: 2 }
-  - !service: { name: 'vds', operation: change, startup: 2 }
-  - !service: { name: 'webthreatdefsvc', operation: change, startup: 2 }
-  - !service: { name: 'wlidsvc', operation: change, startup: 2 }
-  - !service: { name: 'DisplayEnhancementService', operation: change, startup: 2 }
+  # -- Manual (Windows default, trigger-started on demand: no service started at boot for nothing) --
+  - !service: { name: 'smphost', operation: change, startup: 3 }
+  - !service: { name: 'StorSvc', operation: change, startup: 3 }
+  - !service: { name: 'TokenBroker', operation: change, startup: 3 }
+  - !service: { name: 'vds', operation: change, startup: 3 }
+  - !service: { name: 'webthreatdefsvc', operation: change, startup: 3 }
+  - !service: { name: 'wlidsvc', operation: change, startup: 3 }
+  - !service: { name: 'DisplayEnhancementService', operation: change, startup: 3 }
   # -- Manual --
   - !service: { name: 'AppIDSvc', operation: change, startup: 3 }
   - !service: { name: 'AppReadiness', operation: change, startup: 3 }
@@ -250,17 +269,16 @@ actions:
   - !service: { name: 'InventorySvc', operation: change, startup: 3 }
   - !service: { name: 'LxpSvc', operation: change, startup: 3 }
   - !service: { name: 'McpManagementService', operation: change, startup: 3 }
-  - !service: { name: 'MessagingService', operation: change, startup: 3 }
+  # 4, like Executables\Scripts\FINAL_POST.PS1 (user data sync stack disabled), which runs later.
+  - !service: { name: 'MessagingService', operation: change, startup: 4 }
   - !service: { name: 'MicrosoftEdgeElevationService', operation: change, startup: 3 }
   - !service: { name: 'MsKeyboardFilter', operation: change, startup: 3 }
   - !service: { name: 'NgcCtnrSvc', operation: change, startup: 3 }
   - !service: { name: 'NgcSvc', operation: change, startup: 3 }
-  - !service: { name: 'PimIndexMaintenanceSvc', operation: change, startup: 3 }
   - !service: { name: 'PrintNotify', operation: change, startup: 3 }
   - !service: { name: 'TermService', operation: change, startup: 3 }
   - !service: { name: 'tzautoupdate', operation: change, startup: 3 }
   - !service: { name: 'UdkUserSvc', operation: change, startup: 3 }
-  - !service: { name: 'UnistoreSvc', operation: change, startup: 3 }
   - !service: { name: 'wuauserv', operation: change, startup: 3 }
   - !service: { name: 'wmiApSrv', operation: change, startup: 4 }
   - !service: { name: 'GraphicsPerfSvc', operation: change, startup: 3 }

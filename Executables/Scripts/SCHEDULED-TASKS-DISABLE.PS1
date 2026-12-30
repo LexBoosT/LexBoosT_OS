@@ -9,7 +9,6 @@ function Write-Log {
 
 $tasksToDisable = @(
     # --- Application Experience & Telemetry ---
-    '\Microsoft\Windows\Application Experience\AitAgent'
     '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp'
     '\Microsoft\Windows\Application Experience\PcaPatchDbTask'
     '\Microsoft\Windows\Application Experience\StartupAppTask'
@@ -21,21 +20,14 @@ $tasksToDisable = @(
     '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload'
 
     # --- Customer Experience Improvement Program (CEIP) ---
-    '\Microsoft\Windows\Customer Experience Improvement Program\KernelCeipTask'
     '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator'
     '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip'
-    '\Microsoft\Windows\Customer Experience Improvement Program\Uploader'
-    '\Microsoft\Windows\Customer Experience Improvement Program\BthSQM'
-    '\Microsoft\Windows\Customer Experience Improvement Program\Server\ServerCeipAssistant'
-    '\Microsoft\Windows\Customer Experience Improvement Program\Server\ServerRoleCollector'
-    '\Microsoft\Windows\Customer Experience Improvement Program\Server\ServerRoleUsageCollector'
 
     # --- Diagnostics ---
     '\Microsoft\Windows\Diagnosis\RecommendedTroubleshootingScanner'
     '\Microsoft\Windows\Diagnosis\Scheduled'
     '\Microsoft\Windows\Diagnosis\UnexpectedCodepath'
     '\Microsoft\Windows\Hotpatch\Monitoring'
-    '\Microsoft\Windows\PerformanceTrace\RequestTrace'
     '\Microsoft\Windows\PerformanceTrace\WhesvcToast'
 
     # --- Disk & Storage ---
@@ -82,8 +74,6 @@ $tasksToDisable = @(
 
     # --- WindowsUpdate ---
     '\Microsoft\Windows\WindowsUpdate\Scheduled Start'
-    '\Microsoft\Windows\WindowsUpdate\Scheduled Start With Network'
-    '\Microsoft\Windows\WindowsUpdate\Automatic App Update'
     '\Microsoft\Windows\WindowsUpdate\RUXIM\PLUGScheduler'
 
     # --- Windows Error Reporting ---
@@ -125,8 +115,8 @@ $tasksToDisable = @(
     # --- Maintenance & WinSAT ---
     '\Microsoft\Windows\Maintenance\WinSAT'
     '\Microsoft\Windows\Setup\SetupCleanupTask'
-    '\Microsoft\Windows\Setup\SnapshotCleanupTask'
-    '\Microsoft\Windows\Registry\RegIdleBackup'
+    # (Registry\RegIdleBackup kept ENABLED: it fills %SystemRoot%\System32\config\RegBack,
+    #  the registry safety net, with EnablePeriodicBackup=1 - see systemservices.yml.)
     '\Microsoft\Windows\BrokerInfrastructure\BgTaskRegistrationMaintenanceTask'
     '\Microsoft\Windows\ApplicationData\CleanupTemporaryState'
     '\Microsoft\Windows\ApplicationData\appuriverifierdaily'
@@ -140,7 +130,6 @@ $tasksToDisable = @(
 
     # --- Network diagnostics ---
     '\Microsoft\Windows\Network Connectivity Status Indicator\NcsiIdentifyUserProxies'
-    '\Microsoft\Windows\NetworkExperimentation'
     '\Microsoft\Windows\NlaSvc\WiFiTask'
     '\Microsoft\Windows\WCM\WiFiTask'
     '\Microsoft\Windows\WlanSvc\CDSSync'
@@ -164,13 +153,11 @@ $tasksToDisable = @(
 
     # --- Retail Demo ---
     '\Microsoft\Windows\RetailDemo\CleanupOfflineContent'
-    '\Microsoft\Windows\RetailDemo\Cleanup'
 
     # --- Shell & Themes ---
     '\Microsoft\Windows\Shell\FamilySafetyMonitor'
     '\Microsoft\Windows\Shell\FamilySafetyRefreshTask'
     '\Microsoft\Windows\Shell\ThemesSyncedImageDownload'
-    '\Microsoft\Windows\Shell\sSyncedImageDownload'
 
     # --- Speech ---
     '\Microsoft\Windows\Speech\SpeechModelDownloadTask'
@@ -224,16 +211,13 @@ $tasksToDisable = @(
     '\Microsoft\Windows\EDP\StorageCardEncryption Task'
 
     # --- Location ---
-    '\Microsoft\Windows\Location\Notifications'
     '\Microsoft\Windows\Location\WindowsActionDialog'
 
     # --- Maps ---
     '\Microsoft\Windows\Maps\MapsToastTask'
     '\Microsoft\Windows\Maps\MapsUpdateTask'
 
-    # --- Settings Sync ---
-    '\Microsoft\Windows\SettingSync\BackgroundUploadTask'
-    '\Microsoft\Windows\SettingSync\NetworkStateChangeTask'
+    # --- Settings Sync: tasks no longer exist on Windows 11 26H2 (entries removed) ---
 
     # --- Wininet cache ---
     '\Microsoft\Windows\Wininet\CacheTask'
@@ -249,7 +233,6 @@ $tasksToDisable = @(
 
     # --- XblGameSave ---
     '\Microsoft\XblGameSave\XblGameSaveTask'
-    '\Microsoft\XblGameSave\XblGameSaveTaskLogon'
 
     # --- Task Manager ---
     '\Microsoft\Windows\Task Manager\Interactive'

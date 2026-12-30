@@ -1174,44 +1174,28 @@ function Set-DesktopPowerOptimizations {
         Set-CoreParkingDisabled -CpuType "AMD"
     }
 
-    if (Test-IsIntelCPU) {
-        Write-Log '+' "Intel CPU detected - disabling heterogeneous multi-class parking..."
-        Set-RegistryValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -Name 'HeteroMultiClassParkingEnabled' -Type DWORD -Value 0
-    }
+    # HeteroMultiClassParkingEnabled=0: written by Set-RegistryPowerTweaks (desktop, all CPUs).
 
     $isAMD3DVCache = Test-IsAMD3DVCache
     if (-not $isAMD3DVCache) {
-        Write-Log '+' 'Disabling forced parking (per-CPU clock tick left at default)'
-        Set-RegistryValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' -Name 'EnablePerCpuClockTickScheduling' -Type DWORD -Value 1
+        # EnablePerCpuClockTickScheduling=1 has a single owner: SYSTEM_TWEAKS.PS1 (CPU/laptop guards).
+        Write-Log '+' 'Disabling forced parking (ForceParkingRequested=0)'
         Set-RegistryValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' -Name 'ForceParkingRequested' -Type DWORD -Value 0
     }
     else {
         Write-Log '-' "AMD 3D V-Cache detected: preserving per-CPU scheduling and parking request (X3D stability)."
     }
 
+    # Values also written by Set-RegistryPowerTweaks (Wdf, Power coalescing/telemetry/sleep
+    # study/PEP, stornvme IdlePowerMode/DisableDSTThrottle, EnforceAusterityMode) live there only.
     $desktopPowerSettings = @(
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Wdf'; Name = 'WdfGlobalLogsDisabled'; Value = 1 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Wdf'; Name = 'WdfGlobalSleepStudyDisabled'; Value = 1 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'DeepIoCoalescingEnabled'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'StandbyConnectivityGracePeriod'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'SleepstudyAccountingEnabled'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'SkipHibernateMemoryMapValidation'; Value = 1 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'MSDisabled'; Value = 1 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'HibernateEnabledDefault'; Value = 1 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'AllowHibernate'; Value = 1 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'HibernateChecksummingEnabled'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'IdleProcessorsRequireQosManagement'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'DisableInboxPepGeneratedConstraints'; Value = 1 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'IgnoreCsComplianceCheck'; Value = 1 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'EnergyEstimationEnabled'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'EventProcessorEnabled'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'FxAccountingTelemetryDisabled'; Value = 1 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'ThermalTelemetryVerbosity'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'CoalescingFlushInterval'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'PowerSettingProfile'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel'; Name = 'PowerOffFrozenProcessors'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device'; Name = 'IdlePowerMode'; Value = 0 },
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device'; Name = 'DisableDSTThrottle'; Value = 1 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device'; Name = 'ContiguousMemoryFromAnyNode'; Value = 1 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device'; Name = 'LogSize'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device'; Name = 'DiagnosticFlags'; Value = 0 },
@@ -1220,7 +1204,6 @@ function Set-DesktopPowerOptimizations {
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\NDIS\Parameters'; Name = 'EnableNicAutoPowerSaverInSleepStudy'; Value = 0 },
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\NDIS\Parameters'; Name = 'DisableNaps'; Value = 1 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'AlwaysComputeQosHints'; Value = 1 }
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'CoalescingTimerInterval'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'IpiLastClockOwnerDisable'; Value = 1 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'DisableVsyncLatencyUpdate'; Value = 1 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'PerfCalculateActualUtilization'; Value = 0 }
@@ -1240,13 +1223,6 @@ function Set-DesktopPowerOptimizations {
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager'; Name = 'SelfHealingEnabled'; Value = 0 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager'; Name = 'BugcheckRecoveryEnabled'; Value = 0 }
     )
-
-    $build = [System.Environment]::OSVersion.Version.Build
-    if ($build -ge 26100) {
-        $desktopPowerSettings += @(
-            @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'EnforceAusterityMode'; Value = 0 }
-        )
-    }
 
     foreach ($setting in $desktopPowerSettings) {
         Set-RegistryValue -Path $setting.Path -Name $setting.Name -Type DWORD -Value $setting.Value
@@ -1356,8 +1332,13 @@ function Set-BcdOptimizations {
     if ($isAMDForBcd) {
         Write-Log '-' "AMD CPU: skipping isolatedcontext/nx/bootmenupolicy (boot-crash risk on AMD)."
     } else {
-        Write-Log '+' "Setting isolated context to No..."
-        bcdedit /set {current} isolatedcontext No 2>$null | Out-Null
+        # isolatedcontext is no longer set to No: an undocumented hypervisor isolation switch,
+        # with no measured latency gain (xperf, 2026-12-08). A "No" left by an older version is
+        # put back to Yes (Windows 11 default).
+        if ((bcdedit /enum '{current}' 2>$null | Out-String) -match '(?m)^isolatedcontext\s+No\b') {
+            Write-Log '+' "Restoring isolated context to Yes (Windows default)..."
+            bcdedit /set '{current}' isolatedcontext Yes 2>$null | Out-Null
+        }
         Write-Log '+' "Enabling NX (DEP) opt-in..."
         bcdedit /set {current} nx optin 2>$null | Out-Null
         Write-Log '+' "Setting legacy boot menu policy..."
@@ -1417,13 +1398,18 @@ function Set-MobileSyncOptimizations {
             # mobsync.exe is owned by TrustedInstaller — need MinSudo to rename.
             $minSudo = Join-Path $env:SystemRoot 'LexBoosTOS\Utilities\MinSudo.exe'
             if (Test-Path $minSudo) {
-                # Use cmd `ren` under TrustedInstaller (handles both fresh rename and replace-existing).
-                $renCmd = "if exist `"$mobsyncOld`" del /f /q `"$mobsyncOld`" & ren `"$mobsync`" mobsync.old"
-                $proc = Start-Process -FilePath $minSudo -ArgumentList "--NoLogo --TrustedInstaller --Privileged cmd.exe /c `"$renCmd`"" -Wait -PassThru -WindowStyle Hidden
-                if ($proc.ExitCode -eq 0 -and (Test-Path $mobsyncOld)) {
+                # cmd `ren` under TrustedInstaller (handles both fresh rename and replace-existing).
+                # No quotes nested inside cmd /c "...": %SystemRoot% has no spaces, and nested quotes
+                # passed through MinSudo made cmd run nothing while still returning 0 (26.12 log).
+                # cmd's own output goes to a log so a failure says why.
+                $renLog = Join-Path $env:SystemRoot 'Temp\LexBoosT_mobsync_ren.log'
+                $renCmd = "(if exist $mobsyncOld del /f /q $mobsyncOld) & ren $mobsync mobsync.old > $renLog 2>&1"
+                $proc = Start-Process -FilePath $minSudo -ArgumentList "--NoLogo --TrustedInstaller --Privileged cmd.exe /d /c $renCmd" -Wait -PassThru -WindowStyle Hidden
+                if ((Test-Path $mobsyncOld) -and -not (Test-Path $mobsync)) {
                     Write-Log '+' "Renamed mobsync.exe to mobsync.old (via TrustedInstaller)"
                 } else {
-                    throw "MinSudo ren exit $($proc.ExitCode)"
+                    $why = (Get-Content -LiteralPath $renLog -Raw -ErrorAction SilentlyContinue)
+                    throw "MinSudo exit $($proc.ExitCode), mobsync.exe still present. cmd: $("$why".Trim())"
                 }
             } else {
                 # Fallback: take ownership then rename
@@ -1619,7 +1605,7 @@ function Set-RegistryPowerTweaks {
     if (-not (Test-Path $stornvme)) { New-Item -Path $stornvme -Force | Out-Null }
     Set-RegistryValue -Path $stornvme -Name 'DisableDSTThrottle' -Type DWORD -Value 1
     if (-not $isDesktop) {
-        # Laptop: keep NVMe idle power management (battery). Desktop: 0 (perf) set by Set-DesktopPowerOptimizations.
+        # Laptop: keep NVMe idle power management (battery). Desktop: 0 (perf).
         Set-RegistryValue -Path $stornvme -Name 'IdlePowerMode' -Type DWORD -Value 1
     } else {
         Set-RegistryValue -Path $stornvme -Name 'IdlePowerMode' -Type DWORD -Value 0

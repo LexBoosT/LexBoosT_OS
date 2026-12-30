@@ -11,7 +11,7 @@
 # ============================================================
 # SINGLE SOURCE OF TRUTH for the MMCSS SystemProfile (globals + audio
 # tasks). gaming.yml only sets the "Games" task, audio.yml the "Pro Audio"
-# task; FINALIZE2 no longer touches MMCSS.
+# task; FINALIZE.CMD (former FINALIZE2) no longer touches MMCSS.
 #
 # Always (every PC): the MMCSS service stays enabled. The audio engine
 # (audiodg) and games register their threads with MMCSS; disabling it

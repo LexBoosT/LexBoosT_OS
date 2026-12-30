@@ -1,8 +1,9 @@
-﻿$registryPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Start"
-
-if (-not (Test-Path $registryPath)) {
-    New-Item -Path $registryPath -Force | Out-Null
-}
+﻿# Every user profile (Default included for accounts created later). Fallback: current account.
+$userHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                     (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                   Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($userHivesModule) { Import-Module $userHivesModule -Force -DisableNameChecking }
+$userRoots = if ($userHivesModule) { @(Get-UserHiveNames | ForEach-Object { "Registry::HKU\$_" }) } else { @('HKCU:') }
 
 $binaryValue = [byte[]](0x86, 0x08, 0x73, 0x52, 0xaa, 0x51, 0x43, 0x42, 0x9f, 0x7b, 0x27, 0x76, 0x58, 0x46, 0x59, 0xd4,
     0xbc, 0x24, 0x8a, 0x14, 0x0c, 0xd6, 0x89, 0x42, 0xa0, 0x80, 0x6e, 0xd9, 0xbb, 0xa2, 0x48, 0x82,
@@ -14,7 +15,12 @@ $binaryValue = [byte[]](0x86, 0x08, 0x73, 0x52, 0xaa, 0x51, 0x43, 0x42, 0x9f, 0x
     0x44, 0x81, 0x75, 0xfe, 0x0d, 0x08, 0xae, 0x42, 0x8b, 0xda, 0x34, 0xed, 0x97, 0xb6, 0x63, 0x94,
     0x4a, 0xb0, 0xbd, 0x74, 0x4a, 0xf9, 0x68, 0x4f, 0x8b, 0xd6, 0x43, 0x98, 0x07, 0x1d, 0xa8, 0xbc)
 
-Set-ItemProperty -Path $registryPath -Name "VisiblePlaces" -Value $binaryValue -Type Binary -Force
+foreach ($userRoot in $userRoots) {
+    $registryPath = "$userRoot\Software\Microsoft\Windows\CurrentVersion\Start"
+    if (-not (Test-Path $registryPath)) { New-Item -Path $registryPath -Force | Out-Null }
+    Set-ItemProperty -Path $registryPath -Name "VisiblePlaces" -Value $binaryValue -Type Binary -Force
+}
+if ($userHivesModule) { Dismount-UserHives }
 Write-Host "The VisiblePlaces value was applied successfully."
 
 Start-Sleep -Seconds 2

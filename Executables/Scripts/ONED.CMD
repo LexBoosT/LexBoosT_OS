@@ -117,8 +117,7 @@ Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive" -Nam
 # Block Known File Types (KFM) OneDrive opt-in
 New-Item -Path "HKLM:\SOFTWARE\Policies\Microsoft\OneDrive" -Force -ErrorAction SilentlyContinue | Out-Null
 Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\OneDrive" -Name "KFMBlockOptIn" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
-New-Item -Path "HKCU:\SOFTWARE\Policies\Microsoft\OneDrive" -Force -ErrorAction SilentlyContinue | Out-Null
-Set-ItemProperty -Path "HKCU:\SOFTWARE\Policies\Microsoft\OneDrive" -Name "KFMBlockOptIn" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+# (KFMBlockOptIn is a computer policy: the HKLM value above applies to every account.)
 
 # 4. Run uninstallers
 if ($uninstallRegPaths.Count -ne 0) {

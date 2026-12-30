@@ -133,14 +133,23 @@ foreach ($name in $envVars.Keys) {
 # =============================================================================
 Write-Log '+' "Disabling settings sync..."
 
-# Per-user
-$syncBase = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync'
-Set-ItemProperty -Path $syncBase -Name 'SyncPolicy' -Value 5 -Type DWord -Force -ErrorAction SilentlyContinue
-foreach ($group in 'Accessibility','BrowserSettings','Credentials','Personalization','Windows') {
-    $gpath = "$syncBase\Groups\$group"
-    if (-not (Test-Path $gpath)) { New-Item -Path $gpath -Force | Out-Null }
-    Set-ItemProperty -Path $gpath -Name 'Enabled' -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
+# Per-user: every user profile (Default included for accounts created later)
+$userHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                     (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                   Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($userHivesModule) { Import-Module $userHivesModule -Force -DisableNameChecking }
+$userRoots = if ($userHivesModule) { @(Get-UserHiveNames | ForEach-Object { "Registry::HKU\$_" }) } else { @('HKCU:') }
+foreach ($userRoot in $userRoots) {
+    $syncBase = "$userRoot\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync"
+    if (-not (Test-Path $syncBase)) { New-Item -Path $syncBase -Force | Out-Null }
+    Set-ItemProperty -Path $syncBase -Name 'SyncPolicy' -Value 5 -Type DWord -Force -ErrorAction SilentlyContinue
+    foreach ($group in 'Accessibility','BrowserSettings','Credentials','Personalization','Windows') {
+        $gpath = "$syncBase\Groups\$group"
+        if (-not (Test-Path $gpath)) { New-Item -Path $gpath -Force | Out-Null }
+        Set-ItemProperty -Path $gpath -Name 'Enabled' -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
+    }
 }
+if ($userHivesModule) { Dismount-UserHives }
 
 # Machine-wide policies
 $polBase = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\SettingSync'

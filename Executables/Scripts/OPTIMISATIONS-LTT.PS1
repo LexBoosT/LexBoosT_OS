@@ -54,6 +54,19 @@ $regValues = @(
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\Diagtrack-Listener'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
 )
 
+# Per-user values go to EVERY user profile: logged-on accounts, the other accounts
+# (hives loaded by AME) and the Default profile (accounts created later).
+# HKU\.DEFAULT entries only target the logon screen (LocalSystem profile).
+$userHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                     (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                   Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($userHivesModule) {
+    Import-Module $userHivesModule -Force -DisableNameChecking
+    $regValues = Expand-HkcuEntries -Entries $regValues
+} else {
+    Write-Log '-' 'UserHives.psm1 not found: per-user values applied to the current account only'
+}
+
 $set = 0
 foreach ($entry in $regValues) {
     try {
@@ -65,6 +78,8 @@ foreach ($entry in $regValues) {
 }
 
 Write-Log '+' "$set registry values set"
+
+if ($userHivesModule) { Dismount-UserHives }
 Write-Host '============================================'
 Write-Host '       Done!'
 Write-Host '============================================'

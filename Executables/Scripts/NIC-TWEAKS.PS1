@@ -28,22 +28,21 @@ $adapterClassPath = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325
 $backupDir = Join-Path $env:ProgramData 'LexBoosTOS\Backups'
 
 # -----------------------------------------------------------------------------
-# Presets — values identical to the reference desktop scripts
+# Presets — values identical to the reference desktop scripts, except checksum offloads and
+# LSO: no longer forced to 0. Microsoft advises enabling them for the lowest latency.
+# NETWORK-EXTRAS.PS1 re-enables them where an older version turned them off.
+# Source: https://learn.microsoft.com/en-us/windows-server/networking/technologies/network-subsystem/net-sub-performance-tuning-nics
 # -----------------------------------------------------------------------------
 $presetIntelEthernet = @{
     '*EnableDynamicPowerGating'      = 0
     '*EncapsulatedPacketTaskOffload' = 0
     '*EncapsulatedPacketTaskOffloadNvgre' = 0
     '*EncapsulatedPacketTaskOffloadVxlan' = 0
-    '*IPChecksumOffloadIPv4'         = 0
     '*IPsecOffloadV1IPv4'            = 0
     '*IPsecOffloadV2'                = 0
     '*IPsecOffloadV2IPv4'            = 0
     '*InterruptModeration'           = 0
     '*InterruptModerationRate'       = 0
-    '*LsoV1IPv4'                     = 0
-    '*LsoV2IPv4'                     = 0
-    '*LsoV2IPv6'                     = 0
     '*MaxRssProcessors'              = 4
     '*ModernStandbyWoLMagicPacket'   = 0
     '*NicAutoPowerSaver'             = 0
@@ -60,13 +59,7 @@ $presetIntelEthernet = @{
     '*RscIPv6'                       = 0
     '*SelectiveSuspend'              = 0
     '*SSIdleTimeout'                 = 0
-    '*TCPChecksumOffloadIPv4'        = 0
-    '*TCPChecksumOffloadIPv6'        = 0
-    '*TCPUDPChecksumOffloadIPv4'     = 0
-    '*TCPUDPChecksumOffloadIPv6'     = 0
     '*TransmitBuffers'               = 1024
-    '*UDPChecksumOffloadIPv4'        = 0
-    '*UDPChecksumOffloadIPv6'        = 0
     '*UsoIPv4'                       = 0
     '*WakeOnMagicPacket'             = 0
     '*WakeOnPattern'                 = 0
@@ -96,14 +89,6 @@ $presetIntelEthernet = @{
 }
 
 $presetRealtekEthernet = @{
-    'IPChecksumOffloadIPv4'          = 0
-    'TCPChecksumOffloadIPv4'         = 0
-    'TCPChecksumOffloadIPv6'         = 0
-    'UDPChecksumOffloadIPv4'         = 0
-    'UDPChecksumOffloadIPv6'         = 0
-    'LsoV1IPv4'                      = 0
-    'LsoV2IPv4'                      = 0
-    'LsoV2IPv6'                      = 0
     'IPSecOffloadV2'                 = 0
     'IPSecOffloadV2IPv4'             = 0
     'PMARPOffload'                   = 0
@@ -154,11 +139,6 @@ $presetIntelWifi = @{
     '*ReceiveBuffers'                = 2048
     '*TransmitBuffers'               = 1024
     '*PacketCoalescing'              = 0
-    '*IPChecksumOffloadIPv4'         = 0
-    '*TCPChecksumOffloadIPv4'        = 0
-    '*UDPChecksumOffloadIPv4'        = 0
-    '*LsoV1IPv4'                     = 0
-    '*LsoV2IPv4'                     = 0
     '*RscIPv4'                       = 0
     '*RscIPv6'                       = 0
     '*RoamingAggressiveness'         = 1
@@ -181,11 +161,6 @@ $presetRealtekWifi = @{
     '*U-APSD'                        = 0
     '*WMM'                           = 1
     '*MIMOPowerSave'                 = 0
-    '*IPChecksumOffload'             = 0
-    '*TCPChecksumOffload'            = 0
-    '*UDPChecksumOffload'            = 0
-    '*LsoV1IPv4'                     = 0
-    '*LsoV2IPv4'                     = 0
     '*ReceiveBuffers'                = 1024
     '*TransmitBuffers'               = 4096
     '*InterruptModeration'           = 0

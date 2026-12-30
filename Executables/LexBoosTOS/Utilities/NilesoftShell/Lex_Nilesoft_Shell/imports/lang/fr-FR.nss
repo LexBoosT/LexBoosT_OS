@@ -15,6 +15,7 @@ windows_notepad="Bloc-notes Windows"
 // file-manage.nss
 file_manage="Gestion de fichiers"
 copy_multiple_paths='Copier (@sel.count) éléments sélectionnés'
+open_file_location="Ouvrir l'emplacement de la cible"
 all="Tout"
 invert="Inverser"
 none="Aucun"

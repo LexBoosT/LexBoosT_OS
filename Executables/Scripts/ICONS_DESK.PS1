@@ -21,6 +21,24 @@ $script:LEXBOOST_ROOT = "$env:SystemRoot\LexBoosTOS"
 $script:LEXBOOST_OTHER = Join-Path $script:LEXBOOST_ROOT "Resources\Icons"
 $script:DESKTOP_PATH = [Environment]::GetFolderPath("Desktop")
 
+# Per-user values go to EVERY user profile (existing accounts + Default profile for
+# accounts created later). Fallback: current account only.
+$script:UserHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                            (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                          Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($script:UserHivesModule) { Import-Module $script:UserHivesModule -Force -DisableNameChecking }
+
+function Set-PerUserValue {
+    param([string]$HkcuPath, [string]$Name, $Value, [string]$Type = 'DWord')
+    $targets = if ($script:UserHivesModule) {
+        $sub = $HkcuPath -replace '^HKCU:\\', ''
+        Get-UserHiveNames | ForEach-Object { "Registry::HKU\$_\$sub" }
+    } else { @($HkcuPath) }
+    $ok = $true
+    foreach ($t in $targets) { $ok = (Set-RegistryValue -Path $t -Name $Name -Value $Value -Type $Type) -and $ok }
+    return $ok
+}
+
 # ============================================================================
 # Utility Functions
 # ============================================================================
@@ -213,7 +231,7 @@ function Enable-UserFolderIcon {
 
     Write-LogMessage "Enabling 'User Folder' icon on desktop..." -Level Info
 
-    $success = Set-RegistryValue -Path $script:REG_HIDE_DESKTOP_ICONS_HKCU -Name $script:CLSID_USER_FOLDER -Value 0 -Type DWord
+    $success = Set-PerUserValue -HkcuPath $script:REG_HIDE_DESKTOP_ICONS_HKCU -Name $script:CLSID_USER_FOLDER -Value 0 -Type DWord
 
     if ($success) {
         Write-LogMessage "'User Folder' icon enabled successfully" -Level Success
@@ -228,7 +246,7 @@ function Disable-SilentAppInstallations {
 
     Write-LogMessage "Disabling silent app installations..." -Level Info
 
-    $success = Set-RegistryValue -Path $script:REG_CONTENT_DELIVERY -Name "SilentInstalledAppsEnabled" -Value 0 -Type DWord
+    $success = Set-PerUserValue -HkcuPath $script:REG_CONTENT_DELIVERY -Name "SilentInstalledAppsEnabled" -Value 0 -Type DWord
 
     if ($success) {
         Write-LogMessage "Silent app installations disabled" -Level Success
@@ -298,7 +316,8 @@ else {
 }
 
 # Disable silent app installations
-Disable-SilentAppInstallations
+Disable-SilentAppInstallations | Out-Null
+if ($script:UserHivesModule) { Dismount-UserHives }
 
 Write-LogMessage "=== Desktop configuration completed ===" -Level Success
 Write-LogMessage "Please check your desktop for the new icons and shortcuts." -Level Info

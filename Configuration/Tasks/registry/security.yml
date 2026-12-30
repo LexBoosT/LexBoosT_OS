@@ -36,7 +36,8 @@ actions:
   # ============================================
   - !status: {status: 'Limit Defender usage'}
   # CPU limiting
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Scan', value: 'AvgCPULoadFactor', type: REG_DWORD, data: '25', onUpgrade: false}
+  # 20, like Set-MpPreference -ScanAvgCPULoadFactor below (which writes this same value last).
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Scan', value: 'AvgCPULoadFactor', type: REG_DWORD, data: '20', onUpgrade: false}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Scan', value: 'ScanAvgCPULoadFactor', type: REG_DWORD, data: '25', onUpgrade: false}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Scan', value: 'LowPriority', type: REG_DWORD, data: '1', onUpgrade: false}
   # Disable scheduled scans
@@ -69,18 +70,24 @@ actions:
   - !registryValue: {path: 'HKCU\Software\Policies\Microsoft\Windows Defender Security Center\Notifications', value: 'DisableEnhancedNotifications', type: REG_DWORD, data: '0', onUpgrade: false}
   - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows Defender Security Center\Notifications', value: 'DisableEnhancedNotifications', type: REG_DWORD, data: '0', onUpgrade: false}
 
-  # Limiting Defender scans
+  # Limiting Defender scans. Set-MpPreference is stored by Defender itself (survives
+  # updates and tamper protection), unlike the raw 'Windows Defender\Scan' values above.
+  # (It was gated by "option: enable-defender", an option playbook.conf never defined,
+  # so it never ran.) No-op when Defender is not installed/running.
   - !powerShell:
     command: |
-      Set-MpPreference `
-        -ScanAvgCPULoadFactor 20 `
-        -EnableLowCpuPriority $true `
-        -ScanOnlyIfIdleEnabled $true `
-        -DisableCpuThrottleOnIdleScans $false `
-        -DisableCatchupQuickScan $true `
-        -DisableCatchupFullScan $true
-    option: enable-defender
+      if (Get-Command Set-MpPreference -ErrorAction SilentlyContinue) {
+        Set-MpPreference `
+          -ScanAvgCPULoadFactor 20 `
+          -EnableLowCpuPriority $true `
+          -ScanOnlyIfIdleEnabled $true `
+          -DisableCpuThrottleOnIdleScans $false `
+          -DisableCatchupQuickScan $true `
+          -DisableCatchupFullScan $true `
+          -ErrorAction SilentlyContinue
+      }
     wait: true
+    ignoreErrors: true
     onUpgrade: false
 
 

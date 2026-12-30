@@ -1,0 +1,103 @@
+; LexBoosT Neon - clic droit > Installer
+
+[Version]
+Signature="$Windows NT$"
+
+[DefaultInstall]
+CopyFiles=Scheme.Files
+AddReg=Scheme.Reg,Scheme.Active,Scheme.Panel
+
+[DestinationDirs]
+Scheme.Files=10,"%CUR_DIR%"
+
+[SourceDisksNames]
+1="%SCHEME_NAME%"
+
+[SourceDisksFiles]
+normal-select.cur=1
+help-select.cur=1
+working-in-background.ani=1
+busy.ani=1
+precision-select.cur=1
+text-select.cur=1
+handwriting.cur=1
+unavailable.cur=1
+vertical-resize.cur=1
+horizontal-resize.cur=1
+diagonal-resize-1.cur=1
+diagonal-resize-2.cur=1
+move.cur=1
+alt-select.cur=1
+link-select.cur=1
+location-select.cur=1
+person-select.cur=1
+
+[Scheme.Files]
+normal-select.cur
+help-select.cur
+working-in-background.ani
+busy.ani
+precision-select.cur
+text-select.cur
+handwriting.cur
+unavailable.cur
+vertical-resize.cur
+horizontal-resize.cur
+diagonal-resize-1.cur
+diagonal-resize-2.cur
+move.cur
+alt-select.cur
+link-select.cur
+location-select.cur
+person-select.cur
+
+; Ajoute le modele dans la liste
+[Scheme.Reg]
+HKCU,"Control Panel\Cursors\Schemes","%SCHEME_NAME%",0x00020000,"%10%\%CUR_DIR%\%Arrow%,%10%\%CUR_DIR%\%Help%,%10%\%CUR_DIR%\%AppStarting%,%10%\%CUR_DIR%\%Wait%,%10%\%CUR_DIR%\%Crosshair%,%10%\%CUR_DIR%\%IBeam%,%10%\%CUR_DIR%\%NWPen%,%10%\%CUR_DIR%\%No%,%10%\%CUR_DIR%\%SizeNS%,%10%\%CUR_DIR%\%SizeWE%,%10%\%CUR_DIR%\%SizeNWSE%,%10%\%CUR_DIR%\%SizeNESW%,%10%\%CUR_DIR%\%SizeAll%,%10%\%CUR_DIR%\%UpArrow%,%10%\%CUR_DIR%\%Hand%,%10%\%CUR_DIR%\%Pin%,%10%\%CUR_DIR%\%Person%"
+
+; Active le modele pour l'utilisateur courant
+[Scheme.Active]
+HKCU,"Control Panel\Cursors",,0x00000000,"%SCHEME_NAME%"
+HKCU,"Control Panel\Cursors","Scheme Source",0x00010001,1
+HKCU,"Control Panel\Cursors","Arrow",0x00020000,"%10%\%CUR_DIR%\%Arrow%"
+HKCU,"Control Panel\Cursors","Help",0x00020000,"%10%\%CUR_DIR%\%Help%"
+HKCU,"Control Panel\Cursors","AppStarting",0x00020000,"%10%\%CUR_DIR%\%AppStarting%"
+HKCU,"Control Panel\Cursors","Wait",0x00020000,"%10%\%CUR_DIR%\%Wait%"
+HKCU,"Control Panel\Cursors","Crosshair",0x00020000,"%10%\%CUR_DIR%\%Crosshair%"
+HKCU,"Control Panel\Cursors","IBeam",0x00020000,"%10%\%CUR_DIR%\%IBeam%"
+HKCU,"Control Panel\Cursors","NWPen",0x00020000,"%10%\%CUR_DIR%\%NWPen%"
+HKCU,"Control Panel\Cursors","No",0x00020000,"%10%\%CUR_DIR%\%No%"
+HKCU,"Control Panel\Cursors","SizeNS",0x00020000,"%10%\%CUR_DIR%\%SizeNS%"
+HKCU,"Control Panel\Cursors","SizeWE",0x00020000,"%10%\%CUR_DIR%\%SizeWE%"
+HKCU,"Control Panel\Cursors","SizeNWSE",0x00020000,"%10%\%CUR_DIR%\%SizeNWSE%"
+HKCU,"Control Panel\Cursors","SizeNESW",0x00020000,"%10%\%CUR_DIR%\%SizeNESW%"
+HKCU,"Control Panel\Cursors","SizeAll",0x00020000,"%10%\%CUR_DIR%\%SizeAll%"
+HKCU,"Control Panel\Cursors","UpArrow",0x00020000,"%10%\%CUR_DIR%\%UpArrow%"
+HKCU,"Control Panel\Cursors","Hand",0x00020000,"%10%\%CUR_DIR%\%Hand%"
+HKCU,"Control Panel\Cursors","Pin",0x00020000,"%10%\%CUR_DIR%\%Pin%"
+HKCU,"Control Panel\Cursors","Person",0x00020000,"%10%\%CUR_DIR%\%Person%"
+
+; Ouvre Proprietes de la souris > Pointeurs apres installation
+[Scheme.Panel]
+HKLM,"Software\Microsoft\Windows\CurrentVersion\RunOnce\Setup","%SCHEME_NAME%",0x00000000,"rundll32.exe shell32.dll,Control_RunDLL main.cpl,,1"
+
+[Strings]
+SCHEME_NAME="LexBoosT Neon"
+CUR_DIR="Cursors\LexBoosT Neon"
+Arrow="normal-select.cur"
+Help="help-select.cur"
+AppStarting="working-in-background.ani"
+Wait="busy.ani"
+Crosshair="precision-select.cur"
+IBeam="text-select.cur"
+NWPen="handwriting.cur"
+No="unavailable.cur"
+SizeNS="vertical-resize.cur"
+SizeWE="horizontal-resize.cur"
+SizeNWSE="diagonal-resize-1.cur"
+SizeNESW="diagonal-resize-2.cur"
+SizeAll="move.cur"
+UpArrow="alt-select.cur"
+Hand="link-select.cur"
+Pin="location-select.cur"
+Person="person-select.cur"

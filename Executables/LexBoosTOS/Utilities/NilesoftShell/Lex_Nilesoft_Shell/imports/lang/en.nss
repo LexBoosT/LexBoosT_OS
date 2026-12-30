@@ -15,6 +15,7 @@ windows_notepad="Windows notepad"
 // file-manage.nss
 file_manage="File manage"
 copy_multiple_paths='Copy (@sel.count) items selected'
+open_file_location="Open target location"
 all="All"
 invert="Invert"
 none="None"

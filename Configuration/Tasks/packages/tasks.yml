@@ -53,7 +53,6 @@ actions:
   - !scheduledTask: {path: '\Microsoft\Windows\InstallService\SmartRetry', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Kernel\La57Cleanup', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\LanguageComponentsInstaller\Uninstallation', operation: delete, ignoreErrors: true}
-  - !scheduledTask: {path: '\Microsoft\Windows\Location\Notifications', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Location\WindowsActionDialog', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Maintenance\WinSAT', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Management\Provisioning\Cellular', operation: disable, ignoreErrors: true}
@@ -62,7 +61,6 @@ actions:
   - !scheduledTask: {path: '\Microsoft\Windows\MemoryDiagnostic\ProcessMemoryDiagnosticEvents', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\MemoryDiagnostic\RunFullMemoryDiagnostic', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\PI\Sqm-Tasks', operation: disable, ignoreErrors: true}
-  - !scheduledTask: {path: '\Microsoft\Windows\PerformanceTrace\RequestTrace', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Printing\EduPrintProv', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Printing\PrintJobCleanupTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Printing\PrinterCleanupTask', operation: disable, ignoreErrors: true}
@@ -71,14 +69,13 @@ actions:
   - !scheduledTask: {path: '\Microsoft\Windows\Ras\MobilityManager', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\ReFsRedupSvc\Initialization', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\RecoveryEnvironment\VerifyWinRE', operation: disable, ignoreErrors: true}
-  - !scheduledTask: {path: '\Microsoft\Windows\Registry\RegIdleBackup', operation: disable, ignoreErrors: true}
+  # RegIdleBackup ENABLED (registry backup in config\RegBack, see systemservices.yml EnablePeriodicBackup)
+  - !scheduledTask: {path: '\Microsoft\Windows\Registry\RegIdleBackup', operation: enable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\RemoteAssistance\RemoteAssistanceTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\RetailDemo\CleanupOfflineContent', operation: disable, ignoreErrors: true}
-  - !scheduledTask: {path: '\Microsoft\Windows\Security\Pwdless\IntelligentPwdlessTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Setup\SetupCleanupTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Shell\FamilySafetyMonitor', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Shell\FamilySafetyRefreshTask', operation: disable, ignoreErrors: true}
-  - !scheduledTask: {path: '\Microsoft\Windows\Shell\sSyncedImageDownload', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\SpacePort\SpaceAgentTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\SpacePort\SpaceManagerTask', operation: disable, ignoreErrors: true}
   - !scheduledTask: {path: '\Microsoft\Windows\Speech\SpeechModelDownloadTask', operation: disable, ignoreErrors: true}

@@ -89,6 +89,58 @@ foreach ($nic in $adapters) {
 }
 
 # -----------------------------------------------------------------------------
+# 2. Checksum offloads and LSO back on (older versions forced them to 0)
+# -----------------------------------------------------------------------------
+# Microsoft advises enabling these static offloads for the lowest latency.
+# Source: https://learn.microsoft.com/en-us/windows-server/networking/technologies/network-subsystem/net-sub-performance-tuning-nics
+# Only the Intel/Realtek adapters the playbook tunes, and only values still at 0:
+#   - setting declared by the driver (Ndi\params): set to its enabled value;
+#   - setting not declared: the DWORD left by the playbook is deleted.
+# Written to the registry, without an adapter restart: takes effect after the reboot.
+Write-Log '+' 'Re-enabling checksum offloads and LSO...'
+$offloads = [ordered]@{}
+foreach ($star in '*', '') {
+    foreach ($suffix in '', 'IPv4', 'IPv6') {
+        foreach ($protocol in 'IP', 'TCP', 'UDP', 'TCPUDP') {
+            $offloads["$star${protocol}ChecksumOffload$suffix"] = '3'   # 3 = Rx & Tx
+        }
+    }
+    foreach ($lso in 'LsoV1IPv4', 'LsoV2IPv4', 'LsoV2IPv6') { $offloads["$star$lso"] = '1' }
+}
+$nicClass = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4D36E972-E325-11CE-BFC1-08002BE10318}'
+$nicKeys = Get-ChildItem $nicClass -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' }
+foreach ($nic in (Get-NetAdapter -Physical -ErrorAction SilentlyContinue)) {
+    if ("$($nic.Manufacturer) $($nic.InterfaceDescription) $($nic.PnPDeviceID)" -notmatch 'Intel|Realtek|VEN_8086|VEN_10EC') { continue }
+    $key = $nicKeys | Where-Object { $_.GetValue('NetCfgInstanceId') -eq $nic.InterfaceGuid } | Select-Object -First 1
+    if (-not $key) { continue }
+    try { $writable = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey(($key.Name -replace '^HKEY_LOCAL_MACHINE\\', ''), $true) } catch { $writable = $null }
+    if (-not $writable) { Write-Log '-' "  $($nic.Name): registry key not writable, skipped"; continue }
+    foreach ($keyword in $offloads.Keys) {
+        if ("$($key.GetValue($keyword))" -ne '0') { continue }
+        try {
+            # -LiteralPath / .NET names: the '*' of the keywords must not act as a wildcard
+            if (Test-Path -LiteralPath "$($key.PSPath)\Ndi\params\$keyword") {
+                $enum = Get-Item -LiteralPath "$($key.PSPath)\Ndi\params\$keyword\enum" -ErrorAction SilentlyContinue
+                if ($enum -and $enum.GetValueNames() -contains $offloads[$keyword]) {
+                    $writable.SetValue($keyword, $offloads[$keyword], [Microsoft.Win32.RegistryValueKind]::String)
+                    Write-Log '+' "  $($nic.Name): $keyword = $($offloads[$keyword])"
+                } else {
+                    Write-Log '-' "  $($nic.Name): $keyword skipped, value $($offloads[$keyword]) not offered by the driver"
+                }
+            } elseif ($key.GetValueKind($keyword) -eq 'DWord') {
+                $writable.DeleteValue($keyword)
+                Write-Log '+' "  $($nic.Name): $keyword not declared by the driver, leftover deleted"
+            } else {
+                Write-Log '-' "  $($nic.Name): $keyword not declared by the driver, skipped"
+            }
+        } catch {
+            Write-Log '-' "  $($nic.Name): $keyword failed: $_"
+        }
+    }
+    $writable.Close()
+}
+
+# -----------------------------------------------------------------------------
 # 3. Per-adapter NetBIOS and LMHOSTS disable
 # -----------------------------------------------------------------------------
 Write-Log '+' 'Disabling NetBIOS over TCP/IP and LMHOSTS lookup per adapter...'

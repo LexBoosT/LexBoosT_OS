@@ -78,13 +78,19 @@ Invoke-Reg 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting'   
 Invoke-Reg 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting\Consent'      'value'                  'REG_SZ'    '0'
 Invoke-Reg 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting'              'DontSendAdditionalData' 'REG_DWORD' '1'
 Invoke-Reg 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting'              'LoggingDisabled'        'REG_DWORD' '1'
-Invoke-Reg 'HKCU\Software\Microsoft\Windows\Windows Error Reporting'                       'LoggingDisabled'        'REG_DWORD' '1'
+# Per-user value: every user profile (Default included for accounts created later).
+$userHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                     (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                   Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($userHivesModule) { Import-Module $userHivesModule -Force -DisableNameChecking }
+$userRoots = if ($userHivesModule) { @(Get-UserHiveNames | ForEach-Object { "Registry::HKU\$_" }) } else { @('HKCU:') }
+foreach ($r in $userRoots) {
+    $werKey = (($r -replace '^Registry::', '') -replace '^HKCU:$', 'HKCU') + '\Software\Microsoft\Windows\Windows Error Reporting'
+    Invoke-Reg $werKey 'LoggingDisabled' 'REG_DWORD' '1'
+}
+if ($userHivesModule) { Dismount-UserHives }
 
-# === Crash control ===
-Invoke-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl'                            'AutoReboot'           'REG_DWORD' '0'
-Invoke-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl'                            'CrashDumpEnabled'     'REG_DWORD' '0'
-Invoke-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl'                            'LogEvent'             'REG_DWORD' '0'
-Invoke-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl'                            'DisplayParameters'    'REG_DWORD' '1'
+# === Crash control === (dump type, auto-reboot and event log: Configuration\Tasks\final.yml)
 Invoke-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl\StorageTelemetry'           'DeviceDumpEnabled'    'REG_DWORD' '0'
 
 # === Block Problem Details shim extension (Shell Extensions\Blocked is write-protected in some builds) ===

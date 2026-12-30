@@ -1,0 +1,28 @@
+---
+title: CompactOS
+description: Option "Compress Windows files (CompactOS)" - frees disk space, first installation only
+privilege: TrustedInstaller
+actions:
+  # Compresses the Windows system files (CompactOS). Frees disk space only, no FPS gain.
+  # Source: https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/compactos
+  # Microsoft's only figure: 15.06 GB down to 11.3 GB, on Windows 10 1607.
+  # Read cost: a compressed file is decompressed by the CPU each time it is read from the disk.
+  # Microsoft expects little downside on a recent PC with an SSD, without a figure.
+  # Not proven: a full Windows boot in this state with NtfsDisableCompression = 1 (DEVICES.PS1).
+  # Undo, in an administrator prompt: compact.exe /CompactOS:never
+  # Default algorithm only: never add /EXE:LZX or another one, it can stop Windows from booting.
+  # onUpgrade: false on every action: a playbook update never compresses anything, even if the
+  # box is ticked. No time limit, and a failure does not stop the installation.
+  - !status: {status: 'Compressing Windows files (CompactOS): this may take a long time, please be patient...', onUpgrade: false}
+  - !powerShell:
+    command: |
+      $compact = Join-Path $env:SystemRoot 'System32\compact.exe'
+      & $compact /CompactOS:always
+      Write-Host ('CompactOS: exit code {0}. State reported by Windows:' -f $LASTEXITCODE)
+      & $compact /CompactOS:query
+      exit 0
+    runas: currentUserElevated
+    wait: true
+    ignoreErrors: true
+    onUpgrade: false
+    weight: 500

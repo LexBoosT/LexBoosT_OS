@@ -197,17 +197,7 @@ actions:
   # ============================================
   # PHASE 8: MISCELLANEOUS CONFIGURATION
   # ============================================
-  - !status: {
-      status: "Config Explorer",
-    }
-  - !registryValue: {
-      path: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\OperationStatusManager',
-      value: "EnthusiastMode",
-      type: REG_DWORD,
-      data: "1",
-      onUpgrade: false,
-      weight: 300,
-    }
+  # (EnthusiastMode: set in registry\explorermenu.yml)
   - !status: {
       status: "Disabling Remote Assistance",
     }
@@ -229,98 +219,224 @@ actions:
   # PHASE 9: FINALIZE OPTIMIZATIONS
   # ============================================
   - !status: {
-      status: "LexBoosT™ Optimizations 1/5",
+      status: "LexBoosT™ Optimizations",
     }
+  # One script for the five former FINALIZE1..5.CMD steps (same order, same code).
   - !run: {
-      exe: ".\\Scripts\\FINALIZE1.CMD",
+      exe: ".\\Scripts\\FINALIZE.CMD",
       exeDir: true,
       runas: currentUserElevated,
       wait: true,
-      weight: 200,
+      weight: 1000,
     }
   - !status: {
-      status: "1/5 Success!",
+      status: "LexBoosT™ Optimizations: Success!",
     }
-  - !run: {
-      exe: ".\\Scripts\\PAUSE.CMD",
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
-    }
+
+  # Static registry values formerly written with reg.exe by FINALIZE1.CMD
+  # (now section 1 of Executables\Scripts\FINALIZE.CMD).
+  # As !registryValue they are logged by AME and checked by tools\lint_playbook.py; the CMD keeps
+  # only the logic (conditions, loops, commands).
+
+  # turn off smart card plug and play service
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\ScPnP', value: 'EnableScPnP', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\ScPnP', value: 'EnableScPnP', type: REG_DWORD, data: '0'}
+
+  # disable notifications network usage
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications', value: 'NoCloudApplicationNotification', type: REG_DWORD, data: '1'}
+
+  # disable app-v
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\AppV\Client', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\AppV\Client', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\AppV\Client', value: 'Enabled', type: REG_DWORD, data: '0'}
+
+  # disable superfetch's eventlog connection
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Superfetch/Main', value: 'Enable', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Superfetch/PfApLog', value: 'Enable', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Superfetch/StoreLog', value: 'Enable', type: REG_DWORD, data: '0'}
+
+  # disable font providers
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\System', value: 'EnableFontProviders', type: REG_DWORD, data: '0'}
+
+  # disable wmp media sharing
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsMediaPlayer', value: 'PreventLibrarySharing', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\WindowsMediaPlayer', value: 'PreventLibrarySharing', type: REG_DWORD, data: '1'}
+
+  # Disable ESP padding (potentially reduces latency on some UEFI systems).
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Bfsvc', value: 'EspPaddingPercent', type: REG_DWORD, data: '0'}
+  # Static registry values formerly written with reg.exe by FINALIZE2.CMD
+  # (now section 2 of Executables\Scripts\FINALIZE.CMD).
+  # As !registryValue they are logged by AME and checked by tools\lint_playbook.py; the CMD keeps
+  # only the logic (conditions, loops, commands).
+
+  # AFD: send datagrams up to 1500 bytes on the fast path (lower UDP latency).
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'FastSendDatagramThreshold', type: REG_DWORD, data: '1500'}
+
+  # Memory optimizations
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager', value: 'HeapDeCommitFreeBlockThreshold', type: REG_DWORD, data: '262144'}
+  - !registryValue: {path: 'HKLM\System\CurrentControlSet\Control\Session Manager\Memory Management', value: 'ModifiedWriteMaximum', type: REG_DWORD, data: '20'}
+
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager', value: 'AlpcWakePolicy', type: REG_DWORD, data: '1'}
+
+  # Network Gaming Optimizations
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS', value: 'GamingQoS', operation: delete}
+
+  # disable system responsiveness diagnostics
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{a7a5847a-7511-4e4e-90b1-45ad2a002f51}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{a7a5847a-7511-4e4e-90b1-45ad2a002f51}', value: 'EnabledScenarioExecutionLevel', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{a7a5847a-7511-4e4e-90b1-45ad2a002f51}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{a7a5847a-7511-4e4e-90b1-45ad2a002f51}', value: 'EnabledScenarioExecutionLevel', type: REG_SZ, data: ''}
+
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{186f47ef-626c-4670-800a-4a30756babad}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{186f47ef-626c-4670-800a-4a30756babad}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{ecfb03d1-58ee-4cc7-a1b5-9bc6febcb915}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{ecfb03d1-58ee-4cc7-a1b5-9bc6febcb915}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+
+  # disable windows boot performance diagnostics
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{67144949-5132-4859-8036-a737b43825d8}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{67144949-5132-4859-8036-a737b43825d8}', value: 'EnabledScenarioExecutionLevel', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{67144949-5132-4859-8036-a737b43825d8}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{67144949-5132-4859-8036-a737b43825d8}', value: 'EnabledScenarioExecutionLevel', type: REG_SZ, data: ''}
+
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{86432a0b-3c7d-4ddf-a89c-172faa90485d}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{86432a0b-3c7d-4ddf-a89c-172faa90485d}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+
+  # disable memory leak diagnostics
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{eb73b633-3f4e-4ba0-8f60-8f3c6f53168f}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{eb73b633-3f4e-4ba0-8f60-8f3c6f53168f}', value: 'EnabledScenarioExecutionLevel', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{eb73b633-3f4e-4ba0-8f60-8f3c6f53168f}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{eb73b633-3f4e-4ba0-8f60-8f3c6f53168f}', value: 'EnabledScenarioExecutionLevel', type: REG_DWORD, data: '1'}
+
+  # disable shutdown performance diagnostics
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{2698178D-FDAD-40AE-9D3C-1371703ADC5B}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{2698178D-FDAD-40AE-9D3C-1371703ADC5B}', value: 'EnabledScenarioExecutionLevel', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{2698178D-FDAD-40AE-9D3C-1371703ADC5B}', value: 'ScenarioExecutionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WDI\{2698178D-FDAD-40AE-9D3C-1371703ADC5B}', value: 'EnabledScenarioExecutionLevel', type: REG_SZ, data: ''}
+
+  # Disable Home etc in file explorer
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\DelegateFolders\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}', operation: delete}
+  - !registryKey: {path: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\DelegateFolders\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}', value: 'System.IsPinnedToNameSpaceTree', type: REG_DWORD, data: '0'}
+  # Static registry values formerly written with reg.exe by FINALIZE3.CMD
+  # (now section 3 of Executables\Scripts\FINALIZE.CMD).
+  # Untrusted font blocking value removed: reg.exe wrote 1000000000000 as DECIMAL under a name
+  # Windows does not read (the documented policy is MitigationOptions_FontBocking = 0x1000000000000),
+  # so it never had any effect. Deleted from systems that got it from an earlier version.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\MitigationOptions', value: 'MitigationOptions_FontBlocking', operation: delete}
+  # As !registryValue they are logged by AME and checked by tools\lint_playbook.py; the CMD keeps
+  # only the logic (conditions, loops, commands).
+
+  # Prevent DLL hijacking
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager', value: 'CWDIllegalInDllSearch', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager', value: 'SafeDLLSearchMode', type: REG_DWORD, data: '1'}
+
+  # Block anonymous enumeration of SAM accounts
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa', value: 'RestrictAnonymousSAM', type: REG_DWORD, data: '1'}
+
+  # Restrict anonymous enumeration of shares
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa', value: 'RestrictAnonymous', type: REG_DWORD, data: '1'}
+
+  # Keep last user
+  - !registryValue: {path: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System', value: 'DontDisplayLastUserName', type: REG_DWORD, data: '0'}
+
+  # Disable Shared Experiences
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'EnableMmx', type: REG_DWORD, data: '0'}
+
+  # Disable auto-reboot after Windows updates
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\AU', value: 'NoAutoRebootWithLoggedOnUsers', type: REG_DWORD, data: '1'}
+
+  # Disable Ink Workspace
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace', value: 'AllowWindowsInkWorkspace', type: REG_DWORD, data: '0'}
+
+  # Configuring crash dump settings
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'CrashDumpEnabled', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'DisplayParameters', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'AutoReboot', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'LogEvent', type: REG_DWORD, data: '1'}
+
+  # Disable auto-runs
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoDriveTypeAutoRun', type: REG_DWORD, data: '255'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoAutorun', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Internet Explorer\Main', value: 'Autorun', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoAutoplayfornonVolume', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'DontSetAutoplayCheckbox', type: REG_DWORD, data: '1'}
+
+  # Disable remote shared folders
+  - !registryValue: {path: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoRecentDocsNetHood', type: REG_DWORD, data: '1'}
+
+  # Disable delivery optimizations
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config', value: 'DownloadMode', type: REG_DWORD, data: '0'}
+
+  # Enable startup scripts async
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'RunStartupScriptSync', type: REG_DWORD, data: '0'}
+
+  # Fix disappearing cursor
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'EnableCursorSuppression', type: REG_DWORD, data: '0'}
+
+  # Stop license checking on every startup
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform', value: 'NoGenTicket', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform', value: 'AllowWindowsEntitlementReactivation', type: REG_DWORD, data: '1'}
+
+  # Disable Bluetooth ads
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Bluetooth', value: 'AllowAdvertising', type: REG_DWORD, data: '0'}
+
+  # Hide most used apps in Start menu
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'NoStartMenuMFUprogramsList', type: REG_DWORD, data: '1'}
+
+  # Disable KB4524752 support notifications
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Gwx', value: 'DisableGwx', type: REG_DWORD, data: '1'}
+
+  # Disable Microsoft Peer-to-Peer Networking Services
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Peernet', value: 'Disabled', type: REG_DWORD, data: '1'}
+
+  # Add new templates
+  - !registryValue: {path: 'HKCR\.txt\ShellNew', value: 'NullFile', type: REG_SZ, data: ''}
+  # (.cmd ShellNew: owned by Executables\Scripts\FILE_ASSOCIATIONS.PS1 with the rest of the .cmd association)
+
+  # Restrict Anonymous Access
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters', value: 'RestrictNullSessAccess', type: REG_DWORD, data: '1'}
+
+  # disable troubleshooting
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\ScriptedDiagnostics', value: 'EnableDiagnostics', type: REG_DWORD, data: '0'}
+
+  # disable online troubleshooting
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\ScriptedDiagnosticsProvider\Policy', value: 'EnableQueryRemoteServer', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\ScriptedDiagnosticsProvider\Policy', value: 'EnableQueryRemoteServer', type: REG_DWORD, data: '0'}
+  # Per-user values formerly written by FINALIZE1/2/3.CMD with "reg add HKCU" (current account only).
+  # As !registryValue (scope allUsers, the default) they reach EVERY user hive, Default profile
+  # included, so accounts created later get them too.
   - !status: {
-      status: "LexBoosT™ Optimizations 2/5",
+      status: "LexBoosT™ per-user settings (all profiles)",
     }
-  - !run: {
-      exe: ".\\Scripts\\FINALIZE2.CMD",
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
-    }
-  - !status: {
-      status: "2/5 Success!",
-    }
-  - !run: {
-      exe: ".\\Scripts\\PAUSE.CMD",
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
-    }
-  - !status: {
-      status: "LexBoosT™ Optimizations 3/5",
-    }
-  - !run: {
-      exe: ".\\Scripts\\FINALIZE3.CMD",
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
-    }
-  - !status: {
-      status: "3/5 Success!",
-    }
-  - !run: {
-      exe: ".\\Scripts\\PAUSE.CMD",
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
-    }
-  - !status: {
-      status: "LexBoosT™ Optimizations 4/5",
-    }
-  - !run: {
-      exe: ".\\Scripts\\FINALIZE4.CMD",
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
-    }
-  - !status: {
-      status: "4/5 Success!",
-    }
-  - !run: {
-      exe: ".\\Scripts\\PAUSE.CMD",
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
-    }
-  - !status: {
-      status: "LexBoosT™ Optimizations 5/5",
-    }
-  - !run: {
-      exe: ".\\Scripts\\FINALIZE5.CMD",
-      exeDir: true,
-      runas: currentUserElevated,
-      wait: true,
-      weight: 200,
-    }
-  - !status: {
-      status: "5/5 Success!",
-    }
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\QuietHours', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.AutoPlay', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.LowDisk', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.Print.Notification', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.SecurityAndMaintenance', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.WiFiNetworkManager', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings', value: 'IsDynamicSearchBoxEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}', value: 'System.IsPinnedToNameSpaceTree', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'ForegroundFlashCount', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'Start_TrackProgs', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{C1D23ACC-752B-43E5-8448-8D0E519CD6D6}', value: 'Value', type: REG_SZ, data: 'Deny'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{A8804298-2D5F-42E3-9531-9C8C39EB29CE}', value: 'Value', type: REG_SZ, data: 'Allow'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{2297E4E2-5DBE-466D-A12B-0F8286F0D9CA}', value: 'Value', type: REG_SZ, data: 'Deny'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{7D7E8402-7C54-4821-A34E-AEEFD62DED93}', value: 'Value', type: REG_SZ, data: 'Deny'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{D89823BA-7180-4B81-B50C-7E471E6121A3}', value: 'Value', type: REG_SZ, data: 'Deny'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{8BC668CF-7728-45BD-93F8-CF2B3B41D7AB}', value: 'Value', type: REG_SZ, data: 'Deny'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{9231CB4C-BF57-4AF3-8C55-FDA7BFCC04C5}', value: 'Value', type: REG_SZ, data: 'Deny'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{E390DF20-07DF-446D-B962-F5C953072741}', value: 'Value', type: REG_SZ, data: 'Deny'}
+  # Static registry values formerly written with reg.exe by FINALIZE4.CMD
+  # (now section 4 of Executables\Scripts\FINALIZE.CMD).
+  # As !registryValue they are logged by AME and checked by tools\lint_playbook.py; the CMD keeps
+  # only the logic (conditions, loops, commands).
+
+  # Configure Shutdown Event Tracker
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Reliability', value: 'ShutdownReasonOn', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Reliability', value: 'ShutdownReasonUI', type: REG_DWORD, data: '0'}
+
   - !run: {
       exe: ".\\Scripts\\PAUSE.CMD",
       exeDir: true,
@@ -424,4 +540,15 @@ actions:
       runas: currentUserElevated,
       wait: true,
       weight: 200,
+    }
+
+  - !status: {status: 'Preparing the welcome presentation', onUpgrade: false}
+  - !powerShell: {
+      command: '.\\Scripts\\PRESENTATION.PS1',
+      exeDir: true,
+      runas: currentUserElevated,
+      wait: true,
+      ignoreErrors: true,
+      weight: 10,
+      onUpgrade: false,
     }

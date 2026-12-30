@@ -83,11 +83,25 @@ function Invoke-BrowserInstaller {
         [Parameter(Mandatory = $true)][string]$Name,
         [Parameter(Mandatory = $true)][string]$FilePath,
         [string[]]$ArgumentList = @(),
-        [int[]]$SuccessExitCodes = @(0, 3010)
+        [int[]]$SuccessExitCodes = @(0, 3010),
+        # Wait for the installer itself only, not for what it leaves running (updater), 15 min at most
+        [switch]$InstallerOnly
     )
 
     try {
-        $process = Start-Process -FilePath $FilePath -ArgumentList $ArgumentList -PassThru -Wait -ErrorAction Stop
+        # PowerShell 5.1 refuses an empty -ArgumentList: pass it only when there are arguments
+        $startArgs = @{ FilePath = $FilePath; PassThru = $true; ErrorAction = 'Stop' }
+        if ($ArgumentList.Count -gt 0) { $startArgs.ArgumentList = $ArgumentList }
+        if (-not $InstallerOnly) { $startArgs.Wait = $true }
+        $process = Start-Process @startArgs
+
+        if ($InstallerOnly) {
+            $null = $process.Handle   # keeps the exit code readable after the process ends
+            if (-not $process.WaitForExit(900000)) {
+                Write-Log '-' "${Name} installer did not finish within 15 minutes."
+                return $false
+            }
+        }
     }
     catch {
         Write-Log '-' "Failed to start ${Name} installer: $($_.Exception.Message)"
@@ -148,7 +162,7 @@ function Install-Browser {
 
             # === Installation ===
             Write-Log '+' "Installing Brave..."
-            if (-not (Invoke-BrowserInstaller -Name "Brave" -FilePath $fullExePath)) { return }
+            if (-not (Invoke-BrowserInstaller -Name "Brave" -FilePath $fullExePath -InstallerOnly)) { return }
             Stop-BrowserProcesses -Names @("brave")
             Write-Log '+' "`nDone."
         }

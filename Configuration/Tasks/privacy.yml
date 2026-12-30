@@ -19,8 +19,6 @@ actions:
   - !status: {status: 'Disabling ads and personalization'}
 
   # Advertising ID
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo', value: 'Enabled', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo', value: 'Enabled', type: REG_DWORD, data: '0'}
 
   # Tailored Experiences (personalized ads)
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowTailoredExperiencesWithAdvertising', type: REG_DWORD, data: '0'}
@@ -86,12 +84,10 @@ actions:
   # ============================================
   - !status: {status: 'Restricting app permissions'}
 
-  # Microphone
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone', value: 'Value', type: REG_SZ, data: 'Deny'}
+  # Microphone / Camera: access stays ALLOWED (set in registry\security.yml). The HKLM
+  # 'Value' is the device-wide switch: Deny here blocked desktop apps too (Discord, in-game
+  # voice, Lex Mic, webcam). Only usage recording is turned off.
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone', value: 'RecordUsageData', type: REG_DWORD, data: '0'}
-
-  # Camera
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', value: 'Value', type: REG_SZ, data: 'Deny'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', value: 'RecordUsageData', type: REG_DWORD, data: '0'}
 
   # Location
@@ -138,8 +134,7 @@ actions:
   # ============================================
   - !status: {status: 'Disabling AI features'}
 
-  # Windows Copilot
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot', value: 'TurnOffWindowsCopilot', type: REG_DWORD, data: '1'}
+  # Windows Copilot: TurnOffWindowsCopilot policy set in registry\telemetry.yml
 
   # Spotlight features
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'DisableSpotlight', type: REG_DWORD, data: '1'}
@@ -157,12 +152,7 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'ComposeModel', type: REG_SZ, data: 'local'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'ComposeLocalModel', type: REG_DWORD, data: '0'}
 
-  # Paint AI
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableImageCreator', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableCocreator', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableGenerativeFill', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableGenerativeErase', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableRemoveBackground', type: REG_DWORD, data: '1'}
+  # Paint AI: policies set in registry\telemetry.yml
 
   # Notepad AI
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Notepad', value: 'DisableRewrite', type: REG_DWORD, data: '1'}

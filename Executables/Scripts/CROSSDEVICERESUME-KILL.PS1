@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 $taskName       = 'LexBoosT_CDR_Kill'
 $deployedScript = 'C:\ProgramData\LexBoosTOS\Scripts\CROSSDEVICERESUME-KILL.PS1'
@@ -46,8 +46,14 @@ if (Test-Path -LiteralPath $PSCommandPath) {
 # ------------------------------------------------------------------
 # PART 3 — (Re-)register the persistent per-user LOGON task via XML
 # ------------------------------------------------------------------
-# Canonical target: the persistent exe (survives Harness cleanup).
-$taskTarget = if (Test-Path -LiteralPath $deployedExe) { $deployedExe } else { $sourceExe }
+# Only target: the persistent exe. Why: the playbook folder is deleted after the install, so a
+# task pointing to $sourceExe would run a missing file at every logon and stop nothing.
+if (-not (Test-Path -LiteralPath $deployedExe)) {
+    Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue | Out-Null
+    Write-Warning "$deployedExe not found - logon task '$taskName' not registered."
+    exit 0
+}
+$taskTarget = $deployedExe
 
 $currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 

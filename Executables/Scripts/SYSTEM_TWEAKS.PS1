@@ -1,5 +1,20 @@
 ﻿$ErrorActionPreference = "Continue"
 
+# Per-user values (HKCU) go to EVERY user profile, Default included (UserHives.psm1).
+$userHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                     (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                   Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($userHivesModule) { Import-Module $userHivesModule -Force -DisableNameChecking }
+function Set-UserValue([string]$SubKey, [string]$Name, [string]$Type, [string]$Data) {
+    if ($userHivesModule) { $null = Set-UserRegistryValue $SubKey $Name $Type $Data }
+    else { reg add "HKCU\$SubKey" /v $Name /t $Type /d $Data /f 2>&1 | Out-Null }
+}
+function Remove-UserValue([string]$SubKey, [string]$Name) {
+    if ($userHivesModule) { Remove-UserRegistryValue $SubKey $Name }
+    else { Remove-ItemProperty -Path "HKCU:\$SubKey" -Name $Name -ErrorAction SilentlyContinue }
+}
+
+
 function Test-IsIntelCPU {
     [CmdletBinding()]
     [OutputType([bool])]
@@ -102,10 +117,7 @@ reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'Split
 # THREAD DPC
 # ================================================
 
-if (-not $skipTimerTweaks) {
-Write-Log '+' 'Enabling Thread DPC (restored from v5.1)...'
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'ThreadDpcEnable' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-}
+# ThreadDpcEnable=1 is no longer written: threaded DPCs are already enabled by default.
 
 # ================================================
 # KERNEL QUEUE / SCHEDULING
@@ -113,14 +125,19 @@ reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'Threa
 
 if (-not $skipTimerTweaks) {
 Write-Log '+' 'Applying kernel scheduling tweaks...'
-if (Test-IsIntelCPU) {
-    reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'MaxDynamicTickDuration' /t REG_DWORD /d 10 /f 2>&1 | Out-Null
-}
+# MaxDynamicTickDuration is no longer written: Intel desktops get "disabledynamictick yes"
+# (DEVICES.PS1 Set-BcdOptimizations), so the dynamic tick it bounded never runs.
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'MaximumSharedReadyQueueSize' /t REG_DWORD /d 128 /f 2>&1 | Out-Null
 }
 
-# CLOCK TIMER (Ki*/ClockTimer*) values removed: they are kernel variables, not registry
-# settings, and had no effect.
+# Cleanup of values written by older versions (upgrade path):
+#  - ThreadDpcEnable (= Windows default), MaxDynamicTickDuration (see above)
+#  - CLOCK TIMER Ki*/ClockTimer*: kernel variables, not registry settings, no effect
+foreach ($n in 'ThreadDpcEnable','MaxDynamicTickDuration',
+               'KiClockTimerPerCpu','ClockTimerPerCpu','KiClockTimerHighLatency','ClockTimerHighLatency',
+               'KiClockTimerAlwaysOnPresent','ClockTimerAlwaysOnPresent') {
+    Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' -Name $n -ErrorAction SilentlyContinue
+}
 
 
 # D3D11_*/D3D12_* values under HKLM\SOFTWARE\Microsoft\DirectX removed: not read by the
@@ -187,8 +204,8 @@ foreach ($d3dKey in 'HKLM:\SOFTWARE\Microsoft\Direct3D\Drivers','HKLM:\SOFTWARE\
         Remove-ItemProperty -Path $d3dKey -Name $n -ErrorAction SilentlyContinue
     }
 }
-Remove-ItemProperty -Path 'HKCU:\SOFTWARE\Microsoft\Direct3D' -Name 'MMX Fast Path' -ErrorAction SilentlyContinue
-Remove-ItemProperty -Path 'HKCU:\SOFTWARE\Microsoft\Direct3D' -Name 'FlipNoVsync' -ErrorAction SilentlyContinue
+Remove-UserValue 'SOFTWARE\Microsoft\Direct3D' 'MMX Fast Path'
+Remove-UserValue 'SOFTWARE\Microsoft\Direct3D' 'FlipNoVsync'
 
 # ================================================
 # KERNEL / SESSION MANAGER (existing)
@@ -199,7 +216,9 @@ reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'Timer
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'SerializeTimerExpiration' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'EnableWerUserReporting' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'InterruptSteeringFlags' /t REG_DWORD /d 17 /f 2>&1 | Out-Null
-reg add 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' /v 'DriveRemappingMitigation' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
+# DriveRemappingMitigation: security mitigation (drive letter remapping), no measured
+# performance gain - left at the Windows default. Value from older versions removed.
+Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' -Name 'DriveRemappingMitigation' -ErrorAction SilentlyContinue
 # Security mitigations KEPT (SEHOP, CFG export suppression, Spectre/Meltdown): ~0-2 % on
 # Zen 3+/Intel 12th gen+, not worth the exposure. Values from older versions removed.
 Remove-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' -Name 'DisableExceptionChainValidation' -ErrorAction SilentlyContinue
@@ -254,21 +273,21 @@ reg add 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters' /v
 reg add 'HKLM\Software\Microsoft\Windows Search\Gather\Windows\SystemIndex' /v 'RespectPowerModes' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
 
 # Background apps: disable (RAM/IO savings)
-reg add 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' /v 'GlobalUserDisabled' /t REG_DWORD /d 1 /f 2>&1 | Out-Null
-reg add 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search' /v 'BackgroundAppGlobalToggle' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
+Set-UserValue 'SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' 'GlobalUserDisabled' REG_DWORD 1
+Set-UserValue 'SOFTWARE\Microsoft\Windows\CurrentVersion\Search' 'BackgroundAppGlobalToggle' REG_DWORD 0
 
 # ================================================
 # EXPLORER DESKTOP TWEAKS (existing)
 # ================================================
 
 reg add 'HKLM\SYSTEM\CurrentControlSet\Control' /v 'WaitToKillServiceTimeout' /t REG_SZ /d 2000 /f 2>&1 | Out-Null
-reg add 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' /v 'SystemUsesLightTheme' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' /v 'AppsUseLightTheme' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' /v 'EnabledBlurBehind' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
+Set-UserValue 'SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'SystemUsesLightTheme' REG_DWORD 0
+Set-UserValue 'SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'AppsUseLightTheme' REG_DWORD 0
+Set-UserValue 'SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'EnabledBlurBehind' REG_DWORD 0
 reg delete 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}' /f 2>&1 | Out-Null
 reg delete 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}' /f 2>&1 | Out-Null
-reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' /v 'TaskbarBadges' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
-reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' /v 'TaskbarFlashing' /t REG_DWORD /d 0 /f 2>&1 | Out-Null
+Set-UserValue 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarBadges' REG_DWORD 0
+Set-UserValue 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarFlashing' REG_DWORD 0
 # ==================================================
 # IFEO - background process CPU priority
 # NOTE: Windows Search AND Defender stay FUNCTIONAL (indexer + anti-malware
@@ -290,5 +309,6 @@ foreach ($ifeoP in 'SecurityHealthService.exe','SecurityHealthSystray.exe','Secu
     reg delete $k /v 'WorkingSetLimitInKB' /f 2>&1 | Out-Null
 }
 
+if ($userHivesModule) { Dismount-UserHives }
 Write-Log '+' 'System tweaks applied'
 exit 0

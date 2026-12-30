@@ -1,12 +1,12 @@
 ---
-title: LexBoosT OS™ 26.12
-description: Applies LexBoosT OS™ 26.12 configuration tasks, including registry tweaks, service tweaks, and system tweaks
+title: LexBoosT OS™ 27.01
+description: Applies LexBoosT OS™ 27.01 configuration tasks, including registry tweaks, service tweaks, and system tweaks
 privilege: TrustedInstaller
 actions:
   - !status: {status: 'Starting Playbook Setup'}
 
   - !status: {
-      status: "LexBoosT OS™ 26.12",
+      status: "LexBoosT OS™ 27.01",
     }
 
   # ============================================
@@ -31,6 +31,19 @@ actions:
       wait: true,
       ignoreErrors: true,
       weight: 50,
+    }
+
+  # ============================================
+  # SAFETY NET: restore point + pre-install snapshot (before any change)
+  # ============================================
+  - !status: {status: 'Creating a System Restore point'}
+  - !powerShell: {
+      command: '.\Scripts\RESTORE-POINT.PS1 -Version 27.01',
+      exeDir: true,
+      runas: currentUserElevated,
+      wait: true,
+      ignoreErrors: true,
+      weight: 100,
     }
 
   - !status: {status: 'Disabling sleep'}

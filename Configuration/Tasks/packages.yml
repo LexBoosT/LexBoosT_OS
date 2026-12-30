@@ -28,3 +28,15 @@ actions:
       runas: currentUserElevated
       wait: true
       weight: 200
+
+  # CrossDeviceResume (resume a phone activity on the PC): Windows starts it again at every
+  # sign-in, so a logon task stops it (one background process less). Here and not in appx.yml,
+  # which is skipped on upgrade: updated PCs need the repair too. Safe to run again.
+  # Option "Keep Phone Link": the script removes the task and stops nothing.
+  - !status: {status: 'Disabling CrossDevice'}
+  - !run:
+      exeDir: true
+      exe: '.\Scripts\CROSSDEVICERESUME.CMD'
+      runas: currentUserElevated
+      wait: true
+      weight: 200

@@ -1,7 +1,7 @@
 @echo off
 :: =============================================================================
 :: PAUSE.CMD - Silent pause for AME Wizard orchestration
-:: Used between FINALIZE1..6 to give the user time to read status messages.
+:: Used after FINALIZE.CMD (final.yml) to give the user time to read status messages.
 :: Behavior:
 ::   - If interactive session (WindowVisible): show "[ENTER] to continue" prompt
 ::   - If non-interactive (service / piped / AME): exit immediately so AME

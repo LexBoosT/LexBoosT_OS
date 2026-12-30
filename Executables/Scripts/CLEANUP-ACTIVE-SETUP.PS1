@@ -61,6 +61,15 @@ $runKeys = @(
     'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run',
     'Registry::HKEY_USERS\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run'
 )
+# Every user profile, Default included: the Default profile's Run key holds 'OneDriveSetup',
+# which would otherwise reinstall OneDrive at the first logon of every account created later.
+$userHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                     (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                   Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($userHivesModule) {
+    Import-Module $userHivesModule -Force -DisableNameChecking
+    $runKeys += @(Get-UserHiveNames | ForEach-Object { "Registry::HKEY_USERS\$_\Software\Microsoft\Windows\CurrentVersion\Run" })
+}
 
 $runValueNames = @(
     'OneDriveSetup', 'OneDrive', 'BraveUpdate', 'BraveUpdateOnDemand',
@@ -92,7 +101,14 @@ foreach ($runKey in $runKeys) {
             }
         }
     } catch { }
+    finally {
+        # Get-Item returns an open RegistryKey: close it, or the Default profile hive
+        # cannot be unloaded by Dismount-UserHives ("still in use").
+        if ($props) { $props.Close() }
+        $props = $null
+    }
 }
 
+if ($userHivesModule) { Dismount-UserHives }
 Write-Log '+' "Active Setup cleanup complete. $cleaned stubs cleaned."
 exit 0

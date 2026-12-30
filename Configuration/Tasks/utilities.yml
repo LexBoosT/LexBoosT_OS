@@ -21,6 +21,7 @@ actions:
   # ============================================
   - !task: {path: 'Tasks\features\phonelink.yml', option: 'phonelink'}
   - !task: {path: 'Tasks\features\hvci-off.yml', option: 'hvci-off'}
+  - !task: {path: 'Tasks\features\cstates-off.yml', option: 'cstates-off'}
 
   # ============================================
   # Install Browser(s)
@@ -52,16 +53,44 @@ actions:
       weight: 50,
     }
 
-  - !status: {status: 'Configuring User Folders'}
-  - !run: {
-      exe: ".\\Scripts\\FOLDER_USER.CMD",
+  # User folder: Windows default icon, so that icon packs apply to it (removes the custom icon set by older versions)
+  - !registryKey: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{59031A47-3F72-44A7-89C5-5595FE6B30EE}\DefaultIcon', operation: delete}
+
+  # Icon pack LexBoosT, applied at the first sign-in after the restart, then loaded at each sign-in (Explorer is not
+  # restarted here). First installation only: an update keeps the user's choice
+  # (LexBoosT Tweaks & Tools > Personalization > Icon Packs).
+  - !status: {status: 'Installing Icon Pack'}
+  - !powerShell: {
+      command: '.\\Scripts\\ICON_PACK.PS1',
       exeDir: true,
       runas: currentUserElevated,
       wait: true,
+      ignoreErrors: true,
+      onUpgrade: false,
       weight: 50,
     }
 
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run', value: 'SecurityHealth', type: REG_SZ, data: 'C:\Windows\System32\SecurityHealthSystray.exe'}
+
+  # ============================================
+  # LexBoosT Guardian: settings kept after Windows updates
+  # Diff with the pre-install snapshot (RESTORE-POINT.PS1) = what the playbook changed;
+  # the SYSTEM task \LexBoosT\Guardian puts back what an update reverts.
+  # Updates are never blocked, deferred or version-locked.
+  # ============================================
+  - !status: {status: 'Protecting settings against Windows updates'}
+  - !powerShell: {
+      command: '.\\LexBoosTOS\\Scripts\\Guardian\\LexBoosTGuardian.ps1 -Mode Install',
+      exeDir: true,
+      runas: currentUserElevated,
+      wait: true,
+      ignoreErrors: true,
+      weight: 100,
+    }
+
+  # Optional feature CompactOS: last, once every Windows file is in place. First installation
+  # only (onUpgrade: false on each action of the file).
+  - !task: {path: 'Tasks\features\compactos.yml', option: 'compactos'}
 
   # ============================================
   # END OF INSTALLATION - completion marker

@@ -73,6 +73,19 @@ $regValues = @(
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Direct3D\Drivers'; Name = 'SoftwareOnly'; Value = '0'; Type = 'REG_DWORD' }
 )
 
+# Per-user values go to EVERY user profile: logged-on accounts, the other accounts
+# (hives loaded by AME) and the Default profile (accounts created later).
+# HKU\.DEFAULT entries only target the logon screen (LocalSystem profile).
+$userHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                     (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                   Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($userHivesModule) {
+    Import-Module $userHivesModule -Force -DisableNameChecking
+    $regValues = Expand-HkcuEntries -Entries $regValues
+} else {
+    Write-Log '-' 'UserHives.psm1 not found: per-user values applied to the current account only'
+}
+
 $set = 0
 foreach ($entry in $regValues) {
     if ($skipGpuPower -and ($entry.Path -match 'GraphicsDrivers\\Power' -or $entry.Name -in @('UseGpuTimer','EnableAggressivePStateBoost'))) {
@@ -97,8 +110,11 @@ Write-Log '+' "$set registry values set"
 # Auto HDR possible. Stored in DirectXUserGlobalSettings as "Key=Value;" pairs:
 # the other user settings (Auto HDR, VRR...) are kept.
 # ----------------------------------------------------------------------------
+# Every user profile (Default included), each one keeping its own other DirectX settings.
+$dxTargets = if ($userHivesModule) { Get-UserHiveNames | ForEach-Object { "Registry::HKU\$_\Software\Microsoft\DirectX\UserGpuPreferences" } }
+             else { @('HKCU:\Software\Microsoft\DirectX\UserGpuPreferences') }
+foreach ($dxKey in $dxTargets) {
 try {
-    $dxKey = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
     if (-not (Test-Path $dxKey)) { New-Item -Path $dxKey -Force | Out-Null }
     $current = (Get-ItemProperty -Path $dxKey -Name 'DirectXUserGlobalSettings' -ErrorAction SilentlyContinue).DirectXUserGlobalSettings
     $pairs = [ordered]@{}
@@ -110,8 +126,10 @@ try {
     $pairs['SwapEffectUpgradeEnable'] = '1'
     $newValue = (($pairs.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ';') + ';'
     Set-ItemProperty -Path $dxKey -Name 'DirectXUserGlobalSettings' -Value $newValue -Type String -Force
-    Write-Log '+' "Optimizations for windowed games enabled ($newValue)"
-} catch { Write-Log '-' "Windowed games optimizations failed: $_" }
+    Write-Log '+' "Optimizations for windowed games enabled ($newValue) - $dxKey"
+} catch { Write-Log '-' "Windowed games optimizations failed ($dxKey): $_" }
+}
+if ($userHivesModule) { Dismount-UserHives }
 
 # ----------------------------------------------------------------------------
 # Hardware-accelerated GPU scheduling (HAGS): lower CPU overhead / latency, and

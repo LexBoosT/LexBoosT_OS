@@ -1,6 +1,37 @@
 ---
 title: DWM Tweaks
-description: Applies Desktop Window Manager tweaks via DWM.PS1
+description: Applies Desktop Window Manager tweaks (static values, formerly DWM.PS1)
 privilege: TrustedInstaller
 actions:
-  - !powerShell: {command: '.\\Scripts\\DWM.PS1', exeDir: true, runas: currentUserElevated, wait: true}
+  # Static values formerly applied by Executables\Scripts\DWM.PS1 (moved here: AME applies
+  # HKCU values to every user profile, Default included, and logs each write).
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'OneCoreNoDWMRawGameController', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'MPCInputRouterWaitForDebugger', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'EnableRenderPathTestMode', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'DisableHologramCompositor', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'DebugFailFast', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'DDisplayTestMode', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'ForceDirectDrawSync', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'ResizeTimeoutModern', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'ResizeTimeoutGdi', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'AnimationAttributionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'IdleTimeout', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'TelemetryFramesSequenceMaximumPeriodMilliseconds', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'TelemetryFramesSequenceIdleIntervalMilliseconds', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'TelemetryFramesReportPeriodMilliseconds', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'RecurringWatchdogTelemetryTimeoutMilliseconds', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'InitialWatchdogTelemetryTimeoutMilliseconds', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\DWM', value: 'DisableIndependentFlip', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'DisableIndependentFlip', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\XAML', value: 'DisableGlobalAnimations', type: REG_DWORD, data: '1'}
+
+  # ============================================================
+  #  DWM Schedule MASTER VALUES - Performance
+  # ============================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'LingerInterval', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'RestrictedNvcpuIUMode', type: REG_DWORD, data: '0'}
+  # Debug/test keys removed by earlier versions (can disable the DWM render watchdog or clamp
+  # DWM to a lower D3D feature level / frame-rate floor): deleted on upgrade.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'RenderThreadWatchdogTimeoutMilliseconds', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'MaxD3DFeatureLevel', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'FrameRateMin', operation: delete}

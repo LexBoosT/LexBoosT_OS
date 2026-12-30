@@ -48,14 +48,17 @@ public class ThemeAPI {
 
     # 4. Accent color
     try {
-        if ($themeContent -match '(?m)^ColorizationColor=0x([0-9A-Fa-f]+)$') {
-            $c = [Convert]::ToInt32($Matches[1], 16)
+        # \r? : the theme file uses CRLF and .NET's $ only matches before \n
+        if ($themeContent -match '(?m)^ColorizationColor=0x(?:[0-9A-F]{2})?([0-9A-F]{2})([0-9A-F]{2})([0-9A-F]{2})\r?$') {
+            $red, $green, $blue = $Matches[1], $Matches[2], $Matches[3]
+            $argb = [Convert]::ToInt32("C4$red$green$blue", 16)   # ColorizationColor = AARRGGBB
+            $abgr = [Convert]::ToInt32("FF$blue$green$red", 16)   # AccentColor = AABBGGRR
             $regDWM = "HKCU:\SOFTWARE\Microsoft\Windows\DWM"
-            Set-ItemProperty -Path $regDWM -Name "ColorizationColor" -Value $c -Type DWord -Force
-            Set-ItemProperty -Path $regDWM -Name "AccentColor" -Value $c -Type DWord -Force
+            Set-ItemProperty -Path $regDWM -Name "ColorizationColor" -Value $argb -Type DWord -Force
+            Set-ItemProperty -Path $regDWM -Name "AccentColor" -Value $abgr -Type DWord -Force
             Set-ItemProperty -Path $regDWM -Name "ColorizationAutoColor" -Value 0 -Type DWord -Force
-            Set-ItemProperty -Path $regDWM -Name "AccentColorInactive" -Value $c -Type DWord -Force
-            Set-ItemProperty -Path $regDWM -Name "ColorPrevalence" -Value 1 -Type DWord -Force
+            # 0 = no accent color on title bars
+            Set-ItemProperty -Path $regDWM -Name "ColorPrevalence" -Value 0 -Type DWord -Force
         }
     } catch {}
 

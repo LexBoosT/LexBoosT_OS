@@ -35,8 +35,7 @@ Write-Log '+' 'Applying TCP/IP global settings...'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global ecncapability=disabled 2>$null } -TimeoutSec 3 -Description 'ecncapability=disabled'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global rss=enabled 2>$null } -TimeoutSec 3 -Description 'rss=enabled'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global rssbasecpu=0 2>$null } -TimeoutSec 3 -Description 'rssbasecpu=0'
-Invoke-WithTimeout -ScriptBlock { netsh int tcp set global chimney=disabled 2>$null } -TimeoutSec 3 -Description 'chimney=disabled'
-Invoke-WithTimeout -ScriptBlock { netsh int tcp set global netdma=disabled 2>$null } -TimeoutSec 3 -Description 'netdma=disabled'
+# (chimney / netdma removed: TCP Chimney Offload and NetDMA no longer exist on Windows 11.)
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global nonsackrttresiliency=disabled 2>$null } -TimeoutSec 3 -Description 'nonsackrttresiliency=disabled'
 Invoke-WithTimeout -ScriptBlock { netsh int tcp set global autotuninglevel=normal 2>$null } -TimeoutSec 3 -Description 'autotuninglevel=normal'
 # congestionprovider=ctcp removed: Windows 11 uses CUBIC (better on modern links) and the

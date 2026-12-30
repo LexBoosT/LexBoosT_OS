@@ -38,110 +38,197 @@ function _ok($msg)    { Write-Log '+' "$msg";     _log "[OK]    $msg" }
 # ──────────────────────────────────────────────
 _info "=== PHASE 1: CPU Topology Discovery ==="
 
+# Real topology from Windows (GetLogicalProcessorInformationEx) and the interrupt-load
+# probe used by the benchmark below (NtQuerySystemInformation). Both are language
+# independent: no performance-counter names, no core-count arithmetic, no CPU-name list.
+if (-not ('LexIrqProbe' -as [type])) {
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+public static class LexIrqProbe
+{
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetLogicalProcessorInformationEx(int relationship, IntPtr buffer, ref uint length);
+
+    [DllImport("ntdll.dll")]
+    private static extern int NtQuerySystemInformation(int infoClass, IntPtr buffer, int length, out int returnLength);
+
+    public class Core { public int Efficiency; public ulong Mask; }
+    public class Cache { public uint Size; public ulong Mask; }
+
+    private delegate void EntryHandler(IntPtr p);
+
+    private static void Walk(int relation, EntryHandler onEntry)
+    {
+        uint len = 0;
+        GetLogicalProcessorInformationEx(relation, IntPtr.Zero, ref len);
+        if (len == 0) return;
+        IntPtr buf = Marshal.AllocHGlobal((int)len);
+        try
+        {
+            if (!GetLogicalProcessorInformationEx(relation, buf, ref len)) return;
+            long end = buf.ToInt64() + len;
+            IntPtr p = buf;
+            while (p.ToInt64() < end)
+            {
+                int size = Marshal.ReadInt32(p, 4);
+                if (size <= 0) break;
+                if (Marshal.ReadInt32(p, 0) == relation) onEntry(p);
+                p = new IntPtr(p.ToInt64() + size);
+            }
+        }
+        finally { Marshal.FreeHGlobal(buf); }
+    }
+
+    // PROCESSOR_RELATIONSHIP: EfficiencyClass at +9, GroupMask.Mask at +32, Group at +40.
+    public static Core[] GetCores()
+    {
+        var list = new List<Core>();
+        Walk(0, delegate(IntPtr p)
+        {
+            if (Marshal.ReadInt16(p, 40) != 0) return;            // processor group 0 only (64 CPUs)
+            list.Add(new Core { Efficiency = Marshal.ReadByte(p, 9), Mask = (ulong)Marshal.ReadInt64(p, 32) });
+        });
+        return list.ToArray();
+    }
+
+    // CACHE_RELATIONSHIP: Level at +8, CacheSize at +12, GroupMask.Mask at +40, Group at +48.
+    public static Cache[] GetL3()
+    {
+        var list = new List<Cache>();
+        Walk(2, delegate(IntPtr p)
+        {
+            if (Marshal.ReadByte(p, 8) != 3 || Marshal.ReadInt16(p, 48) != 0) return;
+            list.Add(new Cache { Size = (uint)Marshal.ReadInt32(p, 12), Mask = (ulong)Marshal.ReadInt64(p, 40) });
+        });
+        return list.ToArray();
+    }
+
+    // % of each logical processor's time spent in interrupts + DPCs over 'seconds'.
+    // SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION (48 bytes): DpcTime at +24, InterruptTime at +32 (100 ns).
+    public static double[] SampleInterruptLoad(int seconds, int count)
+    {
+        long[] a = Read(count);
+        var sw = Stopwatch.StartNew();
+        Thread.Sleep(Math.Max(1, seconds) * 1000);
+        long[] b = Read(count);
+        double elapsed = sw.Elapsed.Ticks;
+        var r = new double[count];
+        for (int i = 0; i < count; i++)
+            r[i] = Math.Max(0.0, Math.Min(100.0, (b[i] - a[i]) / elapsed * 100.0));
+        return r;
+    }
+
+    private static long[] Read(int count)
+    {
+        int len = count * 48;
+        IntPtr buf = Marshal.AllocHGlobal(len);
+        try
+        {
+            int ret;
+            int status = NtQuerySystemInformation(8, buf, len, out ret);
+            if (status != 0) throw new InvalidOperationException("NtQuerySystemInformation 0x" + status.ToString("X8"));
+            var v = new long[count];
+            for (int i = 0; i < count; i++)
+            {
+                IntPtr e = new IntPtr(buf.ToInt64() + i * 48);
+                v[i] = Marshal.ReadInt64(e, 24) + Marshal.ReadInt64(e, 32);
+            }
+            return v;
+        }
+        finally { Marshal.FreeHGlobal(buf); }
+    }
+}
+'@
+}
+
 $CpuInfo = [PSCustomObject]@{
     PrimaryP     = [System.Collections.Generic.List[int]]::new()
     PrimaryE     = [System.Collections.Generic.List[int]]::new()
     AllP         = [System.Collections.Generic.List[int]]::new()
     AllE         = [System.Collections.Generic.List[int]]::new()
     ByCore       = @{}
-    CcdMap       = @{}
-    Logical      = 0
+    Cores        = [System.Collections.Generic.List[object]]::new()   # Index, LPS, P, VCache, Load
+    Logical      = [Math]::Min(64, [Environment]::ProcessorCount)
     PhysCores    = 0
     SMT          = $false
+    Hybrid       = $false
+    HasVCache    = $false
     Vendor       = ''
     Name         = ''
-    MultiCcd     = $false
-    TargetCcd    = -1
-    TargetCcdLps = [System.Collections.Generic.List[int]]::new()
+    MultiCcd     = $false      # 3D V-Cache on ONE of two CCDs (7900X3D/7950X3D/9900X3D/9950X3D)
+    TargetCcd    = 0
+    TargetCcdLps = [System.Collections.Generic.List[int]]::new()    # LPs that may take device interrupts
 }
 
 try {
     $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
     $CpuInfo.Name   = $cpu.Name.Trim()
     $CpuInfo.Vendor = $cpu.Manufacturer.Trim()
-    $CpuInfo.Logical   = [int]$cpu.NumberOfLogicalProcessors
-    $CpuInfo.PhysCores = [int]$cpu.NumberOfCores
-    _log "CPU: $($CpuInfo.Name) | Vendor=$($CpuInfo.Vendor) | Logical=$($CpuInfo.Logical) | PhysCores=$($CpuInfo.PhysCores)"
-} catch {
-    $CpuInfo.Logical = [Environment]::ProcessorCount
-    $CpuInfo.PhysCores = $CpuInfo.Logical
-    _warn "CPU detection fallback: Logical=$($CpuInfo.Logical)"
+} catch { _warn "CPU name detection failed: $_" }
+
+$probeCores = @(); $l3 = @()
+try { $probeCores = @([LexIrqProbe]::GetCores()) } catch { _warn "CPU.TOPO: core probe failed: $_" }
+try { $l3 = @([LexIrqProbe]::GetL3()) } catch { _warn "CPU.TOPO: cache probe failed: $_" }
+
+# 3D V-Cache: an L3 bigger than the standard 32 MiB. "MultiCcd" = V-Cache on one CCD only.
+$stdL3 = 32MB
+$vMask = [UInt64]0
+foreach ($c in $l3) { if ($c.Size -gt $stdL3) { $vMask = $vMask -bor [UInt64]$c.Mask } }
+$CpuInfo.HasVCache = ($vMask -ne 0)
+$CpuInfo.MultiCcd  = $CpuInfo.HasVCache -and (@($l3 | Where-Object { $_.Size -le $stdL3 }).Count -gt 0)
+
+$maxEff = 0; $minEff = 0
+if ($probeCores.Count) {
+    $maxEff = ($probeCores | Measure-Object -Property Efficiency -Maximum).Maximum
+    $minEff = ($probeCores | Measure-Object -Property Efficiency -Minimum).Minimum
 }
+$CpuInfo.Hybrid = ($maxEff -ne $minEff)
 
-$totalLP = $CpuInfo.Logical; $totalCores = $CpuInfo.PhysCores
-if ($totalLP -gt 64) { _warn "CPU has $totalLP logical processors; affinity mask limited to 64 bits (LPs >= 64 excluded)" }
-$lpIdx = 0; $pCoreCount = 0; $eCoreCount = 0
-
-if ($totalLP -gt $totalCores) {
-    $CpuInfo.SMT = $true
-    $eCoreCount = [Math]::Max(0, $totalCores * 2 - $totalLP)
-    $pCoreCount = $totalCores - $eCoreCount
-} else {
-    $pCoreCount = $totalCores; $eCoreCount = 0
+$ci = 0
+foreach ($c in $probeCores) {
+    $mask = [UInt64]$c.Mask
+    $lps = @(0..63 | Where-Object { (($mask -shr $_) -band 1) -eq 1 })
+    if (-not $lps.Count) { continue }
+    $isP = (-not $CpuInfo.Hybrid) -or ($c.Efficiency -eq $maxEff)
+    $isV = $CpuInfo.MultiCcd -and (($mask -band $vMask) -ne 0)
+    $CpuInfo.ByCore["Core$ci"] = $lps
+    [void]$CpuInfo.Cores.Add([pscustomobject]@{ Index = $ci; LPS = $lps; P = $isP; VCache = $isV; Load = 0.0 })
+    if ($lps.Count -gt 1) { $CpuInfo.SMT = $true }
+    if ($isP) { [void]$CpuInfo.PrimaryP.Add($lps[0]); foreach ($l in $lps) { [void]$CpuInfo.AllP.Add($l) } }
+    else      { [void]$CpuInfo.PrimaryE.Add($lps[0]); foreach ($l in $lps) { [void]$CpuInfo.AllE.Add($l) } }
+    if (-not $isV) { foreach ($l in $lps) { [void]$CpuInfo.TargetCcdLps.Add($l) } }
+    $ci++
 }
-
-_log "CPU.HYBRID: P-cores=$pCoreCount E-cores=$eCoreCount SMT=$($CpuInfo.SMT)"
-
-for ($c = 0; $c -lt $pCoreCount; $c++) {
-    $lps = if ($CpuInfo.SMT) { @($lpIdx, $lpIdx + 1) } else { @($lpIdx) }
-    $CpuInfo.ByCore["Core$c"] = $lps
-    [void]$CpuInfo.PrimaryP.Add($lpIdx)
-    foreach ($l in $lps) { [void]$CpuInfo.AllP.Add($l) }
-    $lpIdx += $lps.Count
+if (-not $CpuInfo.Cores.Count) {
+    # Probe unavailable: one "core" per logical processor (no SMT pairing).
+    _warn "CPU.TOPO: fallback - one core per logical processor"
+    for ($i = 0; $i -lt $CpuInfo.Logical; $i++) {
+        $CpuInfo.ByCore["Core$i"] = @($i)
+        [void]$CpuInfo.Cores.Add([pscustomobject]@{ Index = $i; LPS = @($i); P = $true; VCache = $false; Load = 0.0 })
+        [void]$CpuInfo.PrimaryP.Add($i); [void]$CpuInfo.AllP.Add($i); [void]$CpuInfo.TargetCcdLps.Add($i)
+    }
 }
-for ($c = 0; $c -lt $eCoreCount; $c++) {
-    $lps = @($lpIdx)
-    $CpuInfo.ByCore["Core$($pCoreCount + $c)"] = $lps
-    [void]$CpuInfo.PrimaryE.Add($lpIdx)
-    [void]$CpuInfo.AllE.Add($lpIdx)
-    $lpIdx++
-}
+$CpuInfo.PhysCores = $CpuInfo.Cores.Count
+if ($CpuInfo.MultiCcd) { $CpuInfo.TargetCcd = 1 }
 
-# Multi-CCD detection (AMD, via L3 cache)
-if ($CpuInfo.Vendor -match 'AMD') {
-    try {
-        $l3 = @(Get-CimInstance Win32_CacheMemory -Filter "Level=3" -EA SilentlyContinue)
-        # Single-CCD X3D CPUs (5700X3D/5800X3D/7800X3D/9800X3D) report the 3D
-        # V-Cache as a second L3 cache instance in WMI - only treat as multi-CCD
-        # when physically >8 cores (7900X3D/7950X3D/9900X3D/9950X3D are 12/16C).
-        if ($l3.Count -ge 2 -and $CpuInfo.PhysCores -gt 8) {
-            $CpuInfo.MultiCcd = $true
-            $CpuInfo.TargetCcd = $l3.Count - 1
-            $lpsPerCcd = [Math]::Floor($CpuInfo.Logical / $l3.Count)
-            for ($i = 0; $i -lt $CpuInfo.Logical; $i++) {
-                $cid = [Math]::Min([Math]::Floor($i / $lpsPerCcd), $l3.Count - 1)
-                $CpuInfo.CcdMap[$i] = $cid
-                if ($cid -eq $CpuInfo.TargetCcd) { [void]$CpuInfo.TargetCcdLps.Add($i) }
-            }
+_log "CPU: $($CpuInfo.Name) | Vendor=$($CpuInfo.Vendor) | Logical=$($CpuInfo.Logical) | Cores=$($CpuInfo.PhysCores) | SMT=$($CpuInfo.SMT) | Hybrid=$($CpuInfo.Hybrid)"
+foreach ($c in $CpuInfo.Cores) { _log ("CPU.CORE: {0,2} LPs=[{1}] P={2} VCache={3}" -f $c.Index, ($c.LPS -join ','), $c.P, $c.VCache) }
 
-            if ($CpuInfo.Name -notmatch 'X3D') {
-                $fp = [System.Collections.Generic.List[int]]::new()
-                $fe = [System.Collections.Generic.List[int]]::new()
-                foreach ($l in $CpuInfo.PrimaryP) { if ($CpuInfo.TargetCcdLps -contains $l) { [void]$fp.Add($l) } }
-                foreach ($l in $CpuInfo.PrimaryE) { if ($CpuInfo.TargetCcdLps -contains $l) { [void]$fe.Add($l) } }
-                if ($fp.Count -gt 0 -or $fe.Count -gt 0) { $CpuInfo.PrimaryP = $fp; $CpuInfo.PrimaryE = $fe }
-                else { $CpuInfo.PrimaryP = $CpuInfo.TargetCcdLps; $CpuInfo.PrimaryE.Clear() }
-                _log "CPU.CCD: Multi-CCD count=$($l3.Count) target=$($CpuInfo.TargetCcd) LPs=[$($CpuInfo.TargetCcdLps -join ',')] (pinning)"
-            } else {
-                _log "CPU.CCD.X3D: manual CCD pinning DISABLED (AMD driver / Xbox Game Bar manage routing)."
-            }
-        }
-    } catch { _log "CPU.CCD: detection error: $_" }
-}
-# Default single-CCD
-if (-not $CpuInfo.MultiCcd) {
-    for ($i = 0; $i -lt $CpuInfo.Logical; $i++) { $CpuInfo.CcdMap[$i] = 0 }
-    $CpuInfo.TargetCcd = 0
-    0..($CpuInfo.Logical - 1) | ForEach-Object { [void]$CpuInfo.TargetCcdLps.Add($_) }
-}
-
-# AMD 3D V-Cache detection (X3D stability mode: skip IRQ lock / aggressive tweaks)
-$IsAmdX3D = $CpuInfo.Vendor -match 'AMD' -and $CpuInfo.Name -match 'X3D'
-if ($IsAmdX3D) { _log "CPU.X3D: AMD 3D V-Cache detected (stability mode: IRQ lock skipped)" }
+# 3D V-Cache on one CCD only: device interrupts go to the CCD WITHOUT V-Cache, the V-Cache
+# CCD stays free for the game. Single-CCD X3D (5800X3D/7800X3D/9800X3D): every core is the
+# same, normal rules apply.
+$IsAmdX3D = $CpuInfo.HasVCache
+if ($CpuInfo.MultiCcd) { _log "CPU.X3D: 3D V-Cache on one CCD - device interrupts on the other CCD, V-Cache CCD kept for the game" }
+elseif ($IsAmdX3D)     { _log "CPU.X3D: single-CCD 3D V-Cache - normal rules" }
 
 _log "CPU.PRIMARY.P: [$($CpuInfo.PrimaryP -join ',')]"
 _log "CPU.PRIMARY.E: [$($CpuInfo.PrimaryE -join ',')]"
-_log "CPU.TARGET.CCD: LPs=[$($CpuInfo.TargetCcdLps -join ',')]"
+_log "CPU.TARGET.CCD: LPs allowed for device interrupts=[$($CpuInfo.TargetCcdLps -join ',')]"
 
 # ──────────────────────────────────────────────
 # PHASE 2 ─ DEVICE SCAN
@@ -292,7 +379,7 @@ foreach ($d in $Devices | Where-Object Kind -eq AUDIO) {
 }
 
 # ──────────────────────────────────────────────
-# SAFETY HELPERS (26.12): interrupt-capability check, backup, stale-value cleanup
+# SAFETY HELPERS (27.01): interrupt-capability check, backup, stale-value cleanup
 # ──────────────────────────────────────────────
 # DEVPKEY_PciDevice_InterruptSupport bitmask: 1 = line-based, 2 = MSI, 4 = MSI-X. $null = unknown.
 function _interruptSupport($instanceId) {
@@ -305,15 +392,78 @@ function _interruptSupport($instanceId) {
 
 $Script:BackupDir = Join-Path $env:ProgramData 'LexBoosTOS\Backups\InterruptManagement'
 $Script:BackupIndex = [System.Collections.Generic.List[PSCustomObject]]::new()
+$Script:BackupDirSecured = $false
+$Script:BackupDirFailed  = $false
+
+# SECURITY: the boot check scheduled below runs as SYSTEM from files in this folder. ProgramData
+# lets any standard user create subfolders (and the creator owns them), so a user could create
+# LexBoosTOS\Backups\InterruptManagement before the playbook runs and later swap the scripts or
+# index.json (reg import as SYSTEM) = local privilege escalation. Before writing anything:
+# links in the chain are removed, LexBoosTOS and Backups are given back to Administrators with
+# the default ProgramData permissions, and the backup folder itself is locked to SYSTEM and
+# Administrators only (owner Administrators, no inheritance). Each file is deleted before it is
+# written so a planted link is never written through.
+function _secureBackupDir {
+    $sidSystem = [System.Security.Principal.SecurityIdentifier]'S-1-5-18'
+    $sidAdmins = [System.Security.Principal.SecurityIdentifier]'S-1-5-32-544'
+    $root  = Join-Path $env:ProgramData 'LexBoosTOS'
+    $chain = @($root, (Join-Path $root 'Backups'), $Script:BackupDir)
+    foreach ($p in $chain) {
+        $item = Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
+        if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            _warn "SECURITY: $p was a link - removed"
+            if ($item.PSIsContainer) { [IO.Directory]::Delete($p) } else { [IO.File]::Delete($p) }   # the link only, never its target
+        } elseif ($item -and -not $item.PSIsContainer) {
+            _warn "SECURITY: $p was a file - removed"
+            [IO.File]::Delete($p)
+        }
+        $null = New-Item -ItemType Directory -Path $p -Force -ErrorAction Stop
+        $acl = New-Object System.Security.AccessControl.DirectorySecurity
+        $acl.SetOwner($sidAdmins)
+        if ($p -eq $Script:BackupDir) {
+            $acl.SetAccessRuleProtection($true, $false)
+            foreach ($sid in $sidSystem, $sidAdmins) {
+                $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule(
+                    $sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')))
+            }
+        } else {
+            $acl.SetAccessRuleProtection($false, $false)   # no explicit rule: inherited ProgramData defaults only
+        }
+        Set-Acl -LiteralPath $p -AclObject $acl -ErrorAction Stop   # owner and DACL in one call
+    }
+    # Never trust a silent failure: the boot check must not be scheduled from an unlocked folder.
+    $chk = Get-Acl -LiteralPath $Script:BackupDir -ErrorAction Stop
+    $bad = @($chk.Access | Where-Object { $_.AccessControlType -eq 'Allow' -and
+        $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value -notin 'S-1-5-18', 'S-1-5-32-544' })
+    $owner = (New-Object System.Security.Principal.NTAccount $chk.Owner).Translate([System.Security.Principal.SecurityIdentifier]).Value
+    if (-not $chk.AreAccessRulesProtected -or $bad.Count -or $owner -ne 'S-1-5-32-544') { throw "permissions not applied (owner $($chk.Owner))" }
+    # Leftovers from an earlier run or planted by a user: links removed, the rest re-owned and
+    # set back to the locked folder's permissions.
+    foreach ($c in @(Get-ChildItem -LiteralPath $Script:BackupDir -Force -ErrorAction SilentlyContinue)) {
+        if ($c.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            _warn "SECURITY: link $($c.FullName) removed"
+            if ($c.PSIsContainer) { [IO.Directory]::Delete($c.FullName) } else { [IO.File]::Delete($c.FullName) }
+        }
+    }
+    & icacls.exe $Script:BackupDir /setowner '*S-1-5-32-544' /T /C /Q 2>&1 | Out-Null
+    & icacls.exe (Join-Path $Script:BackupDir '*') /reset /T /C /Q 2>&1 | Out-Null
+    _log "SECURITY: $Script:BackupDir locked to SYSTEM + Administrators"
+}
+function _newFile($path) { if (Test-Path -LiteralPath $path) { [IO.File]::Delete($path) } }
+
 function _backupDevice($d) {
     if ($DryRun) { return }
     if ($Script:BackupIndex | Where-Object { $_.InstanceId -eq $d.InstanceId }) { return }
-    $null = New-Item -ItemType Directory -Path $Script:BackupDir -Force -ErrorAction SilentlyContinue
+    if (-not $Script:BackupDirSecured -and -not $Script:BackupDirFailed) {
+        try { _secureBackupDir; $Script:BackupDirSecured = $true }
+        catch { $Script:BackupDirFailed = $true; _err "SECURITY: could not lock $Script:BackupDir - no backup and no boot check this run: $($_.Exception.Message)" }
+    }
+    if ($Script:BackupDirFailed) { return }
     $safe = ($d.InstanceId -replace '[\\/:*?"<>|&]', '_')
     $regKey = "HKLM\$($d.RegBase)\Device Parameters\Interrupt Management"
     $file = Join-Path $Script:BackupDir "$safe.reg"
     $existed = Test-Path "HKLM:\$($d.RegBase)\Device Parameters\Interrupt Management"
-    if ($existed) { & reg.exe export $regKey $file /y 2>&1 | Out-Null }
+    if ($existed) { _newFile $file; & reg.exe export $regKey $file /y 2>&1 | Out-Null }
     [void]$Script:BackupIndex.Add([PSCustomObject]@{ InstanceId = $d.InstanceId; Key = $regKey; File = $(if ($existed) { $file } else { '' }) })
 }
 
@@ -343,15 +493,7 @@ $orderedDevices = @($orderedDevices | Sort-Object { $prioMap[$_.Kind] })
 _log "AUTO.ORDER: $($orderedDevices.Count) devices for affinity assignment"
 
 function Get-PhysicalCores {
-    $groups = [System.Collections.Generic.List[object]]::new()
-    foreach ($key in $CpuInfo.ByCore.Keys) {
-        $lps = @($CpuInfo.ByCore[$key] | Where-Object { $_ -lt 64 })
-        if ($lps.Count) {
-            $isP = ($lps | Where-Object { $CpuInfo.PrimaryP -contains $_ }).Count -gt 0
-            $groups.Add([pscustomobject]@{ P = $isP; LPS = $lps })
-        }
-    }
-    return @($groups | Sort-Object -Property @{Expression='P';Descending=$true}, @{Expression='LPS';Ascending=$true})
+    return @($CpuInfo.Cores | Where-Object { $_.LPS.Count -and -not ($_.LPS | Where-Object { $_ -ge 64 }) })
 }
 
 $Results = [System.Collections.Generic.List[PSCustomObject]]::new()
@@ -416,13 +558,40 @@ function _nicVendorRSS { param($d, $mask)
         _warn "NIC-RSS: $($d.InstanceId) svc=$svc -> no RSS/queue/moderation knob in registry (driver-managed / UI-only). PnP 2-core pin is the registry-level confine."
     }
 }
+# ---------------------------------------------------------------------------
+# BENCHMARK: real interrupt + DPC time of every logical processor over 5 s
+# (NtQuerySystemInformation). The cores that take the device interrupts are the
+# least loaded ones, instead of fixed positions.
+# ---------------------------------------------------------------------------
+_info "=== BENCHMARK: interrupt + DPC load per logical processor (5 s) ==="
+$Script:IrqLoad = $null
+try {
+    $Script:IrqLoad = [LexIrqProbe]::SampleInterruptLoad(5, $CpuInfo.Logical)
+    for ($i = 0; $i -lt $Script:IrqLoad.Count; $i++) { _log ("BENCH: CPU {0,2} = {1:0.000} %" -f $i, $Script:IrqLoad[$i]) }
+} catch { _warn "BENCH: measurement failed ($_) - cores ordered by index" }
+foreach ($c in $CpuInfo.Cores) {
+    $sum = 0.0
+    if ($Script:IrqLoad) { foreach ($l in $c.LPS) { if ($l -lt $Script:IrqLoad.Count) { $sum += $Script:IrqLoad[$l] } } }
+    $c.Load = [Math]::Round($sum, 3)
+}
+
 $physCores = @(Get-PhysicalCores)
-# Reserver le coeur contenant CPU 0 (systeme/timer) tant qu'il reste assez de coeurs.
+# Never the core of CPU 0 (system/timer work).
 $pool = @($physCores | Where-Object { $_.LPS -notcontains 0 })
+# Hybrid Intel: P-cores only.
+if ($CpuInfo.Hybrid) { $pp = @($pool | Where-Object { $_.P }); if ($pp.Count -ge 2) { $pool = $pp } }
+# Dual-CCD X3D: only the CCD without V-Cache (the V-Cache CCD is kept for the game).
+if ($CpuInfo.MultiCcd) {
+    $fp = @($pool | Where-Object { -not $_.VCache })
+    if ($fp.Count -ge 2) { $pool = $fp } else { _warn "AUTO.X3D: frequency CCD too small - V-Cache cores allowed" }
+}
+# Least loaded first (benchmark), then lowest index.
+$pool = @($pool | Sort-Object -Property @{Expression='Load';Ascending=$true}, @{Expression='Index';Ascending=$true})
 if ($pool.Count -lt 2) { $pool = @($physCores) }
+_log "AUTO.POOL (least loaded first): $(($pool | ForEach-Object { 'Core{0}[{1}]={2:0.000}%' -f $_.Index, ($_.LPS -join '+'), $_.Load }) -join ' ')"
 
 $lowThreadCpu = ($CpuInfo.Logical -le 8)
-if ($lowThreadCpu) { _warn "AUTO.LOWTHREADS: $($CpuInfo.Logical) logical processors - interrupt AFFINITY pinning skipped (MSI + priority only)." }
+if ($lowThreadCpu) { _warn "AUTO.LOWTHREADS: $($CpuInfo.Logical) logical processors - interrupt AFFINITY pinning skipped (MSI + priority only), except the wired NIC and the dedicated GPU on a desktop." }
 
 $isLaptopChassis = $false
 try {
@@ -434,17 +603,15 @@ try {
 $lexProfile = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
 if ($null -ne $lexProfile -and [int]$lexProfile -eq 1) { $isLaptopChassis = $true }
 if ($isLaptopChassis) { _warn "AUTO.LAPTOP: portable chassis - interrupt AFFINITY pinning skipped (MSI + priority only)." }
-if ($IsAmdX3D) { _warn "AUTO.X3D: AMD 3D V-Cache - interrupt AFFINITY pinning skipped (MSI + priority only)." }
-$skipAffinity = $lowThreadCpu -or $IsAmdX3D -or $isLaptopChassis
+$skipAffinity = $lowThreadCpu -or $isLaptopChassis
 
 _log "AUTO.CPU: physical cores = [$($pool | ForEach-Object { $_.LPS -join '+' })], SMT=$($CpuInfo.SMT)"
 
 # ---------------------------------------------------------------------------
 # GPU (dedicated core): the graphics driver interrupt/DPC path is the biggest
-# source of frametime jitter. Pin it to the BEST P-core (pool[0]) - the same
-# heuristic AutoGpuAffinity benchmarks for (best single-core perf), without the
-# 20-min PresentMon run. Core 0 is already excluded (system/timers). The GPU core
-# is reserved: no NIC/storage/audio interrupt shares it. Mouse takes pool[1].
+# source of frametime jitter. Pin it to the least loaded core of the pool in the
+# benchmark above (pool[0]); the core of CPU 0 is never used. The GPU core is
+# reserved: no NIC/storage/audio interrupt shares it. The NIC takes the next cores.
 # ---------------------------------------------------------------------------
 $gpuEntries = @($Devices | Where-Object { $_.Kind -eq 'GPU' -and -not $MsiOnlyGpuIds.ContainsKey($_.InstanceId) })
 if ($gpuEntries.Count -and $pool.Count -ge 1) {
@@ -452,15 +619,22 @@ if ($gpuEntries.Count -and $pool.Count -ge 1) {
     $gpuLps = @($gpuCore.LPS)
     $gpuMask = [UInt64]0
     foreach ($l in $gpuLps) { $gpuMask = $gpuMask -bor ([UInt64]1 -shl $l) }
-    $gpuValid = (-not $skipAffinity) -and (Test-AffinityMaskValid -Mask $gpuMask -LogicalCount $CpuInfo.Logical)
-    if ($skipAffinity) { _warn "AUTO.GPU: affinity guard active (laptop/X3D/low threads) - GPU gets MSI + priority only" }
+    # Like the NIC, a dedicated GPU overrides the LOWTHREADS guard on a desktop, as long as at
+    # least 5 cores besides CPU 0's remain (GPU 1 + NIC 2 + 2 left to the game). Measured on an
+    # 8-thread i9-9900K (HT off) with xperf: CPU 0 interrupt+DPC time -45 to -60 %, GPU ISR
+    # durations unchanged. The laptop guard still applies.
+    $gpuOverrideLowThreads = $lowThreadCpu -and (-not $isLaptopChassis) -and ($pool.Count -ge 5)
+    $gpuSkip = $skipAffinity -and -not $gpuOverrideLowThreads
+    if ($gpuOverrideLowThreads) { _log "AUTO.GPU.LOWTHREADS.OVERRIDE: desktop, $($pool.Count) cores besides CPU 0 - dedicated GPU still gets its own core" }
+    $gpuValid = (-not $gpuSkip) -and (Test-AffinityMaskValid -Mask $gpuMask -LogicalCount $CpuInfo.Logical)
+    if ($gpuSkip) { _warn "AUTO.GPU: affinity guard active (laptop/low threads) - GPU gets MSI + priority only" }
     foreach ($d in $gpuEntries) {
         [void]$Results.Add([PSCustomObject]@{ Device=$d; LPs=$gpuLps; Mask=$gpuMask; Policy='SpecCPU'; Prio='High'; AffinityValid=$gpuValid })
         _ok "AUTO.GPU: $($d.Name) -> Core=$($gpuLps -join '+') Mask=0x$($gpuMask.ToString('X')) valid=$gpuValid"
     }
     if ($pool.Count -ge 2) {
         $pool = @($pool | Where-Object { ($_.LPS -join '+') -ne ($gpuCore.LPS -join '+') })
-        _log "AUTO.GPU.RESERVE: core [$($gpuCore.LPS -join '+')] reserved - GPU dedicated (best P-core)"
+        _log "AUTO.GPU.RESERVE: core [$($gpuCore.LPS -join '+')] reserved - GPU dedicated (least loaded core in the benchmark)"
     } else {
         _log "AUTO.GPU.SHARE: single-core pool - GPU shares core (no reservation possible)"
     }
@@ -480,10 +654,10 @@ foreach ($d in $orderedDevices) {
 
     $policy = 'SpecCPU'
     $affinityRestricted = $d.Kind -eq 'AUDIO'
-    if ($affinityRestricted) { _log "AUTO.RESTRICT: $($d.Kind) $($d.InstanceId) -> MSI + priority only (affinity restricted in 26.12)" }
+    if ($affinityRestricted) { _log "AUTO.RESTRICT: $($d.Kind) $($d.InstanceId) -> MSI + priority only (affinity restricted in 27.01)" }
       # NIC overrides the LOWTHREADS guard: pinning the NIC to 2 cores on an 8-thread CPU is safe
-      # (it is the whole point of RSS/DPC confinement). X3D + laptop guards still apply.
-      $nicOverrideLowThreads = ($d.Kind -match 'NET') -and $lowThreadCpu -and (-not ($IsAmdX3D -or $isLaptopChassis))
+      # (it is the whole point of RSS/DPC confinement). The laptop guard still applies.
+      $nicOverrideLowThreads = ($d.Kind -match 'NET') -and $lowThreadCpu -and (-not $isLaptopChassis)
       $skipAffEff = $skipAffinity -and -not $nicOverrideLowThreads
       $affinityValid = if ($skipAffEff -or $affinityRestricted) { $false } else { Test-AffinityMaskValid -Mask $mask -LogicalCount $CpuInfo.Logical }
     if (-not $affinityValid) {
@@ -580,7 +754,7 @@ foreach ($d in $Devices | Where-Object { $SkipAutoIds.ContainsKey($_.InstanceId)
 foreach ($r in $Results) { _applyDevice $r }
 
 # ──────────────────────────────────────────────
-# ROLLBACK + POST-REBOOT CHECK (26.12)
+# ROLLBACK + POST-REBOOT CHECK (27.01)
 # Interrupt changes only take effect after a reboot, so the health check runs at the
 # next boot: any touched device that is no longer OK gets its original key restored.
 # ──────────────────────────────────────────────
@@ -588,6 +762,7 @@ if (-not $DryRun -and $Script:BackupIndex.Count) {
     $indexFile   = Join-Path $Script:BackupDir 'index.json'
     $restorePs1  = Join-Path $Script:BackupDir 'RESTORE-INTERRUPTS.ps1'
     $checkPs1    = Join-Path $Script:BackupDir 'CHECK-INTERRUPTS.ps1'
+    foreach ($f in $indexFile, $restorePs1, $checkPs1) { _newFile $f }   # never write through a planted link
     $Script:BackupIndex | ConvertTo-Json -Depth 3 | Set-Content -Path $indexFile -Encoding UTF8
 
     @'
@@ -607,7 +782,7 @@ foreach ($e in @($entries)) {
     @'
 # One-shot boot check: restores the interrupt settings of any touched device that failed to start.
 $dir = Split-Path $MyInvocation.MyCommand.Path -Parent
-$log = Join-Path $env:ProgramData 'LexBoosTOS\Logs\InterruptCheck.log'
+$log = Join-Path $dir 'InterruptCheck.log'   # in the locked folder: SYSTEM never writes where a user can plant a link
 Start-Sleep -Seconds 60
 $entries = @(Get-Content (Join-Path $dir 'index.json') -Raw | ConvertFrom-Json)
 $bad = @()
@@ -662,13 +837,13 @@ Write-Host ""
 Write-Host "CPU: $($CpuInfo.Name)" -F Cyan
 Write-Host "  P-cores: $($CpuInfo.PrimaryP.Count) ($($CpuInfo.PrimaryP -join ', '))"
 if ($CpuInfo.PrimaryE.Count) { Write-Host "  E-cores: $($CpuInfo.PrimaryE.Count) ($($CpuInfo.PrimaryE -join ', '))" }
-if ($CpuInfo.MultiCcd) { Write-Host "  Multi-CCD: Yes (targeting CCD $($CpuInfo.TargetCcd))" -F Yellow }
+if ($CpuInfo.MultiCcd) { Write-Host "  3D V-Cache on one CCD: device interrupts on the CCD without V-Cache" -F Yellow }
 Write-Host ""
 Write-Host "Devices:" -F Cyan
 Write-Host "  Scanned:         $($Devices.Count)"
 Write-Host "  Affinity set:    $($Results.Count)" -F Green
 Write-Host "  WiFi (MSI+Prio): $($WifiIdSet.Count)"
-Write-Host "  iGPU (MSI only): $($MsiOnlyGpuIds.Count)"
+Write-Host "  iGPU (left stock): $($MsiOnlyGpuIds.Count)"
 Write-Host "  Skipped:         $($SkipAutoIds.Count)"
 Write-Host ""
 foreach ($r in $Results) {

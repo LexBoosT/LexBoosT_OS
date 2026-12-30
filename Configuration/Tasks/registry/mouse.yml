@@ -1,8 +1,109 @@
 ---
 title: Mouse
-description: Applies mouse/pointer tweaks via MOUSE.PS1
+description: Applies mouse/pointer tweaks (static values, formerly MOUSE.PS1)
 privilege: TrustedInstaller
 actions:
-  - !powerShell: {command: '.\\Scripts\\MOUSE.PS1', exeDir: true, runas: currentUserElevated, wait: true}
+  # Static values formerly applied by Executables\Scripts\MOUSE.PS1 (moved here: AME applies
+  # HKCU values to every user profile, Default included, and logs each write).
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorSpeed', value: 'CursorSensitivity', type: REG_DWORD, data: '10000'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorSpeed', value: 'CursorUpdateInterval', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorSpeed', value: 'IRRemoteNavigationDelta', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'DelayBeforeAcceptance', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'BounceTime', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Last BounceKey Setting', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Last Valid Delay', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Last Valid Repeat', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Last Valid Wait', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'KeyboardDelay', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'AutoRepeatDelay', type: REG_SZ, data: '180'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'AutoRepeatRate', type: REG_SZ, data: '2'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Accessibility\StickyKeys', value: 'Flags', type: REG_DWORD, data: '506'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\mouclass\Parameters', value: 'MouseDataQueueSize', type: REG_DWORD, data: '22'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters', value: 'KeyboardDataQueueSize', type: REG_DWORD, data: '22'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseSensitivity', type: REG_SZ, data: '10'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseHoverTime', type: REG_SZ, data: '200'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'MouseHoverTime', type: REG_SZ, data: '100'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseSpeed', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseThreshold1', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseThreshold2', type: REG_SZ, data: '0'}
+  # MouseTrails: -1 for HDR (Software rendering)
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseTrails', type: REG_SZ, data: '-1'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'DoubleClickSpeed', type: REG_SZ, data: '350'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseHoverHeight', type: REG_SZ, data: '4'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseHoverWidth', type: REG_SZ, data: '4'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseAccel', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'DoubleClickHeight', type: REG_SZ, data: '4'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'DoubleClickWidth', type: REG_SZ, data: '4'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'Beep', type: REG_SZ, data: 'No'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'ExtendedSounds', type: REG_SZ, data: 'No'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseDelay', type: REG_SZ, data: '0'}
+  # Raw mouse throttling back to the Windows default (was RawMouseThrottleEnabled=0 and
+  # RawMouseThrottleDuration=14): Windows throttles background raw-mouse listeners to avoid
+  # stutter in games. Both values are deleted, upgraded PCs included.
+  # Source: https://blogs.windows.com/windowsdeveloper/2023/05/26/delivering-delightful-performance-for-more-than-one-billion-users-worldwide/
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'RawMouseThrottleEnabled', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows', value: 'RITdemonTimerPowerSaveElapse', type: REG_DWORD, data: '10'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows', value: 'RITdemonTimerPowerSaveCoalescing', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorMagnetism', value: 'AttractionRectInsetInDIPS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorMagnetism', value: 'DistanceThresholdInDIPS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorMagnetism', value: 'MagnetismDelayInMilliseconds', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorMagnetism', value: 'MagnetismUpdateIntervalInMilliseconds', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorMagnetism', value: 'VelocityInDIPSPerSecond', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters', value: 'KeyboardTransmitTimeout', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters', value: 'LayeredLatency', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\mouclass\Parameters', value: 'KeyboardTransmitTimeout', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\mouclass\Parameters', value: 'LayeredLatency', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\kbdclass\Parameters', value: 'ConnectMultiplePorts', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\mouclass\Parameters', value: 'ConnectMultiplePorts', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\kbdclass\Parameters', value: 'KeyboardDeviceBaseName', type: REG_SZ, data: 'KeyboardClass'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\kbdclass\Parameters', value: 'MaximumPortsServiced', type: REG_DWORD, data: '3'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\mouclass\Parameters', value: 'MaximumPortsServiced', type: REG_DWORD, data: '3'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\kbdclass\Parameters', value: 'SendOutputToAllPorts', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\mouclass\Parameters', value: 'SendOutputToAllPorts', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\kbdclass\Parameters', value: 'WppRecorder_UseTimeStamp', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\mouclass\Parameters', value: 'WppRecorder_UseTimeStamp', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\mouhid\Parameters', value: 'WppRecorder_UseTimeStamp', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\kbdhid\Parameters', value: 'WppRecorder_UseTimeStamp', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\kbdclass\Parameters', value: 'ThreadPriority', type: REG_DWORD, data: '15'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\mouclass\Parameters', value: 'ThreadPriority', type: REG_DWORD, data: '15'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\services\kbdclass\Parameters', value: 'WppRecorder_TraceGuid', type: REG_SZ, data: '{09281f1f-f66e-485a-99a2-91638f782c49}'}
+  - !registryValue: {path: 'HKCU\Control Panel\Keyboard', value: 'Flags', type: REG_SZ, data: '27'}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'CursorBlinkRate', type: REG_SZ, data: '100'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\mouhid\Parameters', value: 'TreatAbsolutePointerAsAbsolute', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\mouhid\Parameters', value: 'TreatAbsoluteAsRelative', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\Input\DelayZonePalmRejection', value: 'RejectionEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\Input\DelayZonePalmRejection', value: 'DisableTimeThreshold', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\Input\DelayZonePalmRejection', value: 'DelayZonePalmRejectionExtensionSizeDips', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\Input\DelayZonePalmRejection', value: 'DelayZonePalmRejectionThresholdMS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input', value: 'IsInputAppPreloadEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings', value: 'BluebirdDTWMultiplier', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings', value: 'DisableExpressiveInputShellHotkey', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings', value: 'DisablePersonalizationGTKM', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings', value: 'DynamicAutocorrectionAllowed', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings', value: 'INLINEPREDICTIONMINPREDICTIONLENGTH', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings', value: 'INLINEPREDICTIONMINPREFIXLENGTH', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorMagnetism', value: 'ClosestInteractiveBoundsUpdateIntervalInMilliseconds', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorMagnetism', value: 'SearchHeightInDIPS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorMagnetism', value: 'SearchWidthInDIPS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1', value: 'BluebirdDTWMultiplier', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1', value: 'DynamicAutocorrectionAllowed', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409', value: 'AUTOCORRECTIONTRIGGERS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409', value: 'AUTOCORRECTSUPPRESSPREVCHARS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409', value: 'BluebirdDTWMultiplier', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409', value: 'DisableExpressiveInputShellHotkey', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409', value: 'DynamicAutocorrectionAllowed', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409', value: 'PERIODSHORTCUTCHARS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409', value: 'PERIODSHORTCUTDELAY', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409', value: 'PERIODSHORTCUTDELAYCANDSELECTION', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'AUTOCORRECTIONTRIGGERS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'AUTOCORRECTSUPPRESSPREVCHARS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'BluebirdDTWMultiplier', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'COMMONEMOJIPRETERMINATORS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'COMMONEMOJITERMINATORS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'DisableExpressiveInputShellHotkey', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'DynamicAutocorrectionAllowed', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'PERIODSHORTCUTCHARS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'PERIODSHORTCUTDELAY', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\proc_1\loc_0409\im_1', value: 'PERIODSHORTCUTDELAYCANDSELECTION', type: REG_DWORD, data: '0'}
   - !powerShell: {command: '.\\Scripts\\OPTIMIZE-MOUSESMOOTHINGCURVES.PS1', exeDir: true, runas: currentUserElevated, wait: true}
-  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'RawMouseThrottleDuration', type: REG_DWORD, data: '14'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'RawMouseThrottleDuration', operation: delete}

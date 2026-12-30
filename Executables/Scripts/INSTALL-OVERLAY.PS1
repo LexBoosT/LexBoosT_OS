@@ -5,17 +5,27 @@ Add-Type -AssemblyName System.Drawing
 
 # ============================================================
 # DPI awareness (before any window is created)
+# Per-monitor (v2) first, so the overlay gets the real pixel size of the
+# screen it covers, even on a second monitor with another scaling.
+# The UI scale itself comes from the resolution (see Layout), not the DPI.
 # ============================================================
-if (-not ('NativeMethods.Dpi' -as [type])) {
-    Add-Type -Namespace NativeMethods -Name Dpi -MemberDefinition @'
+if (-not ('NativeMethods.DpiV2' -as [type])) {
+    Add-Type -Namespace NativeMethods -Name DpiV2 -MemberDefinition @'
+[DllImport("user32.dll")]
+public static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+[DllImport("shcore.dll")]
+public static extern int SetProcessDpiAwareness(int value);
 [DllImport("user32.dll")]
 public static extern bool SetProcessDPIAware();
 '@
 }
-try { [void][NativeMethods.Dpi]::SetProcessDPIAware() } catch { }
-$g = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero)
-$script:scale = [math]::Max(1.0, ($g.DpiX / 96.0))
-$g.Dispose()
+$script:dpiSet = $false
+try { $script:dpiSet = [NativeMethods.DpiV2]::SetProcessDpiAwarenessContext([IntPtr](-4)) } catch { }
+if (-not $script:dpiSet) { try { $script:dpiSet = ([NativeMethods.DpiV2]::SetProcessDpiAwareness(2) -eq 0) } catch { } }
+if (-not $script:dpiSet) { try { [void][NativeMethods.DpiV2]::SetProcessDPIAware() } catch { } }
+
+# UI scale factor: 1.0 at 1920x1080, recomputed by Layout from the real screen size.
+$script:scale = 1.0
 
 # ============================================================
 # Fast per-frame transparency helper (PS 5.1 / .NET Framework)
@@ -59,9 +69,26 @@ namespace LogoHelper {
 # ============================================================
 # Drawing helpers
 # ============================================================
+# Size is given in points at 1920x1080. The font is made in PIXELS: a point size
+# would be enlarged a second time by Windows on a high-DPI screen.
 function New-ScaledFont {
-    param([string]$Family, [double]$Size, [System.Drawing.FontStyle]$Style)
-    return New-Object System.Drawing.Font -ArgumentList @($Family, [single]($Size * $script:scale), $Style, [System.Drawing.GraphicsUnit]::Point)
+    param([string]$Family, [double]$Size, [System.Drawing.FontStyle]$Style, [double]$MinPx = 10)
+    $px = [math]::Max($MinPx, $Size * 96.0 / 72.0 * $script:scale)
+    return New-Object System.Drawing.Font -ArgumentList @($Family, [single]$px, $Style, [System.Drawing.GraphicsUnit]::Pixel)
+}
+
+# Replaces a script-level font (disposing the old one).
+function Set-ScriptFont {
+    param([string]$Name, [string]$Family, [double]$Size, [System.Drawing.FontStyle]$Style, [double]$MinPx = 10)
+    $old = Get-Variable -Scope Script -Name $Name -ValueOnly -ErrorAction SilentlyContinue
+    Set-Variable -Scope Script -Name $Name -Value (New-ScaledFont $Family $Size $Style $MinPx)
+    if ($old -is [System.Drawing.Font]) { $old.Dispose() }
+}
+
+# A length designed at 1920x1080, in pixels for the current screen.
+function Px {
+    param([double]$Value)
+    return [int][math]::Round($Value * $script:scale)
 }
 
 function Invoke-AnimatedDots {
@@ -166,7 +193,7 @@ $script:logRoot = 'C:\ProgramData\AME\Logs'
 $script:ameProcesses = @('AME Wizard Beta', 'AME Wizard', 'AME Beta', 'AME', 'TrustedUninstaller.CLI')
 $script:gifPath = Join-Path $PSScriptRoot '..\install.gif'
 if (-not (Test-Path -LiteralPath $script:gifPath)) { $script:gifPath = Join-Path $PSScriptRoot 'install.gif' }
-$script:maxProcLines = 25
+$script:maxProcLines = 60   # tall (portrait / 4K) log panels show more lines
 
 $script:readOffset = 0
 $script:pending = ''
@@ -211,12 +238,21 @@ $script:bottomText = 'Some installation steps may take a while — please be pat
 # ============================================================
 # Log helpers
 # ============================================================
+# The log folder is listed every 3 s only (it was listed every 300 ms).
+$script:logPath = $null
+$script:logScanAt = [DateTime]::MinValue
 function Get-LatestLogFile {
+    $now = [DateTime]::UtcNow
+    if ($script:logPath -and ($now - $script:logScanAt).TotalSeconds -lt 3) { return $script:logPath }
+    $script:logScanAt = $now
     $dirs = @(Get-ChildItem -LiteralPath $script:logRoot -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
-    if (-not $dirs) { return $null }
+    if (-not $dirs) { return $script:logPath }
     $out = Join-Path $dirs[0].FullName 'Output.txt'
-    if (Test-Path -LiteralPath $out) { return $out }
-    return $null
+    if (Test-Path -LiteralPath $out) {
+        if ($out -ne $script:logPath) { $script:readOffset = 0; $script:pending = '' }
+        $script:logPath = $out
+    }
+    return $script:logPath
 }
 
 function Read-NewLogLines {
@@ -249,7 +285,8 @@ function Read-NewLogLines {
 
 function Add-ProcLine {
     param([string]$Text, [System.Drawing.Color]$Color)
-    [void]$script:procBuf.Add([PSCustomObject]@{ Text = $Text; Color = $Color })
+    [void]$script:procBuf.Add([PSCustomObject]@{ Text = $Text; Color = $Color; Fit = $null; FitW = -1 })
+    $script:termDirty = $true
     while ($script:procBuf.Count -gt $script:maxProcLines) { $script:procBuf.RemoveAt(0) }
 }
 
@@ -337,168 +374,232 @@ function Format-Duration {
 function Close-Overlay {
     if ($script:closing) { return }
     $script:closing = $true
-    $dotTimer.Stop(); $bgTimer.Stop(); $timer.Stop()
+    $bgTimer.Stop(); $timer.Stop()
     [System.Windows.Forms.Cursor]::Show()
     $script:allowClose = $true
     $form.Close()
 }
 
 # ============================================================
-# Auto-fit font: biggest size whose longest text still fits
-# the given max width (GDI+ text size is proportional, so
-# width scales ~linearly with the point size).
+# Auto-fit font: biggest size (points at 1920x1080) whose text
+# still fits the given width in pixels. GDI+ text width scales
+# linearly with the size, so one measure is enough.
 # ============================================================
 function Get-FitFontSize {
-    param($g, [string]$Text, [string]$Family, [double]$MaxSize, [System.Drawing.FontStyle]$Style, [double]$MaxWidth)
-    if (-not $Text -or $MaxWidth -le 1) { return $MaxSize }
-    $size = $MaxSize
-    $f = New-Object System.Drawing.Font -ArgumentList @($Family, [single]($size * $script:scale), $Style, [System.Drawing.GraphicsUnit]::Point)
+    param($g, [string]$Text, [string]$Family, [double]$MaxSize, [System.Drawing.FontStyle]$Style, [double]$MaxWidth, [double]$MinPx = 9)
+    if (-not $Text -or -not $g -or $MaxWidth -le 1) { return $MaxSize }
+    $f = New-ScaledFont $Family $MaxSize $Style 0
     $tw = $g.MeasureString($Text, $f).Width
     $f.Dispose()
-    if ($tw -gt $MaxWidth) {
-        $ratio = [math]::Min(1.0, $MaxWidth / $tw)
-        $size = [math]::Max(7, $size * $ratio)
-    }
-    return $size
+    if ($tw -le $MaxWidth) { return $MaxSize }
+    $size = $MaxSize * ($MaxWidth / $tw) * 0.98
+    $minSize = $MinPx * 72.0 / 96.0 / $script:scale
+    return [math]::Max($minSize, $size)
 }
 
+# Status line: fitted again each time its text changes (up to 2 lines in its frame).
+function Update-StatusFont {
+    if (-not $script:cardRect) { return }
+    $mg = [System.Drawing.Graphics]::FromHwnd($script:backdrop.Handle)
+    try {
+        $script:fitStatusSize = Get-FitFontSize $mg $script:statusText 'Segoe UI' 16 ([System.Drawing.FontStyle]::Regular) ([double](($script:cardRect.Width - (Px 40)) * 1.8)) 11
+    } finally { $mg.Dispose() }
+    Set-ScriptFont 'fontStatus' 'Segoe UI' $script:fitStatusSize ([System.Drawing.FontStyle]::Regular) 11
+    $script:statusFitFor = $script:statusText
+}
+
+# ============================================================
+# Layout: every size follows the screen resolution.
+# Designed for 1920x1080 (1080x1920 on a portrait screen), so the
+# overlay keeps the same look from 1024x768 / 1280x720 up to 4K-5K.
+# Wide screens: card + log side by side. Narrow or portrait screens:
+# card on top, log below. Every row is measured with its real font,
+# so nothing leaves its frame.
+# ============================================================
 function Layout {
     $W = $form.ClientSize.Width
     $H = $form.ClientSize.Height
+    if ($W -lt 1 -or $H -lt 1) { return }
 
-    # ---- particles (positions + speeds), re-seeded on resize ----
-    if ($W -gt 0 -and $H -gt 0 -and -not $script:particles) {
-        $script:particles = New-Object object[] $script:particleCount
-        for ($i = 0; $i -lt $script:particleCount; $i++) {
-            $script:particles[$i] = @{
-                x = [single]($script:rand.NextDouble() * $W)
-                y = [single]($script:rand.NextDouble() * $H)
-                r = [single](0.8 + $script:rand.NextDouble() * 1.6)
-                spd = [single](6 + $script:rand.NextDouble() * 14)
-                phase = [single]($script:rand.NextDouble() * 6.28)
-                twinkle = [single](0.6 + $script:rand.NextDouble() * 1.2)
-            }
-        }
+    $stacked = ($W -lt $H * 1.2)
+    if ($stacked) { $refW = 1080.0; $refH = 1920.0 } else { $refW = 1920.0; $refH = 1080.0 }
+    $script:scale = [math]::Max(0.5, [math]::Min(4.0, [math]::Min($W / $refW, $H / $refH)))
+
+    # ---- widths: side by side, or stacked when the screen is too narrow ----
+    $margin = Px 48
+    $gap = Px 20
+    $availW = $W - 2 * $margin
+    if (-not $stacked) {
+        $termW = [int][math]::Min($availW * 0.46, (Px 1100))
+        $cardW = [int][math]::Min((Px 860), $availW - $gap - $termW)
+        if ($cardW -lt (Px 420)) { $stacked = $true }
+    }
+    if ($stacked) {
+        $cardW = [int][math]::Min((Px 900), $availW)
+        $termW = $cardW
     }
 
-    # ---- text auto-fit (measured before the card width is known) ----
-    $mg = [System.Graphics.Graphics]::FromHwnd($script:backdrop.Handle)
-    $cardAvail = [single]($W - [int](64 * $script:scale))
-    $script:fitHeadSize = Get-FitFontSize $mg $script:headText 'Segoe UI' 13 ([System.Drawing.FontStyle]::Bold) ([single]([math]::Min(760, $cardAvail - [int](40 * $script:scale))))
-    $script:fitTitleSize = Get-FitFontSize $mg $script:titleText 'Segoe UI' 25 ([System.Drawing.FontStyle]::Bold) ([single]([math]::Min(760, $cardAvail - [int](48 * $script:scale))))
-    $script:fitStatusSize = Get-FitFontSize $mg $script:statusText 'Segoe UI' 16 ([System.Drawing.FontStyle]::Regular) ([single]([math]::Min(760, $cardAvail - [int](32 * $script:scale))))
-    $script:fitFooterSize = Get-FitFontSize $mg $script:bottomText 'Segoe UI' 12 ([System.Drawing.FontStyle]::Regular) ([single]($W * 0.88))
-    $mg.Dispose()
+    # ---- fonts, fitted to the card / screen width ----
+    $bold = [System.Drawing.FontStyle]::Bold
+    $regular = [System.Drawing.FontStyle]::Regular
+    $mg = [System.Drawing.Graphics]::FromHwnd($script:backdrop.Handle)
+    try {
+        $inner = [double]($cardW - (Px 56))
+        $script:fitHeadSize = Get-FitFontSize $mg $script:headText 'Segoe UI' 13 $bold $inner 9
+        $script:fitTitleSize = Get-FitFontSize $mg ($script:titleText + '...') 'Segoe UI' 25 $bold $inner 14
+        $script:fitStatusSize = Get-FitFontSize $mg $script:statusText 'Segoe UI' 16 $regular ([double](($cardW - (Px 40)) * 1.8)) 11
+        $script:fitFooterSize = Get-FitFontSize $mg $script:bottomText 'Segoe UI' 12 $regular ([double]($W * 0.88)) 9
+        Set-ScriptFont 'fontHead' 'Segoe UI' $script:fitHeadSize $bold 9
+        Set-ScriptFont 'fontTitle' 'Segoe UI' $script:fitTitleSize $bold 14
+        Set-ScriptFont 'fontStatus' 'Segoe UI' $script:fitStatusSize $regular 11
+        Set-ScriptFont 'fontSmall' 'Segoe UI' 12 $regular 10
+        Set-ScriptFont 'fontPercent' 'Segoe UI' 13 $bold 10
+        Set-ScriptFont 'fontHack' 'Consolas' 10 $regular 9
+        Set-ScriptFont 'fontFooter' 'Segoe UI' $script:fitFooterSize $regular 9
+        Set-ScriptFont 'fontTermTitle' 'Segoe UI' 10 $bold 9
+        $script:statusFitFor = $script:statusText
+        $pctW = [int]$mg.MeasureString('100%', $script:fontPercent).Width
+    } finally { $mg.Dispose() }
 
-    # ---- live log terminal (right column) ----
-    $termH = [int]($H * 0.54)
-    $termW = [int][math]::Min([int]($W * 0.45), 1100)
+    # ---- rows of the card, measured with their real fonts ----
+    $insetY = Px 26
+    $headH = [int]($script:fontHead.Height * 1.6)
+    $titleH = [int]($script:fontTitle.Height * 1.35)
+    $logoGapTop = Px 16
+    $logoGapBot = Px 18
+    $statusH = [int]($script:fontStatus.Height * 2.3)
+    $barH = [int][math]::Max((Px 18), $script:fontPercent.Height + (Px 6))
+    $barGap = Px 16
+    $script:sumLineH = [int]($script:fontSmall.Height + (Px 4))
+    $summaryH = 2 * $script:sumLineH + (Px 8)
+    $fixedH = 2 * $insetY + $headH + $titleH + $logoGapTop + $logoGapBot + $statusH + $barGap + $barH + $barGap + $summaryH
 
-    # ---- central glass card + terminal as a centered group ----
-    $termGap = [int](20 * $script:scale)
-    $maxCardW = $W - [int](48 * $script:scale) * 2 - $termGap - $termW
-    if ($maxCardW -lt 360) { $maxCardW = [int]([math]::Max(300, $W * 0.5)) }
-    $cardW = [int][math]::Max(360, [math]::Min(860, $maxCardW))
-    $groupW = $cardW + $termGap + $termW
-    $groupX = [int]([math]::Max([int](48 * $script:scale), ($W - $groupW) / 2))
-    $cardX = $groupX
-    $cardY = [int]($H * 0.10)
-    $cardH = [int]($H * 0.64)
-    if ($cardH -gt $H - 2 * $cardY) { $cardH = $H - 2 * $cardY }
+    # ---- footer at the bottom, sized from its font ----
+    $script:footerTextH = [int]($script:fontFooter.Height * 1.5)
+    $script:footerY = [int][math]::Min($H * 0.90, $H - (Px 14) - $script:footerTextH - (Px 10))
+    $topY = [int]($H * 0.05)
+    $areaH = $script:footerY - (Px 18) - $topY
+
+    # ---- card height: the logo takes what is left, down to nothing on tiny screens ----
+    if ($stacked) {
+        $termMin = [int][math]::Max((Px 160), 5 * ($script:fontHack.Height + 4) + (Px 50))
+        $cardMax = $areaH - $gap - $termMin
+        $logoWant = [math]::Min($script:logoDisplay, [math]::Min($cardW * 0.40, $H * 0.20))
+    } else {
+        $cardMax = $areaH
+        $logoWant = [math]::Min($script:logoDisplay, [math]::Min($cardW * 0.40, $H * 0.30))
+    }
+    $logoSz = [int][math]::Min($logoWant, $cardMax - $fixedH)
+    if ($logoSz -lt (Px 40)) { $logoSz = 0 }
+    $cardH = [int]($fixedH + $logoSz)
+
+    if ($stacked) {
+        $termH = [int][math]::Min((Px 900), $areaH - $gap - $cardH)
+        if ($termH -lt (Px 80)) { $termH = Px 80 }
+        $groupH = $cardH + $gap + $termH
+        $cardX = [int](($W - $cardW) / 2)
+        $cardY = [int]($topY + [math]::Max(0, ($areaH - $groupH) / 2))
+        $termX = [int](($W - $termW) / 2)
+        $termY = $cardY + $cardH + $gap
+    } else {
+        $groupW = $cardW + $gap + $termW
+        $cardX = [int](($W - $groupW) / 2)
+        $cardY = [int]($topY + [math]::Max(0, ($areaH - $cardH) / 2))
+        $termH = [int][math]::Max([math]::Min($cardH, (Px 220)), $cardH * 0.85)
+        $termX = $cardX + $cardW + $gap
+        $termY = [int]($cardY + ($cardH - $termH) / 2)
+    }
     $script:cardRect = New-Object System.Drawing.RectangleF([single]$cardX, [single]$cardY, [single]$cardW, [single]$cardH)
-    $script:cardRadius = [single](18 * $script:scale)
-
-    # terminal just right of the card, vertically centered on it
-    $termX = $cardX + $cardW + $termGap
-    $termY = [int]($cardY + ($cardH - $termH) / 2)
+    $script:cardRadius = [single](Px 18)
     $script:termRect = New-Object System.Drawing.RectangleF([single]$termX, [single]$termY, [single]$termW, [single]$termH)
-    $script:termRadius = [single](14 * $script:scale)
-    $script:hackerPad = [int](14 * $script:scale)
+    $script:termRadius = [single](Px 14)
+    $script:hackerPad = Px 14
 
-    # ---- vertical budget inside the card: fit every row inside the frame ----
-    $insetY = [int](28 * $script:scale)
-    $headH = [int]($script:fitHeadSize * 2.0) + [int](10 * $script:scale)
-    $titleH = [int]([math]::Max($script:fitTitleSize * 1.9, 34)) + [int](12 * $script:scale)
-    $logoW = [int][math]::Min($script:logoDisplay, [math]::Min([math]::Max(120, $cardW * 0.38), [math]::Floor(($H * 0.30))))
-    $logoH = $logoW
-    $statusH = [int]([math]::Max($script:fitStatusSize * 1.9, 26)) + [int](12 * $script:scale)
-    $barH = [int](14 * $script:scale)
-    $barGap = [int](20 * $script:scale)
-    $totalNeeded = [int]($insetY + $headH + $titleH + $logoH + $statusH + $barH + $barGap + [int](24 * $script:scale))
-    $scaleF = [math]::Min(1.0, ($cardH - [int](2 * $insetY)) / [math]::Max(1, $totalNeeded))
-    if ($scaleF -lt 1.0) {
-        $headH = [int]($headH * $scaleF)
-        $titleH = [int]($titleH * $scaleF)
-        $logoW = [int]($logoW * $scaleF)
-        $logoH = $logoW
-        $statusH = [int]($statusH * $scaleF)
-    }
-
-    # ---- headline / title (centered on the CARD, not the screen) ----
-    $script:headY = $cardY + $insetY
-    $script:headRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:headY, [single]$cardW, [single]$headH)
-    $script:titleY = $script:headY + $headH
-    $script:titleRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:titleY, [single]$cardW, [single]$titleH)
+    # ---- headline / title (centered on the CARD) ----
+    $y = $cardY + $insetY
+    $script:headRect = New-Object System.Drawing.RectangleF([single]$cardX, [single]$y, [single]$cardW, [single]$headH)
+    $script:headY = [single]($y + ($headH - $script:fontHead.Height) / 2)
+    $y += $headH
+    $script:titleY = $y
+    $script:titleRect = New-Object System.Drawing.RectangleF([single]$cardX, [single]$y, [single]$cardW, [single]$titleH)
+    $y += $titleH + $logoGapTop
 
     # ---- logo (with orbital ring) ----
-    $script:logoW = $logoW
-    $script:logoH = $logoH
+    $script:logoW = $logoSz
+    $script:logoH = $logoSz
     $script:logoCX = [single]($cardX + $cardW / 2)
-    $script:logoCY = [single]($script:titleY + $titleH + [int](18 * $script:scale) + $script:logoH / 2)
-    $script:logoX = [int]($script:logoCX - $script:logoW / 2)
-    $script:logoY = [int]($script:logoCY - $script:logoH / 2)
+    $script:logoCY = [single]($y + $logoSz / 2)
+    $script:logoX = [int]($script:logoCX - $logoSz / 2)
+    $script:logoY = [int]($script:logoCY - $logoSz / 2)
+    # GIF frames are prepared at the exact display size: new size = prepare them again
+    if ($script:logoAnimImg -and $script:logoFrameCount -gt 0 -and $script:logoProcSize -ne $logoSz) {
+        for ($i = 0; $i -lt $script:logoFrameCount; $i++) {
+            if ($script:logoFrames[$i]) { $script:logoFrames[$i].Dispose(); $script:logoFrames[$i] = $null }
+            $script:logoFrameProcessed[$i] = $false
+        }
+        $script:logoProcSize = $logoSz
+    }
+    $y += $logoSz + $logoGapBot
 
     # ---- pre-render orbital ring (avoids per-frame GDI+ allocation) ----
     if ($script:ringFrames) { foreach ($b in $script:ringFrames) { if ($b) { $b.Dispose() } } }
     $script:ringFrames = $null
-    $ringR = [single]($script:logoW * 0.52)
-    $diam = [int]([math]::Ceiling($ringR * 2 * 1.15))
-    $script:ringFrames = New-Object object[] 36
-    for ($i = 0; $i -lt 36; $i++) {
-        $bmp = New-Object System.Drawing.Bitmap($diam, $diam)
-        $bg = [System.Drawing.Graphics]::FromImage($bmp)
-        $bg.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-        $cx = $diam / 2
-        $rr = New-Object System.Drawing.RectangleF([single]($cx - $ringR), [single]($cx - $ringR), [single]($ringR * 2), [single]($ringR * 2))
-        $base = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(70, 120, 130, 180), [single](1.2 * $script:scale))
-        $bg.DrawEllipse($base, $rr.X, $rr.Y, $rr.Width, $rr.Height)
-        $base.Dispose()
-        $pa = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(210, 0, 229, 255), [single](2.4 * $script:scale))
-        $pa.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-        $pa.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-        $ang = [single]($i * 10)
-        $bg.DrawArc($pa, $rr, $ang, 90)
-        $pa.Dispose()
-        $pb = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(170, 124, 77, 255), [single](2.4 * $script:scale))
-        $pb.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-        $pb.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-        $bg.DrawArc($pb, $rr, ($ang + 180) % 360, 90)
-        $pb.Dispose()
-        $bg.Dispose()
-        $script:ringFrames[$i] = $bmp
+    if ($logoSz -gt 0) {
+        $ringR = [single]($logoSz * 0.52)
+        $diam = [int]([math]::Ceiling($ringR * 2 * 1.15))
+        $script:ringFrames = New-Object object[] 36
+        for ($i = 0; $i -lt 36; $i++) {
+            $bmp = New-Object System.Drawing.Bitmap($diam, $diam)
+            $bg = [System.Drawing.Graphics]::FromImage($bmp)
+            $bg.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+            $cx = $diam / 2
+            $rr = New-Object System.Drawing.RectangleF([single]($cx - $ringR), [single]($cx - $ringR), [single]($ringR * 2), [single]($ringR * 2))
+            $base = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(70, 120, 130, 180), [single][math]::Max(1, 1.2 * $script:scale))
+            $bg.DrawEllipse($base, $rr.X, $rr.Y, $rr.Width, $rr.Height)
+            $base.Dispose()
+            $pa = New-Object System.Drawing.Pen($script:ringA, [single][math]::Max(1.5, 2.4 * $script:scale))
+            $pa.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+            $pa.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+            $ang = [single]($i * 10)
+            $bg.DrawArc($pa, $rr, $ang, 90)
+            $pa.Dispose()
+            $pb = New-Object System.Drawing.Pen($script:ringB, [single][math]::Max(1.5, 2.4 * $script:scale))
+            $pb.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+            $pb.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+            $bg.DrawArc($pb, $rr, ($ang + 180) % 360, 90)
+            $pb.Dispose()
+            $bg.Dispose()
+            $script:ringFrames[$i] = $bmp
+        }
+        $script:animStep = [int]($diam / 2)
     }
-    $script:animStep = [int]($diam / 2)
 
-    # ---- status (centered on the CARD) ----
-    $script:statusY = [int]($script:logoCY + $script:logoH / 2 + [int](20 * $script:scale))
-    $script:statusRect = New-Object System.Drawing.RectangleF([single]$cardX, $script:statusY, [single]$cardW, [single]$statusH)
+    # ---- status (centered on the CARD, up to 2 lines) ----
+    $script:statusY = $y
+    $script:statusRect = New-Object System.Drawing.RectangleF([single]$cardX, [single]$y, [single]$cardW, [single]$statusH)
+    $y += $statusH + $barGap
 
-    # ---- progress bar + percent chip (centered on the CARD) ----
-    $script:barY = [int]($script:statusY + $statusH + [int](18 * $script:scale))
-    $script:barW = [int]($cardW * 0.58)
+    # ---- progress bar + percent chip, centered together on the CARD ----
+    $script:chipW = [int][math]::Max((Px 56), $pctW + (Px 14))
+    $script:chipH = $barH
+    $chipGap = Px 12
+    $script:barW = [int][math]::Min($cardW * 0.58, $cardW - (Px 40) - $chipGap - $script:chipW)
     $script:barH = $barH
-    $script:barX = [int]($cardX + ($cardW - $script:barW) / 2)
-    $script:chipW = [int](56 * $script:scale)
-    $script:chipH = $script:barH
-    $script:chipX = $script:barX + $script:barW + [int](12 * $script:scale)
-    $script:chipY = $script:barY
+    $script:barX = [int]($cardX + ($cardW - ($script:barW + $chipGap + $script:chipW)) / 2)
+    $script:barY = $y
+    $script:chipX = $script:barX + $script:barW + $chipGap
+    $script:chipY = $y
+    $y += $barH + $barGap
 
-    # ---- summary (centered on the CARD) ----
-    $script:summaryY = $script:barY + $script:barH + [int](20 * $script:scale)
+    # ---- summary (2 lines, room kept from the start; step / time while running) ----
+    $script:summaryY = $y
 
-    # ---- footer ----
-    $script:footerY = [int]($H * 0.885)
-    $script:footerRect = New-Object System.Drawing.RectangleF(0, $script:footerY, $W, 40)
+    # ---- what changes every frame: the card only (+ the log panel when a line comes) ----
+    $pad = Px 24
+    $script:cardDirty = New-Object System.Drawing.Rectangle(([int]$cardX - $pad), ([int]$cardY - $pad), ([int]$cardW + 2 * $pad), ([int]$cardH + 2 * $pad))
+    $script:termDirtyRect = New-Object System.Drawing.Rectangle(([int]$termX - 2), ([int]$termY - 2), ([int]$termW + 4), ([int]$termH + 4))
+
+    Build-StaticLayer $W $H
 }
 
 # ============================================================
@@ -557,6 +658,10 @@ $script:fitHeadSize = 13
 $script:fitTitleSize = 25
 $script:fitStatusSize = 16
 $script:fitFooterSize = 12
+$script:statusFitFor = ''
+$script:sumLineH = 24
+$script:footerTextH = 40
+$script:footerY = 0
 $script:fontHead = New-ScaledFont 'Segoe UI' $script:fitHeadSize ([System.Drawing.FontStyle]::Bold)
 $script:fontTitle = New-ScaledFont 'Segoe UI' $script:fitTitleSize ([System.Drawing.FontStyle]::Bold)
 $script:fontStatus = New-ScaledFont 'Segoe UI' $script:fitStatusSize ([System.Drawing.FontStyle]::Regular)
@@ -584,14 +689,349 @@ $script:fmtLeft = New-Object System.Drawing.StringFormat
 $script:fmtLeft.Alignment = [System.Drawing.StringAlignment]::Near
 $script:fmtLeft.LineAlignment = [System.Drawing.StringAlignment]::Near
 
-# ---- particles: pre-allocated brushes (NO per-frame allocation) ----
-$script:brushParticles = New-Object object[] 16
-for ($i = 0; $i -lt 16; $i++) {
-    $a = [int](8 + $i * 7)
-    $script:brushParticles[$i] = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($a, 235, 240, 255))
-}
-$script:particleCount = 36
 $script:rand = New-Object System.Random
+$script:termDirty = $true
+$script:staticLayer = $null
+$script:termHdrH = 30
+$script:doneAt = $null
+$script:ringA = [System.Drawing.Color]::FromArgb(210, 0, 229, 255)
+$script:ringB = [System.Drawing.Color]::FromArgb(170, 124, 77, 255)
+$script:cardDirty = New-Object System.Drawing.Rectangle(0, 0, 1, 1)
+$script:termDirtyRect = New-Object System.Drawing.Rectangle(0, 0, 1, 1)
+$script:logoProcSize = -1
+
+# Brushes of the log lines, made once per colour and fade step (no allocation per frame).
+$script:lineBrushes = @{}
+function Get-LineBrush {
+    param([System.Drawing.Color]$Color, [double]$Fade)
+    $q = [int][math]::Round($Fade * 10)
+    $key = '{0}:{1}' -f $Color.ToArgb(), $q
+    $b = $script:lineBrushes[$key]
+    if (-not $b) {
+        $f = $q / 10.0
+        $b = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int]($Color.R * $f), [int]($Color.G * $f), [int]($Color.B * $f)))
+        $script:lineBrushes[$key] = $b
+    }
+    return $b
+}
+
+# Longest start of the text that fits (binary search, done once per line and width).
+function Get-FitText {
+    param($g, [string]$Text, [single]$MaxW)
+    if ($g.MeasureString($Text, $script:fontHack).Width -le $MaxW) { return $Text }
+    $lo = 1; $hi = $Text.Length
+    while ($lo -lt $hi) {
+        $mid = [int][math]::Floor(($lo + $hi + 1) / 2)
+        if ($g.MeasureString($Text.Substring(0, $mid) + '...', $script:fontHack).Width -le $MaxW) { $lo = $mid } else { $hi = $mid - 1 }
+    }
+    return $Text.Substring(0, $lo).TrimEnd() + '...'
+}
+
+# Soft light: radial gradient that fades out to transparent (bell-shaped falloff).
+function Fill-SoftEllipse {
+    param($g, [double]$Cx, [double]$Cy, [double]$Rx, [double]$Ry, [System.Drawing.Color]$Color)
+    if ($Rx -lt 1 -or $Ry -lt 1) { return }
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $p.AddEllipse([single]($Cx - $Rx), [single]($Cy - $Ry), [single](2 * $Rx), [single](2 * $Ry))
+    $b = New-Object System.Drawing.Drawing2D.PathGradientBrush($p)
+    $b.CenterColor = $Color
+    $b.SurroundColors = [System.Drawing.Color[]]@([System.Drawing.Color]::FromArgb(0, $Color.R, $Color.G, $Color.B))
+    $b.SetSigmaBellShape(1.0, 1.0)
+    $g.FillPath($b, $p)
+    $b.Dispose(); $p.Dispose()
+}
+
+function Draw-PartialPolyline {
+    param($g, $Pen, [System.Drawing.PointF[]]$Pts, [double]$T)
+    if ($T -le 0) { return }
+    $lens = @(); $total = 0.0
+    for ($i = 1; $i -lt $Pts.Count; $i++) {
+        $l = [math]::Sqrt([math]::Pow($Pts[$i].X - $Pts[$i - 1].X, 2) + [math]::Pow($Pts[$i].Y - $Pts[$i - 1].Y, 2))
+        $lens += $l; $total += $l
+    }
+    $left = $total * [math]::Min(1.0, $T)
+    for ($i = 1; $i -lt $Pts.Count -and $left -gt 0; $i++) {
+        $a = $Pts[$i - 1]; $b = $Pts[$i]; $l = $lens[$i - 1]
+        if ($left -ge $l) { $g.DrawLine($Pen, $a, $b) }
+        else {
+            $f = $left / $l
+            $g.DrawLine($Pen, $a, (New-Object System.Drawing.PointF([single]($a.X + ($b.X - $a.X) * $f), [single]($a.Y + ($b.Y - $a.Y) * $f))))
+        }
+        $left -= $l
+    }
+}
+
+# ============================================================
+# Static layer: everything that never moves, drawn ONCE per layout
+# (background, lights, stars, card glass, log frame, head line,
+# footer). Each frame only copies the repainted part of it.
+# ============================================================
+function Build-StaticLayer {
+    param([int]$W, [int]$H)
+    $bmp = New-Object System.Drawing.Bitmap($W, $H, [System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    try {
+        $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAlias
+        $g.Clear([System.Drawing.Color]::Black)
+        $cr = $script:cardRect
+        $tr = $script:termRect
+        $gx1 = [math]::Min($cr.X, $tr.X); $gy1 = [math]::Min($cr.Y, $tr.Y)
+        $gx2 = [math]::Max($cr.Right, $tr.Right); $gy2 = [math]::Max($cr.Bottom, $tr.Bottom)
+
+        # ---- deep blue-violet halo behind the card + log, two soft lights ----
+        Fill-SoftEllipse $g (($gx1 + $gx2) / 2) (($gy1 + $gy2) / 2) ($W * 0.62) ($H * 0.72) ([System.Drawing.Color]::FromArgb(70, 34, 26, 90))
+        Fill-SoftEllipse $g ($W * 0.22) ($H * 0.28) ($H * 0.45) ($H * 0.45) ([System.Drawing.Color]::FromArgb(34, 0, 229, 255))
+        Fill-SoftEllipse $g ($W * 0.80) ($H * 0.74) ($H * 0.52) ($H * 0.52) ([System.Drawing.Color]::FromArgb(40, 124, 77, 255))
+
+        # ---- star field (fixed: no per-frame cost) ----
+        $rnd = New-Object System.Random(7)
+        $stars = [int][math]::Min(260, 90 * ($W * $H) / (1920.0 * 1080.0))
+        for ($i = 0; $i -lt $stars; $i++) {
+            $sr = [single][math]::Max(0.6, (0.5 + $rnd.NextDouble() * 1.3) * $script:scale)
+            $sb = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb((25 + $rnd.Next(110)), 230, 236, 255))
+            $g.FillEllipse($sb, [single]($rnd.NextDouble() * $W), [single]($rnd.NextDouble() * $H), $sr, $sr)
+            $sb.Dispose()
+        }
+
+        # ---- soft coloured glow around the card ----
+        $cpath = New-RoundRect $cr $script:cardRadius
+        for ($i = 1; $i -le 9; $i++) {
+            $a = [int](18 * (1.0 - $i / 10.0))
+            $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($a, 90, 120, 255), [single]((Px 3) * $i))
+            $g.DrawPath($pen, $cpath)
+            $pen.Dispose()
+        }
+
+        # ---- glass card: vertical gradient, cyan -> violet border, top highlight ----
+        $fill = New-Object System.Drawing.Drawing2D.LinearGradientBrush($cr, [System.Drawing.Color]::FromArgb(120, 30, 34, 54), [System.Drawing.Color]::FromArgb(86, 12, 14, 24), [System.Drawing.Drawing2D.LinearGradientMode]::Vertical)
+        $g.FillPath($fill, $cpath); $fill.Dispose()
+        $bb = New-Object System.Drawing.Drawing2D.LinearGradientBrush($cr, [System.Drawing.Color]::FromArgb(170, 0, 229, 255), [System.Drawing.Color]::FromArgb(170, 124, 77, 255), [System.Drawing.Drawing2D.LinearGradientMode]::ForwardDiagonal)
+        $bp = New-Object System.Drawing.Pen($bb, [single][math]::Max(1, 1.2 * $script:scale))
+        $g.DrawPath($bp, $cpath); $bp.Dispose(); $bb.Dispose()
+        $cpath.Dispose()
+        $hlX1 = [single]($cr.X + $script:cardRadius)
+        $hlX2 = [single]($cr.Right - $script:cardRadius)
+        $hl = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF($hlX1, [single]$cr.Y, [single]($hlX2 - $hlX1), 1)), [System.Drawing.Color]::FromArgb(0, 255, 255, 255), [System.Drawing.Color]::FromArgb(110, 210, 230, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
+        $hl.SetSigmaBellShape(0.6)
+        $hlPen = New-Object System.Drawing.Pen($hl, [single][math]::Max(1, $script:scale))
+        $g.DrawLine($hlPen, $hlX1, [single]($cr.Y + 1), $hlX2, [single]($cr.Y + 1))
+        $hlPen.Dispose(); $hl.Dispose()
+
+        # ---- log panel frame + header ----
+        $tpath = New-RoundRect $tr $script:termRadius
+        $tf = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, 8, 10, 16))
+        $g.FillPath($tf, $tpath); $tf.Dispose()
+        $tb = New-Object System.Drawing.Drawing2D.LinearGradientBrush($tr, [System.Drawing.Color]::FromArgb(100, 0, 229, 255), [System.Drawing.Color]::FromArgb(100, 124, 77, 255), [System.Drawing.Drawing2D.LinearGradientMode]::ForwardDiagonal)
+        $tp = New-Object System.Drawing.Pen($tb, [single][math]::Max(1, $script:scale))
+        $g.DrawPath($tp, $tpath); $tp.Dispose(); $tb.Dispose()
+        $tpath.Dispose()
+        $script:termHdrH = [int][math]::Max((30 * $script:scale), $script:fontTermTitle.Height + 12 * $script:scale)
+        $dotX = [single]($tr.X + 16 * $script:scale)
+        $dotY = [single]($tr.Y + $script:termHdrH / 2)
+        $dr = [single](4 * $script:scale)
+        $dg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(60, 80, 250, 140))
+        $g.FillEllipse($dg, [single]($dotX - 2 * $dr), [single]($dotY - 2 * $dr), [single](4 * $dr), [single](4 * $dr)); $dg.Dispose()
+        $dd = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(240, 80, 250, 140))
+        $g.FillEllipse($dd, [single]($dotX - $dr), [single]($dotY - $dr), [single](2 * $dr), [single](2 * $dr)); $dd.Dispose()
+        $g.DrawString('LIVE INSTALL LOG', $script:fontTermTitle, $script:brushHead, [single]($dotX + 12 * $script:scale), [single]($tr.Y + ($script:termHdrH - $script:fontTermTitle.Height) / 2), $script:fmtLeft)
+        $sep = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(60, 90, 110, 140), 1)
+        $g.DrawLine($sep, [single]($tr.X + 12 * $script:scale), [single]($tr.Y + $script:termHdrH), [single]($tr.Right - 12 * $script:scale), [single]($tr.Y + $script:termHdrH))
+        $sep.Dispose()
+
+        # ---- eyebrow head line (spaced caps) ----
+        Invoke-SpacedText $g $script:headText $script:fontHead $script:brushHead ([single]($cr.X + $cr.Width / 2)) ([single]$script:headY) ([single](3 * $script:scale)) ([single]($cr.Width - (Px 56)))
+
+        # ---- footer: gradient hairline + patience note ----
+        $flX1 = [single]($W * 0.20)
+        $flX2 = [single]($W * 0.80)
+        $fl = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF($flX1, [single]$script:footerY, [single]($flX2 - $flX1), 1)), [System.Drawing.Color]::FromArgb(0, 0, 229, 255), [System.Drawing.Color]::FromArgb(120, 124, 77, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
+        $fl.SetSigmaBellShape(0.4)
+        $flPen = New-Object System.Drawing.Pen($fl, 1)
+        $g.DrawLine($flPen, $flX1, [single]$script:footerY, $flX2, [single]$script:footerY)
+        $flPen.Dispose(); $fl.Dispose()
+        $rBot = New-Object System.Drawing.RectangleF(0, [single]($script:footerY + 14 * $script:scale), [single]$W, [single]$script:footerTextH)
+        $g.DrawString($script:bottomText, $script:fontFooter, $script:brushFooter, $rBot, $script:fmtCenter)
+    } finally { $g.Dispose() }
+    $old = $script:staticLayer
+    $script:staticLayer = $bmp
+    if ($old) { $old.Dispose() }
+    $script:termDirty = $true
+}
+
+# ============================================================
+# Dynamic parts
+# ============================================================
+function Draw-LogLines {
+    param($g)
+    $tr = $script:termRect
+    $lh = [int]($script:fontHack.Height + 4)
+    $tx = [single]($tr.X + 14 * $script:scale)
+    $ty = [single]($tr.Y + $script:termHdrH + 10 * $script:scale)
+    $maxLines = [int][math]::Floor(($tr.Height - $script:termHdrH - 16 * $script:scale) / $lh)
+    if ($maxLines -lt 1) { $maxLines = 1 }
+    $maxTextW = [single]($tr.Width - 28 * $script:scale)
+    $n = $script:procBuf.Count
+    if ($n -eq 0) {
+        $g.DrawString('Awaiting installer output...', $script:fontHack, $script:brushDim, $tx, $ty, $script:fmtLeft)
+        return
+    }
+    $start = [math]::Max(0, $n - $maxLines)
+    $shown = $n - $start
+    for ($i = $start; $i -lt $n; $i++) {
+        $item = $script:procBuf[$i]
+        if ($item.FitW -ne $maxTextW) { $item.Fit = Get-FitText $g $item.Text $maxTextW; $item.FitW = $maxTextW }
+        $fade = 0.35 + 0.65 * (($i - $start + 1) / $shown)
+        $g.DrawString($item.Fit, $script:fontHack, (Get-LineBrush $item.Color $fade), $tx, [single]($ty + ($i - $start) * $lh), $script:fmtLeft)
+    }
+}
+
+function Draw-CardDynamic {
+    param($g, [double]$tSec)
+    $script:dotCount = [int][math]::Floor($tSec / 0.35) % 4
+
+    # ---- title (animated dots while running) ----
+    if (-not $script:showSummary) {
+        Invoke-AnimatedDots $g $script:titleText $script:titleRect $script:fontTitle $script:brushWhite
+    } else {
+        $g.DrawString($script:titleText, $script:fontTitle, $script:brushWhite, $script:titleRect, $script:fmtCenter)
+    }
+
+    # ---- orbital ring + logo, or the end animation ----
+    if ($script:logoW -gt 0) {
+        if ($script:ringFrames) {
+            $rf = $script:ringFrames[[int][math]::Floor($tSec * 3) % 36]
+            $g.DrawImage($rf, [single]($script:logoCX - $script:animStep), [single]($script:logoCY - $script:animStep), [single]$rf.Width, [single]$rf.Height)
+        }
+        $frame = $null
+        if ($script:logoFrames -and $script:logoFrameCount -gt 0) { $frame = $script:logoFrames[$script:logoFrameIndex] }
+        if ($frame -and $frame.Width -ne $script:logoW) { $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBilinear }
+
+        if ($script:showSummary -and $script:doneAt) {
+            $te = ([DateTime]::Now - $script:doneAt).TotalSeconds
+            $fadeOut = 1.0 - [math]::Min(1.0, $te / 0.45)
+            if ($frame -and $fadeOut -gt 0.02) {
+                $cm = New-Object System.Drawing.Imaging.ColorMatrix
+                $cm.Matrix33 = [single]$fadeOut
+                $ia = New-Object System.Drawing.Imaging.ImageAttributes
+                $ia.SetColorMatrix($cm)
+                $g.DrawImage($frame, (New-Object System.Drawing.Rectangle($script:logoX, $script:logoY, $script:logoW, $script:logoH)), 0, 0, $frame.Width, $frame.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+                $ia.Dispose()
+            }
+            $ok = ($script:errorCount -eq 0)
+            if ($ok) { $col = [System.Drawing.Color]::FromArgb(46, 204, 113) } else { $col = [System.Drawing.Color]::FromArgb(255, 90, 90) }
+            $q = [math]::Max(0.0, [math]::Min(1.0, ($te - 0.3) / 0.6))
+            $ease = 1.0 - [math]::Pow(1.0 - $q, 3)
+            $cx = $script:logoCX; $cy = $script:logoCY; $L = $script:logoW
+            $pulse = 0.5 + 0.5 * [math]::Sin($te * 2.4)
+            $disk = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int]((22 + 18 * $pulse) * $ease), $col.R, $col.G, $col.B))
+            $rd = [single]($L * 0.34)
+            $g.FillEllipse($disk, [single]($cx - $rd), [single]($cy - $rd), [single](2 * $rd), [single](2 * $rd)); $disk.Dispose()
+            $glow = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(70, $col.R, $col.G, $col.B), [single]($L * 0.14))
+            $main = New-Object System.Drawing.Pen($col, [single]($L * 0.065))
+            foreach ($p in @($glow, $main)) { $p.StartCap = [System.Drawing.Drawing2D.LineCap]::Round; $p.EndCap = [System.Drawing.Drawing2D.LineCap]::Round; $p.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round }
+            if ($ok) {
+                $pts = [System.Drawing.PointF[]]@(
+                    (New-Object System.Drawing.PointF([single]($cx - 0.17 * $L), [single]($cy + 0.01 * $L))),
+                    (New-Object System.Drawing.PointF([single]($cx - 0.05 * $L), [single]($cy + 0.13 * $L))),
+                    (New-Object System.Drawing.PointF([single]($cx + 0.19 * $L), [single]($cy - 0.12 * $L))))
+                Draw-PartialPolyline $g $glow $pts $ease
+                Draw-PartialPolyline $g $main $pts $ease
+            } else {
+                $d = 0.13 * $L
+                $l1 = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([single]($cx - $d), [single]($cy - $d))), (New-Object System.Drawing.PointF([single]($cx + $d), [single]($cy + $d))))
+                $l2 = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([single]($cx + $d), [single]($cy - $d))), (New-Object System.Drawing.PointF([single]($cx - $d), [single]($cy + $d))))
+                foreach ($p in @($glow, $main)) {
+                    Draw-PartialPolyline $g $p $l1 ([math]::Min(1.0, $ease * 2))
+                    Draw-PartialPolyline $g $p $l2 ([math]::Max(0.0, $ease * 2 - 1))
+                }
+            }
+            $glow.Dispose(); $main.Dispose()
+        } elseif ($frame) {
+            $g.DrawImage($frame, [single]$script:logoX, [single]$script:logoY, [single]$script:logoW, [single]$script:logoH)
+        }
+        $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+    }
+
+    # ---- status ----
+    $statusBrush = New-Object System.Drawing.SolidBrush($script:statusColor)
+    if ($script:showSummary -and $script:errorCount -eq 0) {
+        Invoke-AnimatedDots $g $script:statusText $script:statusRect $script:fontStatus $statusBrush
+    } else {
+        $g.DrawString($script:statusText, $script:fontStatus, $statusBrush, $script:statusRect, $script:fmtCenter)
+    }
+    $statusBrush.Dispose()
+
+    # ---- progress bar: track, gradient fill, moving shine, glowing head ----
+    $bhh = [single][math]::Max(8, $script:barH - 4)
+    $full = New-Object System.Drawing.RectangleF([single]$script:barX, [single]($script:barY + ($script:barH - $bhh) / 2), [single]$script:barW, $bhh)
+    if ($full.Width -gt 0) {
+        $rad = [single]($bhh / 2)
+        $path = New-RoundRect $full $rad
+        $g.FillPath($script:brushTrack, $path)
+        $g.DrawPath($script:penTrack, $path)
+        $path.Dispose()
+        $ratio = [math]::Max(0.0, [math]::Min(1.0, $script:displayed))
+        $fw = $full.Width * $ratio
+        if ($fw -ge 1) {
+            $fill = New-Object System.Drawing.RectangleF($full.X, $full.Y, [single][math]::Max($fw, $bhh), $full.Height)
+            $path = New-RoundRect $fill $rad
+            $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF($full.X, $full.Y, $full.Width, $full.Height)), [System.Drawing.Color]::FromArgb(124, 77, 255), [System.Drawing.Color]::FromArgb(0, 229, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
+            $g.FillPath($grad, $path)
+            $grad.Dispose()
+            $st = ($tSec % 1.6) / 1.6
+            $shW = [single](80 * $script:scale)
+            $sxp = [single]($fill.X + $fill.Width * $st)
+            $old = $g.Clip
+            $g.SetClip($path)
+            $sh = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF([single]($sxp - $shW / 2), $full.Y, $shW, $full.Height)), [System.Drawing.Color]::FromArgb(0, 255, 255, 255), [System.Drawing.Color]::FromArgb(80, 255, 255, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
+            $sh.SetSigmaBellShape(0.5)
+            $g.FillRectangle($sh, [single]($sxp - $shW / 2), $full.Y, $shW, $full.Height)
+            $sh.Dispose()
+            $g.Clip = $old
+            $old.Dispose()
+            $path.Dispose()
+            if ($ratio -lt 0.999) {
+                $hx = [single]($fill.Right - $rad)
+                $hy = [single]($full.Y + $rad)
+                $hg = [single]($bhh * 0.95)
+                $g.FillEllipse($script:brushHeadGlow, [single]($hx - $hg), [single]($hy - $hg), [single](2 * $hg), [single](2 * $hg))
+                $hd = [single]($bhh * 0.30)
+                $g.FillEllipse($script:brushWhite, [single]($hx - $hd), [single]($hy - $hd), [single](2 * $hd), [single](2 * $hd))
+            }
+        }
+    }
+
+    # ---- percent chip ----
+    $chipRect = New-Object System.Drawing.RectangleF([single]$script:chipX, [single]$script:chipY, [single]$script:chipW, [single]$script:chipH)
+    $chipPath = New-RoundRect $chipRect ([single]($script:chipH / 2))
+    $g.FillPath($script:brushChip, $chipPath)
+    $g.DrawPath($script:penChip, $chipPath)
+    $chipPath.Dispose()
+    $g.DrawString(('{0}%' -f [int][math]::Round($script:displayed * 100)), $script:fontPercent, $script:brushWhite, $chipRect, $script:fmtCenter)
+
+    # ---- step / elapsed time while running, summary at the end ----
+    $r1 = New-Object System.Drawing.RectangleF([single]$script:cardRect.X, [single]$script:summaryY, [single]$script:cardRect.Width, [single]$script:sumLineH)
+    if ($script:showSummary) {
+        $r2 = New-Object System.Drawing.RectangleF([single]$script:cardRect.X, [single]($script:summaryY + $script:sumLineH), [single]$script:cardRect.Width, [single]$script:sumLineH)
+        $g.DrawString($script:summaryDuration, $script:fontSmall, $script:brushGray, $r1, $script:fmtCenter)
+        $g.DrawString($script:summaryResult, $script:fontSmall, $script:brushGray, $r2, $script:fmtCenter)
+    } else {
+        $el = [DateTime]::Now - $script:startTime
+        if ($el.TotalHours -ge 1) { $elT = '{0}:{1:00}:{2:00}' -f [int][math]::Floor($el.TotalHours), $el.Minutes, $el.Seconds }
+        else { $elT = '{0:00}:{1:00}' -f $el.Minutes, $el.Seconds }
+        $info = if ($script:statusCount -gt 0) { "STEP $($script:statusCount)   $([char]0x2022)   ELAPSED $elT" } else { "ELAPSED $elT" }
+        $g.DrawString($info, $script:fontSmall, $script:brushDim, $r1, $script:fmtCenter)
+    }
+}
+
+# ============================================================
+# Window
+# ============================================================
+$script:brushHeadGlow = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 0, 229, 255))
+$script:brushChip = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 60, 90, 200))
+$script:penChip = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(170, 0, 229, 255), 1)
+$script:penTrack = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(60, 120, 130, 170), 1)
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'LexBoosT OS'
@@ -617,243 +1057,58 @@ try {
     $m = $script:backdrop.GetType().GetMethod('SetStyle', [System.Reflection.BindingFlags]::Instance -bor [System.Reflection.BindingFlags]::NonPublic)
     if ($m) { [void]$m.Invoke($script:backdrop, @($style, $true)) }
 } catch { }
+
+# Paint: copy the repainted part of the static layer (plain copy, no blending),
+# then draw only the dynamic parts that this repaint touches.
 $script:backdrop.Add_Paint({
     param($ctrl, $e)
     $g = $e.Graphics
-    $g.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceOver
+    $clip = $e.ClipRectangle
+    if ($clip.Width -lt 1 -or $clip.Height -lt 1) { return }
+    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+    if ($script:staticLayer) {
+        $g.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+        $g.DrawImage($script:staticLayer, $clip, $clip, [System.Drawing.GraphicsUnit]::Pixel)
+        $g.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceOver
+    } else {
+        $g.Clear([System.Drawing.Color]::Black)
+    }
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
     $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAlias
-    $W = $script:backdrop.Width
-    $H = $script:backdrop.Height
-    if ($W -lt 1 -or $H -lt 1) { return }
-
-    $nowMs = [DateTime]::Now.Ticks / 10000
+    if (-not $script:cardRect) { return }
     $tSec = ([DateTime]::Now - $script:startTime).TotalSeconds
-
-    # ---- background: pure black ----
-    $g.Clear([System.Drawing.Color]::FromArgb(0, 0, 0))
-
-    # ---- white fading particles (pre-allocated brushes, no per-frame alloc) ----
-    if ($script:particles) {
-        $dt = 0.016
-        if ($script:lastPaintMs -gt 0) {
-            $dt = ($nowMs - $script:lastPaintMs) / 1000.0
-            if ($dt -gt 0.25) { $dt = 0.25 }
-            if ($dt -le 0) { $dt = 0.016 }
-        }
-        for ($i = 0; $i -lt $script:particles.Count; $i++) {
-            $pt = $script:particles[$i]
-            # drift upward, wrap at edges
-            $pt.y -= $pt.spd * $dt
-            if ($pt.y -lt -4) {
-                $pt.y = [single]($H + 4)
-                $pt.x = [single]($script:rand.NextDouble() * $W)
-            }
-            # fade: twinkle 0..1 -> brush index
-            $tw = 0.5 + 0.5 * [Math]::Sin($tSec * $pt.twinkle + $pt.phase)
-            $bi = [int]($tw * 15.5)
-            if ($bi -lt 0) { $bi = 0 } elseif ($bi -gt 15) { $bi = 15 }
-            $d = $pt.r * 2
-            $g.FillEllipse($script:brushParticles[$bi], $pt.x, $pt.y, $d, $d)
-        }
-    }
-
-    # ---- live log terminal card ----
-    $tr = $script:termRect
-    $tpath = New-RoundRect $tr $script:termRadius
-    $g.FillPath($script:brushTermFill, $tpath)
-    $g.DrawPath($script:brushTermBorder, $tpath)
-    $tpath.Dispose()
-    $hdrH = [int](30 * $script:scale)
-    $dotX = [single]($tr.X + 16 * $script:scale)
-    $dotY = [single]($tr.Y + $hdrH / 2)
-    $pulse = 0.55 + 0.45 * [Math]::Sin($tSec * 2.2)
-    $dcol = [System.Drawing.Color]::FromArgb([int](120 + 135 * $pulse), 80, 250, 140)
-    $dbrush = New-Object System.Drawing.SolidBrush($dcol)
-    $g.FillEllipse($dbrush, [single]($dotX - 4 * $script:scale), [single]($dotY - 4 * $script:scale), [single](8 * $script:scale), [single](8 * $script:scale))
-    $dbrush.Dispose()
-    $g.DrawString('LIVE INSTALL LOG', $script:fontTermTitle, $script:brushHead, [single]($dotX + 12 * $script:scale), [single]($tr.Y + [int](8 * $script:scale)), $script:fmtLeft)
-    $sepY = [single]($tr.Y + $hdrH)
-    $sep = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(60, 90, 110, 140), 1)
-    $g.DrawLine($sep, [single]($tr.X + 12 * $script:scale), $sepY, [single]($tr.Right - 12 * $script:scale), $sepY)
-    $sep.Dispose()
-    $n = $script:procBuf.Count
-    $lh = [int]($script:fontHack.Height + 4)
-    $tx = [single]($tr.X + 14 * $script:scale)
-    $ty = [single]($tr.Y + $hdrH + [int](10 * $script:scale))
-    $maxLines = [int](($tr.Height - $hdrH - 16 * $script:scale) / $lh)
-    if ($maxLines -lt 1) { $maxLines = 1 }
-    $maxTextW = [single]($tr.Width - 28 * $script:scale)
-    $clipRect = New-Object System.Drawing.RectangleF([single]$tr.X, [single]$tr.Y, [single]$tr.Width, [single]$tr.Height)
-    $oldClip = $g.Clip
-    $g.SetClip($clipRect)
-    if ($n -eq 0) {
-        $g.DrawString('Awaiting installer output...', $script:fontHack, $script:brushDim, $tx, $ty, $script:fmtLeft)
-    } else {
-        $start = 0
-        if ($n -gt $maxLines) { $start = $n - $maxLines }
-        $shown = $n - $start
-        for ($i = $start; $i -lt $n; $i++) {
-            $item = $script:procBuf[$i]
-            $lineText = $item.Text
-            if ($g.MeasureString($lineText, $script:fontHack).Width -gt $maxTextW) {
-                while ($lineText.Length -gt 1 -and $g.MeasureString($lineText + '...', $script:fontHack).Width -gt $maxTextW) {
-                    $lineText = $lineText.Substring(0, $lineText.Length - 1)
-                }
-                $lineText = $lineText.TrimEnd() + '...'
-            }
-            $fade = 0.35 + 0.65 * (($i - $start + 1) / $shown)
-            $base = $item.Color
-            $c = [System.Drawing.Color]::FromArgb([int]($base.R * $fade), [int]($base.G * $fade), [int]($base.B * $fade))
-            $sb = New-Object System.Drawing.SolidBrush($c)
-            $g.DrawString($lineText, $script:fontHack, $sb, $tx, [single]($ty + ($i - $start) * $lh), $script:fmtLeft)
-            $sb.Dispose()
-        }
-    }
-    $g.Clip = $oldClip
-    $oldClip.Dispose()
-
-    # ---- central glass card ----
-    $cr = $script:cardRect
-    $cpath = New-RoundRect $cr $script:cardRadius
-    $g.FillPath($script:brushCardFill, $cpath)
-    $g.DrawPath($script:brushCardBorder, $cpath)
-    $cpath.Dispose()
-    $hlX1 = [single]($cr.X + $script:cardRadius)
-    $hlX2 = [single]($cr.Right - $script:cardRadius)
-    $hl = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF($hlX1, [single]$cr.Y, [single]($hlX2 - $hlX1), 1)), [System.Drawing.Color]::FromArgb(0, 255, 255, 255), [System.Drawing.Color]::FromArgb(90, 200, 220, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
-    $hl.SetSigmaBellShape(0.6)
-    $hlPen = New-Object System.Drawing.Pen($hl, 1)
-    $g.DrawLine($hlPen, $hlX1, [single]($cr.Y + 0.5), $hlX2, [single]($cr.Y + 0.5))
-    $hlPen.Dispose(); $hl.Dispose()
-
-    # ---- eyebrow headline (spaced caps, auto-fit to card width) ----
-    $spacedCx = [single]($cr.X + $cr.Width / 2)
-    $spacedCy = [single]$script:headY
-    $spacedTr = [single](3 * $script:scale)
-    $spacedMax = [single]($cr.Width - [int](56 * $script:scale))
-    Invoke-SpacedText $g $script:headText $script:fontHead $script:brushHead $spacedCx $spacedCy $spacedTr $spacedMax
-
-    # ---- title (centered, with animated dots right next to it) ----
-    if (-not $script:showSummary) {
-        Invoke-AnimatedDots $g $script:titleText $script:titleRect $script:fontTitle $script:brushWhite
-    } else {
-        $g.DrawString($script:titleText, $script:fontTitle, $script:brushWhite, $script:titleRect, $script:fmtCenter)
-    }
-
-    # ---- logo: pre-rendered orbital ring + image (blit only) ----
-    if ($script:ringFrames) {
-        $rf = $script:ringFrames[[int]($tSec * 3) % 36]
-        $g.DrawImage($rf, [single]($script:logoCX - $script:animStep), [single]($script:logoCY - $script:animStep))
-    }
-
-    if ($script:logoFrames -and $script:logoFrameCount -gt 0 -and $script:logoFrames[$script:logoFrameIndex]) {
-        $g.DrawImage($script:logoFrames[$script:logoFrameIndex], $script:logoX, $script:logoY, $script:logoW, $script:logoH)
-    }
-
-    # ---- status (animated dots right next to it, when summary) ----
-    $statusBrush = New-Object System.Drawing.SolidBrush($script:statusColor)
-    if ($script:showSummary -and $script:errorCount -eq 0) {
-        Invoke-AnimatedDots $g $script:statusText $script:statusRect $script:fontStatus $statusBrush
-    } else {
-        $g.DrawString($script:statusText, $script:fontStatus, $statusBrush, $script:statusRect, $script:fmtCenter)
-    }
-    $statusBrush.Dispose()
-
-    # ---- progress bar ----
-    $bhh = [math]::Max(8, $script:barH - 4)
-    $yy = $script:barY + ($script:barH - $bhh) / 2
-    $full = New-Object System.Drawing.RectangleF([single]$script:barX, [single]$yy, [single]$script:barW, [single]$bhh)
-    if ($full.Width -gt 0 -and $full.Height -gt 0) {
-        $rad = $bhh / 2
-        $path = New-RoundRect $full ([single]$rad)
-        $g.FillPath($script:brushTrack, $path)
-        $path.Dispose()
-        $ratio = $script:displayed
-        if ($ratio -lt 0) { $ratio = 0 } elseif ($ratio -gt 1) { $ratio = 1 }
-        $fw = $full.Width * $ratio
-        if ($fw -ge 1) {
-            $fill = New-Object System.Drawing.RectangleF($full.X, $full.Y, [single][math]::Max($fw, $bhh), $full.Height)
-            $glowPath = New-RoundRect $fill ([single]$rad)
-            Invoke-PathGlow $g $glowPath ([System.Drawing.Color]::FromArgb(255, 0, 229, 255)) 1 40 ([single](5 * $script:scale))
-            $glowPath.Dispose()
-            $path = New-RoundRect $fill ([single]$rad)
-            $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush($fill, [System.Drawing.Color]::FromArgb(124, 77, 255), [System.Drawing.Color]::FromArgb(0, 229, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
-            $g.FillPath($grad, $path)
-            $grad.Dispose()
-            $path.Dispose()
-            $ms = $nowMs % 1600
-            $st = $ms / 1600.0
-            $sxp = $fill.X + $fill.Width * $st
-            $path = New-RoundRect $fill ([single]$rad)
-            $old = $g.Clip
-            $g.SetClip($path)
-            $sh = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF([single]($sxp - 40), $full.Y, [single]80, $full.Height)), [System.Drawing.Color]::FromArgb(0, 255, 255, 255), [System.Drawing.Color]::FromArgb(70, 255, 255, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
-            $sh.SetSigmaBellShape(0.5)
-            $g.FillRectangle($sh, [single]($sxp - 40), $full.Y, [single]80, $full.Height)
-            $sh.Dispose()
-            $g.Clip = $old
-            $old.Dispose()
-            $path.Dispose()
-        }
-    }
-    # ---- percent chip ----
-    $pctText = '{0}%' -f [int]([math]::Round($script:displayed * 100))
-    $chipRect = New-Object System.Drawing.RectangleF([single]$script:chipX, [single]$script:chipY, [single]$script:chipW, [single]$script:chipH)
-    $chipPath = New-RoundRect $chipRect ([single]($script:chipH / 2))
-    $chipGrad = New-Object System.Drawing.Drawing2D.LinearGradientBrush($chipRect, [System.Drawing.Color]::FromArgb(60, 124, 77, 255), [System.Drawing.Color]::FromArgb(60, 0, 229, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
-    $g.FillPath($chipGrad, $chipPath)
-    $chipPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(160, 0, 229, 255), 1)
-    $g.DrawPath($chipPen, $chipPath)
-    $chipPath.Dispose(); $chipGrad.Dispose(); $chipPen.Dispose()
-    $g.DrawString($pctText, $script:fontPercent, $script:brushWhite, $chipRect, $script:fmtCenter)
-
-    # ---- summary (centered on the CARD) ----
-    if ($script:showSummary) {
-        $r1 = New-Object System.Drawing.RectangleF([single]$script:cardRect.X, $script:summaryY, [single]$script:cardRect.Width, 24)
-        $r2 = New-Object System.Drawing.RectangleF([single]$script:cardRect.X, ($script:summaryY + 26), [single]$script:cardRect.Width, 24)
-        $g.DrawString($script:summaryDuration, $script:fontSmall, $script:brushGray, $r1, $script:fmtCenter)
-        $g.DrawString($script:summaryResult, $script:fontSmall, $script:brushGray, $r2, $script:fmtCenter)
-    }
-
-    # ---- footer: gradient hairline + patience note ----
-    $flX1 = [single]($W * 0.20)
-    $flX2 = [single]($W * 0.80)
-    $fl = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF($flX1, [single]$script:footerY, [single]($flX2 - $flX1), 1)), [System.Drawing.Color]::FromArgb(0, 0, 229, 255), [System.Drawing.Color]::FromArgb(120, 124, 77, 255), [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal)
-    $fl.SetSigmaBellShape(0.4)
-    $flPen = New-Object System.Drawing.Pen($fl, 1)
-    $g.DrawLine($flPen, $flX1, [single]$script:footerY, $flX2, [single]$script:footerY)
-    $flPen.Dispose(); $fl.Dispose()
-    $rBot = New-Object System.Drawing.RectangleF(0, ($script:footerY + 14 * $script:scale), $W, 40)
-    $g.DrawString($script:bottomText, $script:fontFooter, $script:brushFooter, $rBot, $script:fmtCenter)
-    $script:lastPaintMs = $nowMs
+    if ($clip.IntersectsWith($script:termDirtyRect)) { Draw-LogLines $g }
+    if ($clip.IntersectsWith($script:cardDirty)) { Draw-CardDynamic $g $tSec }
 })
 $form.Controls.Add($script:backdrop)
 
 # ============================================================
 # Timers
+#  - animation: 20 fps, repaints the card only
+#  - log: every 500 ms, repaints the log panel only when a line came
+#  - AME still running? checked every 2 s
 # ============================================================
-$dotTimer = New-Object System.Windows.Forms.Timer
-$dotTimer.Interval = 350
-$dotTimer.Add_Tick({
-    $script:dotCount = ($script:dotCount + 1) % 4
-    $script:backdrop.Invalidate()
-})
+$script:animClock = [System.Diagnostics.Stopwatch]::StartNew()
+$script:lastAnim = 0.0
 
 $bgTimer = New-Object System.Windows.Forms.Timer
-$bgTimer.Interval = 33
+$bgTimer.Interval = 50
 $bgTimer.Add_Tick({
+    $now = $script:animClock.Elapsed.TotalSeconds
+    $dt = [math]::Min(0.25, $now - $script:lastAnim)
+    $script:lastAnim = $now
+
     if ($script:finished) {
         $script:displayed = 1.0
     } else {
         if ($script:statusCount -gt $script:progressMax) { $script:progressMax = $script:statusCount }
         $targetRatio = if ($script:progressMax -gt 0) { $script:statusCount / [double]$script:progressMax } else { 0 }
-        $script:displayed += ($targetRatio - $script:displayed) * 0.18
+        $script:displayed += ($targetRatio - $script:displayed) * [math]::Min(1.0, $dt * 5.5)
         if ([math]::Abs($targetRatio - $script:displayed) -lt 0.003) { $script:displayed = $targetRatio }
     }
 
     if ($script:logoFrameCount -gt 1) {
-        $script:logoElapsed += 0.033
+        $script:logoElapsed += $dt
         $guard = 0
         while ($script:logoElapsed -ge $script:logoDelays[$script:logoFrameIndex] -and $guard -lt 200) {
             $script:logoElapsed -= $script:logoDelays[$script:logoFrameIndex]
@@ -861,21 +1116,23 @@ $bgTimer.Add_Tick({
             $guard++
         }
     }
-    if ($script:logoFrameCount -gt 0 -and $script:logoFrames -and -not $script:logoFrameProcessed[$script:logoFrameIndex]) {
+    # GIF frames are made transparent once, at the exact display size (no scaling per frame)
+    if ($script:logoW -gt 0 -and $script:logoAnimImg -and $script:logoFrameCount -gt 0 -and -not $script:logoFrameProcessed[$script:logoFrameIndex]) {
         try {
             $script:logoAnimImg.SelectActiveFrame([System.Drawing.Imaging.FrameDimension]::Time, $script:logoFrameIndex)
             $fb = New-Object System.Drawing.Bitmap($script:logoAnimImg)
-            $script:logoFrames[$script:logoFrameIndex] = [LogoHelper.Trans]::MakeTransparent($fb, $script:logoDisplay)
+            $script:logoFrames[$script:logoFrameIndex] = [LogoHelper.Trans]::MakeTransparent($fb, $script:logoW)
             $fb.Dispose()
         } catch { }
         $script:logoFrameProcessed[$script:logoFrameIndex] = $true
     }
 
-    $script:backdrop.Invalidate()
+    $script:backdrop.Invalidate($script:cardDirty)
 })
 
+$script:procCheckTick = 0
 $timer = New-Object System.Windows.Forms.Timer
-$timer.Interval = 300
+$timer.Interval = 500
 $timer.Add_Tick({
     Update-FromLog
 
@@ -886,30 +1143,45 @@ $timer.Add_Tick({
     if ($script:finished -and -not $script:summaryShown) {
         $script:summaryShown = $true
         $script:showSummary = $true
+        $script:doneAt = Get-Date
         $script:titleText = 'Installation Complete'
         $script:headText = '- Thank you for using LexBoosT OS -'
         if ($script:errorCount -gt 0) {
             $script:statusText = "Completed with $($script:errorCount) error(s)"
             $script:statusColor = [System.Drawing.Color]::FromArgb(255, 90, 90)
+            $script:ringA = [System.Drawing.Color]::FromArgb(220, 255, 90, 90)
+            $script:ringB = [System.Drawing.Color]::FromArgb(170, 255, 150, 90)
         } else {
             $script:statusText = 'Completed successfully! Your device will reboot in a few seconds, please wait'
             $script:statusColor = [System.Drawing.Color]::White
+            $script:ringA = [System.Drawing.Color]::FromArgb(220, 46, 204, 113)
+            $script:ringB = [System.Drawing.Color]::FromArgb(170, 0, 229, 180)
         }
         $dur = (Get-Date) - $script:startTime
         $script:summaryDuration = "Duration: $(Format-Duration $dur)"
         $script:summaryResult = "Errors: $($script:errorCount)   |   Warnings: $($script:warningCount)"
+        Layout   # new title / head line / status / ring colour: fit and draw them again
+        $script:backdrop.Invalidate()
     }
     elseif (-not $script:finished -and $script:latestStatus) {
         $t = $script:latestStatus
         if ($t.Length -gt 72) { $t = $t.Substring(0, 72) + '...' }
         $script:statusText = $t
         $script:statusColor = [System.Drawing.Color]::White
+        if ($t -ne $script:statusFitFor) { Update-StatusFont }
     }
 
-    $script:backdrop.Invalidate()
+    if ($script:termDirty) {
+        $script:termDirty = $false
+        $script:backdrop.Invalidate($script:termDirtyRect)
+    }
 
-    $running = @(Get-Process -Name $script:ameProcesses -ErrorAction SilentlyContinue)
-    if ($running.Count -eq 0) { Close-Overlay }
+    $script:procCheckTick++
+    if ($script:procCheckTick -ge 4) {
+        $script:procCheckTick = 0
+        $running = @(Get-Process -Name $script:ameProcesses -ErrorAction SilentlyContinue)
+        if ($running.Count -eq 0) { Close-Overlay }
+    }
 })
 
 # ============================================================
@@ -919,11 +1191,10 @@ $form.Add_Shown({
     [System.Windows.Forms.Cursor]::Hide()
     $form.Activate()
     $timer.Start()
-    $dotTimer.Start()
     $bgTimer.Start()
 })
 $form.Add_Resize({
-    if ($form.ClientSize.Width -gt 0 -and $form.ClientSize.Height -gt 0) { Layout }
+    if ($form.ClientSize.Width -gt 0 -and $form.ClientSize.Height -gt 0) { Layout; $script:backdrop.Invalidate() }
 })
 Layout
 

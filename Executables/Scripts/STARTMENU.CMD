@@ -14,6 +14,14 @@ taskkill /f /im StartMenuExperienceHost.exe >nul 2>&1
 mkdir "%SYSTEMDRIVE%\Users\Default\AppData\Local\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState" 2>nul
 copy /y "%SCRIPT_DIR%settings.json" "%SYSTEMDRIVE%\Users\Default\AppData\Local\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\settings.json"
 
+:: Pre-configured Start pins for accounts created later: the Start menu of a new account
+:: reads start2.bin from its LocalState at first logon, copied from the Default profile.
+:: (The loop below only reaches profiles whose StartMenuExperienceHost package folder exists.)
+if exist "%SCRIPT_DIR%start2.bin" (
+	mkdir "%SYSTEMDRIVE%\Users\Default\AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState" 2>nul
+	copy /y "%SCRIPT_DIR%start2.bin" "%SYSTEMDRIVE%\Users\Default\AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin" >nul
+)
+
 :: Start Menu shortcut "LexBoosT Tweaks & Tools" - Default profile (Roaming)
 if not exist "%SYSTEMDRIVE%\Users\Default\AppData\Roaming\Microsoft\Windows\Start Menu\Programs" mkdir "%SYSTEMDRIVE%\Users\Default\AppData\Roaming\Microsoft\Windows\Start Menu\Programs"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$ws=New-Object -ComObject WScript.Shell; $s=$ws.CreateShortcut('%SYSTEMDRIVE%\Users\Default\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\LexBoosT Tweaks & Tools.lnk'); $s.TargetPath='%SystemRoot%\LexBoosTOS\Scripts\Programs\INSTALLSOFTS.exe'; $s.IconLocation='%SystemRoot%\LexBoosTOS\Resources\Icons\soft.ico'; $s.Description='LexBoosT Tweaks & Tools'; $s.Save()"

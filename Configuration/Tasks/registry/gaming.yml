@@ -50,6 +50,22 @@ actions:
       onUpgrade: false
 
   # ============================================
+  # Microsoft Defender: lighter scans (real-time protection unchanged)
+  # ============================================
+  # Here and not in security.yml, whose Defender settings are onUpgrade: false: this runs on
+  # new installs AND upgrades. 20 % CPU limit, low priority, limit kept on idle scans and
+  # extended to custom scans.
+  # Source: https://learn.microsoft.com/en-us/powershell/module/defender/set-mppreference
+  - !status: {status: 'Limiting Defender scans'}
+  - !run:
+      exeDir: true
+      exe: 'powershell.exe'
+      args: '-NoProfile -ExecutionPolicy Bypass -File ".\Scripts\DEFENDER-SCAN-LIMITS.PS1"'
+      runas: currentUserElevated
+      wait: true
+      weight: 50
+
+  # ============================================
   # Microsoft Games Optimization (FPS overlay)
   # ============================================
   - !status: {status: 'Configuring Microsoft Games FPS overlay'}

@@ -1,7 +1,7 @@
 ---
 title: AppX
 privilege: TrustedInstaller
-description: Remove AppX packages and disable CrossDeviceResume scheduled task
+description: Remove AppX packages
 actions:
   - !status: {status: 'Removing AppX'}
 
@@ -21,10 +21,4 @@ actions:
       wait: true
       weight: 100
 
-  - !status: {status: 'Disabling CrossDevice'}
-  - !run:
-      exeDir: true
-      exe: '.\Scripts\CROSSDEVICERESUME.CMD'
-      runas: currentUserElevated
-      wait: true
-      weight: 200
+  # CrossDeviceResume: called from packages.yml, so that a playbook update runs it too.

@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 [CmdletBinding()]
 param()
@@ -26,31 +26,15 @@ Write-Host '       SEARCH Registry Tweaks'
 Write-Host '============================================'
 
 $regValues = @(
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Search'; Name = 'SearchboxTaskbarMode'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Search'; Name = 'SearchboxTaskbarModeCache'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Search'; Name = 'BingSearchEnabled'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Search'; Name = 'HistoryViewEnabled'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Search'; Name = 'HasAboveLockTips'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Search'; Name = 'AllowSearchToUseLocation'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings'; Name = 'SafeSearchMode'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowTaskViewButton'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowTaskViewButton'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'LastActiveClick'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'LastActiveClick'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Chat'; Name = 'ChatIcon'; Value = '3'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarMn'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarMn'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarBadges'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarFlashing'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'MMTaskbarEnabled'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'MMTaskbarMode'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarSn'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarSd'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\TrayNotify'; Name = 'SystemTrayChevronVisibility'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\Software\Microsoft\TabletTip\1.7'; Name = 'TipbandDesiredVisibility'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarCompanion'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'CopilotPWAPin'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'RecallPin'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; Name = 'AllowCommercialDataPipeline'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; Name = 'AllowDeviceNameInTelemetry'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; Name = 'DisableEnterpriseAuthProxy'; Value = '1'; Type = 'REG_DWORD' }
@@ -66,7 +50,6 @@ $regValues = @(
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\Circular Kernel Context Logger'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\DiagLog'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\LwtNetLog'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\Microsoft-Windows-Rdp-Graphics-RdpIdd-Trace'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\NtfsLog'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\ReFSLog'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\UBPM'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
@@ -96,15 +79,11 @@ $regValues = @(
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\WiFiDriverIHVSessionRepro'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\WMI_Traces'; Name = 'Start'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PerfTrack'; Name = 'Disabled'; Value = '1'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat'; Name = 'AITEnable'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack'; Name = 'ShowedToastAtLevel'; Value = '1'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\CPSS\Store\ImproveInkingAndTyping'; Name = 'Value'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings'; Name = 'IsDeviceSearchHistoryEnabled'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings'; Name = 'IsDynamicSearchBoxEnabled'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings'; Name = 'IsMSACloudSearchEnabled'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings'; Name = 'IsAADCloudSearchEnabled'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Narrator\NoRoam'; Name = 'OnlineServicesEnabled'; Value = '0'; Type = 'REG_DWORD' }
-    @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Narrator\NoRoam'; Name = 'ScriptingEnabled'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\CPSS\Store\InkingAndTypingPersonalization'; Name = 'Value'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; Name = 'AllowDesktopAnalyticsProcessing'; Value = '0'; Type = 'REG_DWORD' }
     @{ Path = 'Registry::HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; Name = 'AllowWUfBCloudProcessing'; Value = '0'; Type = 'REG_DWORD' }
@@ -255,14 +234,39 @@ function Write-RegValue {
     return $false
 }
 
-$total = $regValues.Count
+# Per-user values go to EVERY user profile: logged-on accounts, the other accounts
+# (hives loaded by AME) and the Default profile (accounts created later).
+# HKU\.DEFAULT entries only target the logon screen (LocalSystem profile).
+$userHivesModule = @((Join-Path $PSScriptRoot '..\LexBoosTOS\Scripts\Modules\UserHives.psm1'),
+                     (Join-Path $env:SystemRoot 'LexBoosTOS\Scripts\Modules\UserHives.psm1')) |
+                   Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($userHivesModule) {
+    Import-Module $userHivesModule -Force -DisableNameChecking
+    $regValues = Expand-HkcuEntries -Entries $regValues
+} else {
+    Write-Log '-' 'UserHives.psm1 not found: per-user values applied to the current account only'
+}
+
+# Exit code = values of the current account + machine values. The copies written to the
+# other profiles are reported, but a failure there (ACL-restricted key in another hive)
+# does not fail the step.
+$total = @($regValues | Where-Object { $_.Primary -ne $false }).Count
 $set = 0
+$otherSet = 0; $otherFail = 0
 foreach ($entry in $regValues) {
+    $primary = ($entry.Primary -ne $false)
     if (Write-RegValue -Path $entry.Path -Name $entry.Name -Value $entry.Value -Type $entry.Type) {
-        $set++
-    } else {
+        if ($primary) { $set++ } else { $otherSet++ }
+    } elseif ($primary) {
         Write-Log '-' "Failed to set $($entry.Path)\$($entry.Name) (write failed or read-back verification failed)"
+    } else {
+        $otherFail++
+        Write-Log '-' "Other profile: could not set $($entry.Path)\$($entry.Name)"
     }
+}
+if ($userHivesModule) {
+    Dismount-UserHives
+    Write-Log '+' "Other user profiles: $otherSet value(s) set, $otherFail failed"
 }
 
 # --- Protected autologger keys: require TrustedInstaller ---

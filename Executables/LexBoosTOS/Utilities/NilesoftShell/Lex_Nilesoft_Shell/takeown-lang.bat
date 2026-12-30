@@ -1,52 +1,93 @@
 @echo off
-setlocal EnableExtensions
-:: takeown-lang.bat - Language-aware takeown + icacls
-:: Usage: takeown-lang.bat <path> <file|dir>
+setlocal EnableExtensions DisableDelayedExpansion
+:: takeown-lang.bat - Language-aware takeown + icacls, with safety guards
+:: Usage: takeown-lang.bat <path> [file|dir]   (type auto-detected when omitted)
+:: Guards: refuses drive roots and critical system folders, asks for confirmation.
 :: Detects system32 binary language and uses the correct /d letter.
 
-set "TARGET=%~1"
-set "MODE=%~2"
+set "TARGET=%~f1"
+if not defined TARGET (echo Usage: %~nx0 ^<path^> [file^|dir] & exit /b 1)
+if "%TARGET:~-1%"=="\" set "TARGET=%TARGET:~0,-1%"
+if not exist "%TARGET%" (echo Introuvable : "%TARGET%" & exit /b 1)
 
-if "%TARGET%"=="" exit /b 1
-if "%MODE%"=="" set "MODE=dir"
+set "MODE=%~2"
+if not defined MODE if exist "%TARGET%\*" (set "MODE=dir") else (set "MODE=file")
+
+:: --- Safety guards: never on a drive root or a critical system folder ---
+if "%TARGET:~1%"==":" goto :refuse
+for %%P in ("%SystemRoot%" "%SystemRoot%\System32" "%SystemRoot%\SysWOW64" "%SystemRoot%\WinSxS" "%ProgramFiles%" "%ProgramFiles(x86)%" "%ProgramFiles%\WindowsApps" "%ProgramData%" "%SystemDrive%\Users" "%USERPROFILE%") do if /i "%TARGET%"=="%%~P" goto :refuse
+
+:: --- Confirmation ---
+echo.
+echo   Cible : "%TARGET%"  [%MODE%]
+if /i "%MODE%"=="dir" echo   ATTENTION : traitement RECURSIF de tout le contenu du dossier.
+echo   Proprietaire = utilisateur courant ; Administrateurs = Controle total.
+echo.
+set "ANSWER="
+set /p "ANSWER=Taper OUI pour confirmer : "
+if /i not "%ANSWER%"=="OUI" (echo Annule. & exit /b 2)
 
 :: --- Detect system binary language (system32 locale, NOT display language) ---
 set "SYS_LANG="
 for /f "tokens=3 delims= " %%a in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Nls\Language" /v Default 2^>nul') do set "SYS_LANG=%%a"
 
-:: --- Map locale to takeown /d letter ---
+:: --- Map locale (LCID) to takeown /d letter ---
 :: Default: Y (English - also fallback for CJK/other locales
 :: where system32 binaries are typically English)
 set "D=Y"
-if "%SYS_LANG%"=="040c" set "D=O"   :: French (Oui)
-if "%SYS_LANG%"=="0407" set "D=J"   :: German (Ja)
-if "%SYS_LANG%"=="040a" set "D=S"   :: Spanish (Si)
-if "%SYS_LANG%"=="0410" set "D=S"   :: Italian (Si)
-if "%SYS_LANG%"=="0816" set "D=S"   :: Portuguese BR (Sim)
-if "%SYS_LANG%"=="0416" set "D=S"   :: Portuguese PT (Sim)
-if "%SYS_LANG%"=="0413" set "D=J"   :: Dutch (Ja)
-if "%SYS_LANG%"=="041D" set "D=J"   :: Swedish (Ja)
-if "%SYS_LANG%"=="0414" set "D=J"   :: Norwegian (Ja)
-if "%SYS_LANG%"=="0406" set "D=J"   :: Danish (Ja)
-if "%SYS_LANG%"=="040B" set "D=K"   :: Finnish (Kylla)
-if "%SYS_LANG%"=="0415" set "D=T"   :: Polish (Tak)
-if "%SYS_LANG%"=="0419" set "D=E"   :: Turkish (Evet)
-if "%SYS_LANG%"=="0422" set "D=I"   :: Hungarian (Igen)
-if "%SYS_LANG%"=="0418" set "D=A"   :: Czech (Ano)
-if "%SYS_LANG%"=="0402" set "D=Y"   :: Arabic (fallback - system32 often English)
+if /i "%SYS_LANG%"=="040c" set "D=O"
+:: 040c French (Oui)
+if /i "%SYS_LANG%"=="0407" set "D=J"
+:: 0407 German (Ja)
+if /i "%SYS_LANG%"=="040a" set "D=S"
+:: 040a Spanish (Si)
+if /i "%SYS_LANG%"=="0410" set "D=S"
+:: 0410 Italian (Si)
+if /i "%SYS_LANG%"=="0416" set "D=S"
+:: 0416 Portuguese BR (Sim)
+if /i "%SYS_LANG%"=="0816" set "D=S"
+:: 0816 Portuguese PT (Sim)
+if /i "%SYS_LANG%"=="0413" set "D=J"
+:: 0413 Dutch (Ja)
+if /i "%SYS_LANG%"=="041d" set "D=J"
+:: 041d Swedish (Ja)
+if /i "%SYS_LANG%"=="0414" set "D=J"
+:: 0414 Norwegian (Ja)
+if /i "%SYS_LANG%"=="0406" set "D=J"
+:: 0406 Danish (Ja)
+if /i "%SYS_LANG%"=="040b" set "D=K"
+:: 040b Finnish (Kylla)
+if /i "%SYS_LANG%"=="0415" set "D=T"
+:: 0415 Polish (Tak)
+if /i "%SYS_LANG%"=="041f" set "D=E"
+:: 041f Turkish (Evet)
+if /i "%SYS_LANG%"=="040e" set "D=I"
+:: 040e Hungarian (Igen)
+if /i "%SYS_LANG%"=="0405" set "D=A"
+:: 0405 Czech (Ano)
+if /i "%SYS_LANG%"=="0401" set "D=Y"
+:: 0401 Arabic (fallback - system32 often English)
 
 :: --- Run takeown ---
-if "%MODE%"=="dir" (
+if /i "%MODE%"=="dir" (
     takeown /f "%TARGET%" /r /d %D%
 ) else (
     takeown /f "%TARGET%"
 )
 
 :: --- Run icacls ---
-if "%MODE%"=="dir" (
+if /i "%MODE%"=="dir" (
     icacls "%TARGET%" /grant *S-1-5-32-544:F /t /c /l /q
 ) else (
     icacls "%TARGET%" /grant *S-1-5-32-544:F /c /l
 )
 
 endlocal
+exit /b 0
+
+:refuse
+echo.
+echo   REFUS : "%TARGET%" est un lecteur ou un dossier systeme critique.
+echo   Prendre possession ici casserait les droits de Windows (TrustedInstaller).
+endlocal
+exit /b 3

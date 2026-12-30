@@ -1,0 +1,5118 @@
+{
+ "Generator": "tools/lint_playbook.py --manifest",
+ "Values": [
+  {
+   "Id": "SOFTWARE\\Classes\\CLSID\\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}|System.IsPinnedToNameSpaceTree",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\LexBoosTOS|KeepPhoneLink",
+   "Data": [
+    "Absent",
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\AppV\\Client|Enabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Direct3D|DisableVidMemVBs",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Direct3D|EnableDebugging",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\DirectDraw|DisableMMX",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\FTH|Enabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorMagnetism|AttractionRectInsetInDIPS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorMagnetism|ClosestInteractiveBoundsUpdateIntervalInMilliseconds",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorMagnetism|DistanceThresholdInDIPS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorMagnetism|MagnetismDelayInMilliseconds",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorMagnetism|MagnetismUpdateIntervalInMilliseconds",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorMagnetism|SearchHeightInDIPS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorMagnetism|SearchWidthInDIPS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorMagnetism|VelocityInDIPSPerSecond",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorSpeed|CursorSensitivity",
+   "Data": [
+    "DWord|10000"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorSpeed|CursorUpdateInterval",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\ControllerProcessor\\CursorSpeed|IRRemoteNavigationDelta",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|AUTOCORRECTIONTRIGGERS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|AUTOCORRECTSUPPRESSPREVCHARS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|BluebirdDTWMultiplier",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|COMMONEMOJIPRETERMINATORS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|COMMONEMOJITERMINATORS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|DisableExpressiveInputShellHotkey",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|DynamicAutocorrectionAllowed",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|PERIODSHORTCUTCHARS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|PERIODSHORTCUTDELAY",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409\\im_1|PERIODSHORTCUTDELAYCANDSELECTION",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409|AUTOCORRECTIONTRIGGERS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409|AUTOCORRECTSUPPRESSPREVCHARS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409|BluebirdDTWMultiplier",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409|DisableExpressiveInputShellHotkey",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409|DynamicAutocorrectionAllowed",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409|PERIODSHORTCUTCHARS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409|PERIODSHORTCUTDELAY",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1\\loc_0409|PERIODSHORTCUTDELAYCANDSELECTION",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1|BluebirdDTWMultiplier",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings\\proc_1|DynamicAutocorrectionAllowed",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings|BluebirdDTWMultiplier",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings|DisableExpressiveInputShellHotkey",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings|DisablePersonalizationGTKM",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings|DynamicAutocorrectionAllowed",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings|INLINEPREDICTIONMINPREDICTIONLENGTH",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input\\Settings|INLINEPREDICTIONMINPREFIXLENGTH",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Input|IsInputAppPreloadEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Internet Explorer\\Main|Autorun",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Bluetooth|AllowAdvertising",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\System|AllowExperimentation",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell|ExecutionPolicy",
+   "Data": [
+    "String|RemoteSigned"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\SQMClient\\Windows|CEIPEnable",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\VSCommon\\14.0\\SQM|OptIn",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\VSCommon\\15.0\\SQM|OptIn",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\VSCommon\\16.0\\SQM|OptIn",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\VSCommon\\17.0\\SQM|OptIn",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\WcmSvc\\wifiservice|WifiSense",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Microsoft\\Windows Defender Security Center\\Notifications|DisableNotifications",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|AvgCPULoadFactor",
+   "Data": [
+    "DWord|20"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|DisableCatchupFullScan",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|DisableCatchupQuickScan",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|DisableRestorePoint",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|DisableScheduledScan",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|LowPriority",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|ScanAvgCPULoadFactor",
+   "Data": [
+    "DWord|25"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|ScanOnlyIfIdle",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Scan|ScheduleDay",
+   "Data": [
+    "DWord|8"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Signature Updates|ForceUpdateFromMU",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Defender\\Signature Updates|SignatureUpdateInterval",
+   "Data": [
+    "DWord|24"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\MoUsoCoreWorker.exe\\PerfOptions|CpuPriorityClass",
+   "Data": [
+    "DWord|5"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\PhoneExperienceHost.exe\\PerfOptions|CpuPriorityClass",
+   "Data": [
+    "DWord|5"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\SearchIndexer.exe\\PerfOptions|CpuPriorityClass",
+   "Data": [
+    "DWord|5"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\SearchProtocolHost.exe\\PerfOptions|CpuPriorityClass",
+   "Data": [
+    "DWord|5"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\spoolsv.exe\\PerfOptions|CpuPriorityClass",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|Affinity",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|GPU Priority",
+   "Data": [
+    "DWord|8"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|SFIO Priority",
+   "Data": [
+    "String|Normal"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Affinity",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Background Only",
+   "Data": [
+    "String|False"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|BackgroundPriority",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Clock Rate",
+   "Data": [
+    "DWord|10000"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|GPU Priority",
+   "Data": [
+    "DWord|8"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Latency Sensitive",
+   "Data": [
+    "String|True"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Priority",
+   "Data": [
+    "DWord|6"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Scheduling Category",
+   "Data": [
+    "String|High"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|SFIO Priority",
+   "Data": [
+    "String|High"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Affinity",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Background Only",
+   "Data": [
+    "String|False"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Clock Rate",
+   "Data": [
+    "DWord|10000"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|GPU Priority",
+   "Data": [
+    "DWord|8"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Priority",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Scheduling Category",
+   "Data": [
+    "String|High"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|SFIO Priority",
+   "Data": [
+    "String|Normal"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\PerfTrack|Disabled",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance|Activation Boundary",
+   "Data": [
+    "String|2000-01-01T03:00:00"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance|MaintenanceDisabled",
+   "Data": [
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance|WakeUp",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\Input\\DelayZonePalmRejection|DelayZonePalmRejectionExtensionSizeDips",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\Input\\DelayZonePalmRejection|DelayZonePalmRejectionThresholdMS",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\Input\\DelayZonePalmRejection|DisableTimeThreshold",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\Input\\DelayZonePalmRejection|RejectionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows|DesktopHeapLogging",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows|RITdemonTimerPowerSaveCoalescing",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows|RITdemonTimerPowerSaveElapse",
+   "Data": [
+    "DWord|10"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\EnableStartupApps|EnableStartupApps",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|EditionSubManufacturer",
+   "Data": [
+    "String|LexBoosT™ Corp"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|EditionSubstring",
+   "Data": [
+    "String|LexBoosT™"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|EditionSubVersion",
+   "Data": [
+    "String|LexBoosT OS™ 27.01"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|RegisteredOrganization",
+   "Data": [
+    "String|LexBoosT OS™ 27.01"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows Search\\Gather\\Windows\\SystemIndex|EnableFindMyFiles",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "Software\\Microsoft\\Windows Search\\Gather\\Windows\\SystemIndex|RespectPowerModes",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|Enabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation|DisableStartupSound",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\broadFileSystemAccess|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\calendar|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\calendar|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\documentsLibrary|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\downloadsFolder|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\generativeAI|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\graphicsCaptureProgrammatic|Value",
+   "Data": [
+    "String|Allow"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\graphicsCaptureWithoutBorder|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone|Value",
+   "Data": [
+    "String|Allow"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\musicLibrary|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCalls|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCalls|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\picturesLibrary|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\videosLibrary|Value",
+   "Data": [
+    "String|Deny"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam|RecordUsageData",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam|Value",
+   "Data": [
+    "String|Allow"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Communications|ConfigureChatAutoInstall",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config|DownloadMode",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer|DisableCoInstallers",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Metadata|PreventDeviceMetadataFromNetwork",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\EditionOverrides|UserSetting_DisableStartupSound",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|DesktopLivePreviewHoverTime",
+   "Data": [
+    "DWord|250"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ExtendedUIHoverTime",
+   "Data": [
+    "DWord|32"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowTailoredExperiencesWithAdvertising",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_NotifyNewApps",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackCachedFileUpdaterContract",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackConnectedSearchHistory",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackOpenPickerContract",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackSavePickerContract",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackSearchContract",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackShareContractMFU",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ThumbnailLivePreviewHoverTime",
+   "Data": [
+    "DWord|250"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CopilotKey|SetCopilotHardwareKey",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupProfile|EnableStartupTelemetry",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer|HubMode",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings|AutoOpenCopilotLargeScreens",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation|HelpCustomized",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation|Manufacturer",
+   "Data": [
+    "String|LexBoosT™"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation|Model",
+   "Data": [
+    "String|LexBoosT OS™ 27.01"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation|RegisteredOrganization",
+   "Data": [
+    "String|LexBoosT OS™ 27.01"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation|SupportAppURL",
+   "Data": [
+    "String|https://ko-fi.com/lexboostdev"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation|SupportProvider",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation|SupportURL",
+   "Data": [
+    "String|https://discord.gg/rWhhb4dPYa"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|MaxTelemetryAllowed",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|AllowOnlineTips",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|DontSetAutoplayCheckbox",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|HideSCAMeetNow",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoAutoplayfornonVolume",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoAutorun",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoDriveTypeAutoRun",
+   "Data": [
+    "DWord|255"
+   ]
+  },
+  {
+   "Id": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoRecentDocsNetHood",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|SettingsPageVisibility",
+   "Data": [
+    "String|hide:privacy-feedback;home"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|UseDefaultTile",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum|{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableCocreator",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableGenerativeFill",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableImageCreator",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|DisableAutomaticRestartSignOn",
+   "Data": [
+    "Absent"
+   ]
+  },
+  {
+   "Id": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|DontDisplayLastUserName",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|EnableCursorSuppression",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|MSAOptional",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|RunStartupScriptSync",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PushNotifications|ToastEnabled",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run|SecurityHealth",
+   "Data": [
+    "String|C:\\Windows\\System32\\SecurityHealthSystray.exe"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked|{7AD84985-87B4-4a16-BE58-8B72A5B390F7}",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings|AgentActivationEnabled",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings|AgentActivationLastUsed",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\AU|NoAutoRebootWithLoggedOnUsers",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Orchestrator\\UScheduler\\OutlookUpdate|workCompleted",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Services\\Pending\\7971f918-a847-4430-9279-4a52d1efe18d|RegisterWithAU",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-Superfetch/Main|Enable",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-Superfetch/PfApLog|Enable",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-Superfetch/StoreLog|Enable",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|AnimationAttributionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|DDisplayTestMode",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|DebugFailFast",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|DisableHologramCompositor",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|DisableIndependentFlip",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|EnableRenderPathTestMode",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|ForceDirectDrawSync",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|FrameRateMin",
+   "Data": [
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|IdleTimeout",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|InitialWatchdogTelemetryTimeoutMilliseconds",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|LingerInterval",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|MaxD3DFeatureLevel",
+   "Data": [
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|MPCInputRouterWaitForDebugger",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|OneCoreNoDWMRawGameController",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|RecurringWatchdogTelemetryTimeoutMilliseconds",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|RenderThreadWatchdogTimeoutMilliseconds",
+   "Data": [
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|ResizeTimeoutGdi",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|ResizeTimeoutModern",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|RestrictedNvcpuIUMode",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|TelemetryFramesReportPeriodMilliseconds",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|TelemetryFramesSequenceIdleIntervalMilliseconds",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Dwm|TelemetryFramesSequenceMaximumPeriodMilliseconds",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Microsoft\\Windows\\Shell\\Copilot\\BingChat|IsUserEligible",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Shell\\Copilot|CopilotDisabledReason",
+   "Data": [
+    "String|FeatureIsDisabled"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\Windows\\Shell\\Copilot|IsCopilotAvailable",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\Microsoft.Xbox.GamingAI.Companion.Host.GamingCompanionHostOptions|ActivationType",
+   "Data": [
+    "DWord|4294967295"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\Microsoft.Xbox.GamingAI.Companion.Host.GamingCompanionHostOptions|Server",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\ValueBanner.IdealStateFeatureControlProvider|ActivationType",
+   "Data": [
+    "DWord|4294967295"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\ValueBanner.IdealStateFeatureControlProvider|Server",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\WinStore.Tasks.WindowsSearchTask|ActivationType",
+   "Data": [
+    "DWord|4294967295"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\WinStore.Tasks.WindowsSearchTask|Server",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Microsoft\\XAML|DisableGlobalAnimations",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\AppV\\Client|Enabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|ComposeEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|ComposeForEveryoneEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|ComposeInlineEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|ComposeLocalModel",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|ComposeModel",
+   "Data": [
+    "String|local"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|CopilotCDPPageContext",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|CopilotPageContext",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|EdgeCopilotEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|EdgeCopilotSidePanelEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|EdgeCrashpadHandler",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|EdgeDiscoverEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|EdgeEntraCopilotPageContext",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|EdgeHistoryAISearchEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|EdgeShoppingAssistantEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|EdgeSidebarEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|GenAILocalFoundationalModelSettings",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|HubsSidebarEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|MetricsReportingEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|Microsoft365CopilotChatIconEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|PersonalizationReportingEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Edge|SendSiteInfoToImproveServices",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\FindMyDevice|AllowFindMyDevice",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\FindMyDevice|LocationSyncEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\InputPersonalization|AllowInputPersonalization",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Internet Explorer\\SQM|DisableCustomerImprovementProgram",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Paint|DisableCocreator",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Paint|DisableGenerativeErase",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Paint|DisableGenerativeFill",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Paint|DisableImageCreator",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Paint|DisableRemoveBackground",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\PCHealth\\ErrorReporting|DoReport",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Peernet|Disabled",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows|CEIPEnable",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications|DisableEnhancedNotifications",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications|DisableNotifications",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows Defender\\Reporting|DisableGenericRePorts",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows Defender\\Spynet|SubmitSamplesConsent",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows Notepad|DisableRewrite",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform|AllowWindowsEntitlementReactivation",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform|NoGenTicket",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient|EnableMulticast",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\MitigationOptions|MitigationOptions_FontBlocking",
+   "Data": [
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\Printers\\PointAndPrint|RestrictDriverInstallationToAdministrators",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\Reliability|ShutdownReasonOn",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\Reliability|ShutdownReasonUI",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows\\AppCompat|AITEnable",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisablePCA",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows\\AppCompat|DisableUAR",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessGenerativeAI",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessSystemAIModels",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableConsumerAccountStateContent",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisablePersonalizedAds",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\CredUI|DisablePasswordReveal",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\PushNotifications|NoCloudApplicationNotification",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowCommercialDataPipeline",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowDesktopAnalyticsProcessing",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowDeviceNameInTelemetry",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowUpdateComplianceProcessing",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowWUfBCloudProcessing",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|DisableEnterpriseAuthProxy",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows\\DataCollection|DisableOneSettingsDownloads",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|DisableTelemetryOptInChangeNotification",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|DisableTelemetryOptInSettingsUx",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows\\DataCollection|DoNotShowFeedbackNotifications",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|LimitDiagnosticLogCollection",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|LimitDumpCollection",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|LimitEnhancedDiagnosticDataWindowsAnalytics",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|MicrosoftEdgeDataOptIn",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization|DODownloadMode",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\EdgeUI|DisableHelpSticker",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|DisableSpotlight",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|HideWindowsSpotlightFeatures",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|NoStartMenuMFUprogramsList",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Gwx|DisableGwx",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReporting|PreventHandwritingErrorReports",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows\\HandwritingErrorReports|PreventHandwritingErrorReports",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\NetworkConnectivityStatusIndicator|DisablePassivePolling",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization|NoLockScreenCamera",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Photos|DisableCameraUpload",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging|EnableModuleLogging",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging|EnableScriptBlockInvocationLogging",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging|EnableScriptBlockLogging",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription|EnableTranscripting",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Psched|MaxOutstandingSends",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Psched|NonBestEffortLimit",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\QoS|GamingQoS",
+   "Data": [
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\ScheduledDiagnostics|EnabledExecution",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\ScPnP|EnableScPnP",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\ScriptedDiagnosticsProvider\\Policy|EnableQueryRemoteServer",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\ScriptedDiagnostics|EnableDiagnostics",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\StorageSense|AllowStorageSenseGlobal",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\System|AllowCrossDeviceClipboard",
+   "Data": [
+    "DWord|0",
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableFontProviders",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableMmx",
+   "Data": [
+    "DWord|0",
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableSharedPCMode",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\System|PublishUserActivities",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\System|UploadUserActivities",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "Software\\Policies\\Microsoft\\Windows\\TabletPC|PreventHandwritingDataSharing",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Themes|ThemePolicy",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{186f47ef-626c-4670-800a-4a30756babad}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{2698178D-FDAD-40AE-9D3C-1371703ADC5B}|EnabledScenarioExecutionLevel",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{2698178D-FDAD-40AE-9D3C-1371703ADC5B}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{67144949-5132-4859-8036-a737b43825d8}|EnabledScenarioExecutionLevel",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{67144949-5132-4859-8036-a737b43825d8}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{86432a0b-3c7d-4ddf-a89c-172faa90485d}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{a7a5847a-7511-4e4e-90b1-45ad2a002f51}|EnabledScenarioExecutionLevel",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{a7a5847a-7511-4e4e-90b1-45ad2a002f51}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{eb73b633-3f4e-4ba0-8f60-8f3c6f53168f}|EnabledScenarioExecutionLevel",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{eb73b633-3f4e-4ba0-8f60-8f3c6f53168f}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{ecfb03d1-58ee-4cc7-a1b5-9bc6febcb915}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Chat|ChatIcon",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting\\Consent|value",
+   "Data": [
+    "String|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|Disabled",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|DontSendAdditionalData",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|LoggingDisabled",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowCortana",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowSearchToUseLocation",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|AllowCopilotRuntime",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|AllowRecallEnablement",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAgentConnectors",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAgentWorkspaces",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableClickToDo",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableRemoteAgentConnectors",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableSettingsAgent",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|TurnOffSavingSnapshots",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot|TurnOffWindowsCopilot",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|NoAutoRebootWithLoggedOnUsers",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|ExcludeWUDriversInQualityUpdate",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\Windows\\WinSAT|DisableWinSAT",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace|AllowWindowsInkWorkspace",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\WindowsMediaPlayer|PreventLibrarySharing",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\WindowsStore|AutoDownload",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\Microsoft\\WindowsStore|DisableStoreTelemetry",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Policies\\WindowsNotepad|DisableAIFeatures",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\15.0\\SQM|OptIn",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\AppV\\Client|Enabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\ScPnP|EnableScPnP",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\ScriptedDiagnosticsProvider\\Policy|EnableQueryRemoteServer",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\System|EnableFontProviders",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{186f47ef-626c-4670-800a-4a30756babad}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{2698178D-FDAD-40AE-9D3C-1371703ADC5B}|EnabledScenarioExecutionLevel",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{2698178D-FDAD-40AE-9D3C-1371703ADC5B}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{67144949-5132-4859-8036-a737b43825d8}|EnabledScenarioExecutionLevel",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{67144949-5132-4859-8036-a737b43825d8}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{86432a0b-3c7d-4ddf-a89c-172faa90485d}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{a7a5847a-7511-4e4e-90b1-45ad2a002f51}|EnabledScenarioExecutionLevel",
+   "Data": [
+    "String|"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{a7a5847a-7511-4e4e-90b1-45ad2a002f51}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{eb73b633-3f4e-4ba0-8f60-8f3c6f53168f}|EnabledScenarioExecutionLevel",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{eb73b633-3f4e-4ba0-8f60-8f3c6f53168f}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WDI\\{ecfb03d1-58ee-4cc7-a1b5-9bc6febcb915}|ScenarioExecutionEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\WindowsMediaPlayer|PreventLibrarySharing",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Bfsvc|EspPaddingPercent",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\BitLocker|PreventDeviceEncryption",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\CrashControl\\StorageTelemetry|DeviceDumpEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\CrashControl|AutoReboot",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\CrashControl|CrashDumpEnabled",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\CrashControl|DisplayParameters",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\CrashControl|LogEvent",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity|Enabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity|WasEnabledBy",
+   "Data": [
+    "Absent"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Diagnostics\\Performance|DisableDiagnosticTracing",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260|EnabledState",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260|EnabledStateOptions",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260|Variant",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260|VariantPayload",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260|VariantPayloadKind",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\DirectStorage|EnableDirectStorage",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\DirectStorage|EnableOptimizations",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\DMM|EnableVirtualRefreshRateOnExternalMonitor",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\DMM|LongLinkTrainingTimeout",
+   "Data": [
+    "DWord|500"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\DMM|ModeListCaching",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\DMM|ShortLinkTrainingTimeout",
+   "Data": [
+    "DWord|100"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\MonitorDataStore|AutoColorManagementEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|DefaultD3TransitionLatencyActivelyUsed",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|DefaultD3TransitionLatencyIdleNoContext",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|DefaultD3TransitionLatencyIdleShortTime",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|DefaultLatencyToleranceIdle0",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|DefaultLatencyToleranceIdle1",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|DefaultLatencyToleranceNoContext",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|DefaultLatencyToleranceOther",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|DisableDevicePowerRequired",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|ExitLatency",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|ExitLatencyCheckEnabled",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|LatencyToleranceDefault",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|LatencyToleranceFSVP",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|MonitorLatencyTolerance",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|MonitorRefreshLatencyTolerance",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler|EnableFrameBufferCompression",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|CreateGdiPrimaryOnSlaveGPU",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|DiagnosticsBufferExpansionTime",
+   "Data": [
+    "DWord|300"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|DisableVersionMismatchCheck",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|DpiMapIommuContiguous",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|EnableAggressivePStateBoost",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|EnableWDDM23Synchronization",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|ExternalDiagnosticsBufferSize",
+   "Data": [
+    "DWord|65536"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|ForceDirectFlip",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|ForceOffScreenTimeout",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|ForceSecondaryFlipSupport",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|MaximumAdapterCount",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|PanelSelfRefresh",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|PowerSavingModeEnabled",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|UseGpuTimer",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|WDDM2LockManagement",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Lsa|RestrictAnonymous",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Lsa|RestrictAnonymousSAM",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "System\\CurrentControlSet\\Control\\Network\\SharedAccessConnection|EnableControl",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Power\\EnergyEstimation\\TaggedEnergy|TelemetryMaxTagPerApplication",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl|Win32PrioritySeparation",
+   "Data": [
+    "DWord|38"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Remote Assistance|fAllowFullControl",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Remote Assistance|fAllowToGetHelp",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Configuration Manager|EnablePeriodicBackup",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|DpcQueueDepth",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|EnablePerCpuClockTickScheduling",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|EnableWerUserReporting",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|GlobalTimerResolutionRequests",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|IdealDpcRate",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|InterruptSteeringFlags",
+   "Data": [
+    "DWord|17"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|MaximumSharedReadyQueueSize",
+   "Data": [
+    "DWord|128"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|MinimumDpcRate",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|SerializeTimerExpiration",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|SplitLargeCaches",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|TimerCheckFlags",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|EnablePrefetcher",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management|DisablePageCombining",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management|DisablePagingExecutive",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "System\\CurrentControlSet\\Control\\Session Manager\\Memory Management|ModifiedWriteMaximum",
+   "Data": [
+    "DWord|20"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager|AlpcWakePolicy",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager|CWDIllegalInDllSearch",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager|HeapDeCommitFreeBlockThreshold",
+   "Data": [
+    "DWord|262144"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Session Manager|SafeDLLSearchMode",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp|SecurityLayer",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp|UserAuthentication",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\Terminal Server|fDenyTSConnections",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Cellcore|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\CimFSUnionFS-Filter|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Circular Kernel Context Logger|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\DiagLog|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\FaceTel|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\FilterMgr-Logger|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\HolographicDevice|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\LwtNetLog|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Mellanox-Kernel|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Microsoft-Windows-AssignedAccess-Trace|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Microsoft-Windows-Rdp-Graphics-RdpIdd-Trace|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Microsoft-Windows-Setup|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\NBSMLOGGER|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\NtfsLog|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\PEAuthLog|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\RdrLog|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\ReadyBoot|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\ReFSLog|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SetupPlatformTel|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SetupPlatform|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SpoolerLogger|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SQMLogger|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\TCPIPLOGGER|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\TileStore|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Tpm|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\UBPM|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WdiContextLog|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WFP-IPsec Trace|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WHEA-Logger|Enable",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WiFiDriverHVSessionRepro|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WiFiDriverHVSession|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WiFiDriverIHVSessionRepro|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WiFiDriverIHVSession|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WiFiSession|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WMI_Traces|Start",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control|ServicesPipeTimeout",
+   "Data": [
+    "DWord|30000"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Control|WaitToKillServiceTimeout",
+   "Data": [
+    "String|2000"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Policies\\Microsoft\\FeatureManagement\\Overrides|1694661260",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Policies\\Microsoft\\FeatureManagement\\Overrides|3369582732",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters|FastSendDatagramThreshold",
+   "Data": [
+    "DWord|1500"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AiHost|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AJRouter|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\ALG|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\amdfendrmgr|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\amdfendr|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AppIDSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Appinfo|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AppMgmt|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AppReadiness|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AppXSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AssignedAccessManagerSvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\autotimesvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\AxInstSV|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\BcastDVRUserService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\BDESVC|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\BITS|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\BluetoothSupportService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\BluetoothUserService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\BTAGService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\bthserv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\camsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\CaptureService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\cbdhsvc|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\CDPSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\CDPUserSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\cdrom|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\CertPropSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\ClickToRunSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\ClipSVC|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\cloudidsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\COMSysApp|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\ConsentUxUserSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\CscService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\dcsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\defragsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DeviceAssociationService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DeviceInstall|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DevicePickerUserSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DevicesFlowUserSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DevQueryBroker|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Dhcp|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\diagnosticshub.standardcollector.service|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\diagsvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\diagtrack|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DisplayEnhancementService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DmEnrollmentSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\dmwappushservice|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Dnscache|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DoSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\dot3svc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DPS|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\DsSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\dusmsvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\EapHost|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\edgeupdatem|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\edgeupdate|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\EFS|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\embeddedmode|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\EntAppSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Fax|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\fdPHost|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\FDResPub|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\fhsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\FontCache|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\FrameServerMonitor|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\FrameServer|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\GpuEnergyDrv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\GraphicsPerfSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\hidserv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\HvHost|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\icssvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\IEEtwCollectorService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\InstallService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\InventorySvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\IpxlatCfgSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\kbdclass\\Parameters|ConnectMultiplePorts",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters|KeyboardDataQueueSize",
+   "Data": [
+    "DWord|22"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\kbdclass\\Parameters|KeyboardDeviceBaseName",
+   "Data": [
+    "String|KeyboardClass"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters|KeyboardTransmitTimeout",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters|LayeredLatency",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\kbdclass\\Parameters|MaximumPortsServiced",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\kbdclass\\Parameters|SendOutputToAllPorts",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\kbdclass\\Parameters|ThreadPriority",
+   "Data": [
+    "DWord|15"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\kbdclass\\Parameters|WppRecorder_TraceGuid",
+   "Data": [
+    "String|{09281f1f-f66e-485a-99a2-91638f782c49}"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\kbdclass\\Parameters|WppRecorder_UseTimeStamp",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\kbdhid\\Parameters|WppRecorder_UseTimeStamp",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\KtmRm|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|RestrictNullSessAccess",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\LanmanServer|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters|DisableBandwidthThrottling",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters|EnableSMBDirect",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\lfsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\LicenseManager|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\lltdsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\lmhosts|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\LxpSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\MapsBroker|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\McpManagementService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\MessagingService|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\MicrosoftCopilotElevationService|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\MicrosoftEdgeElevationService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\midisrv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\mouclass\\Parameters|ConnectMultiplePorts",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters|KeyboardTransmitTimeout",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters|LayeredLatency",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\mouclass\\Parameters|MaximumPortsServiced",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters|MouseDataQueueSize",
+   "Data": [
+    "DWord|22"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\mouclass\\Parameters|SendOutputToAllPorts",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\mouclass\\Parameters|ThreadPriority",
+   "Data": [
+    "DWord|15"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\mouclass\\Parameters|WppRecorder_UseTimeStamp",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\mouhid\\Parameters|TreatAbsoluteAsRelative",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\mouhid\\Parameters|TreatAbsolutePointerAsAbsolute",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\services\\mouhid\\Parameters|WppRecorder_UseTimeStamp",
+   "Data": [
+    "DWord|0"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\MSDTC|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\MSiSCSI|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\msiserver|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\MsKeyboardFilter|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NativeWifiP|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NaturalAuthentication|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NcaSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NcbService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NcdAutoSetup|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Ndu|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Netman|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\netprofm|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NetSetupSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NetTcpPortSharing|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NgcCtnrSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NgcSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NlaSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NPSMSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\NvTelemetryContainer|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\p2pimsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\p2psvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\P9RdrService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PcaSvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PeerDistSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\perceptionsimulation|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PhoneSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\pla|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PlugPlay|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PNRPAutoReg|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PNRPsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PolicyAgent|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PrintNotify|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\PushToInstall|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\QWAVE|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\RasAuto|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\RasMan|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\RemoteAccess|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\RemoteRegistry|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\RetailDemo|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\RmSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\RpcLocator|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SCardSvr|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\ScDeviceEnum|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SCPolicySvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SDRSVC|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\seclogon|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SEMgrSvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SensorDataService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SensorService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SensrSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SessionEnv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SharedAccess|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\ShellHWDetection|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\shpamsvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\smphost|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SmsRouter|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Spooler|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SSDPSRV|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\SstpSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\StateRepository|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\StiSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\StorSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\svsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\swprv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TapiSrv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\tcpipreg|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TermService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TextInputManagementService|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TieringEngineService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TimeBroker|DisableDynamicTick",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TimeBroker|DisableDynamicTickOnSpecificCores",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TimeBroker|DisableSleepIdle",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TimeBroker|EnableClockSteering",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TimeBroker|EnableHighResolutionTaskScheduling",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TimeBroker|EnableHighResolutionTimers",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TimeBroker|ForceClockSync",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TimeBroker|ReduceIdleTime",
+   "Data": [
+    "DWord|1"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TokenBroker|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TrkWks|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\troubleshootingsvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\TrustedInstaller|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\tzautoupdate|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\UCPD|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\UdkUserSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\uhssvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\UmRdpService|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\upnphost|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\UsoSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\VacSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vds|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmicguestinterface|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmicheartbeat|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmickvpexchange|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmicrdv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmicshutdown|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmictimesync|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmicvmsession|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmicvss|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\vmvss|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\VSS|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WalletService|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WarpJITSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wbengine|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Wcncsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WdiServiceHost|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WdiSystemHost|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WebClient|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\webthreatdefsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\Wecsvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WEPHOSTSVC|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wercplsupport|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wersvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WFDSConMgrSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WiaRpc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WinHttpAutoProxySvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WinRM|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wisvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WlanConnSvc|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WlanSvc|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wlidsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wlpasvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WManSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wmiApSrv|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WMPNetworkSvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\workfolderssvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WpcMonSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WPDBusEnum|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WpnService|Start",
+   "Data": [
+    "DWord|2"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WSAIFabricSvc|Start",
+   "Data": [
+    "DWord|4"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WSearch|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wuauserv|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\wudfsvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\WwanSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\XblAuthManager|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\XblGameSave|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\XboxGipSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  },
+  {
+   "Id": "SYSTEM\\CurrentControlSet\\Services\\XboxNetApiSvc|Start",
+   "Data": [
+    "DWord|3"
+   ]
+  }
+ ],
+ "Tasks": [
+  {
+   "Path": "\\DUpdaterTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Active Directory Rights Management Services Client\\AD RMS Rights Policy Template Management (Manual)",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Application Experience\\MareBackup",
+   "Want": "Absent"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser Exp",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Application Experience\\PcaPatchDbTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Application Experience\\StartupAppTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\ApplicationData\\appuriverifierdaily",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\ApplicationData\\appuriverifierinstall",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\ApplicationData\\CleanupTemporaryState",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\ApplicationData\\DsSvcCleanup",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\AppListBackup\\Backup",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\AppListBackup\\BackupNonMaintenance",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\AppxDeploymentClient\\UCPD velocity",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Autochk\\Proxy",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\BitLocker\\BitLocker Encrypt All Drives",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\BitLocker\\BitLocker MDM policy Refresh",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\BrokerInfrastructure\\BgTaskRegistrationMaintenanceTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\CloudExperienceHost\\CreateObjectTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\CloudRestore\\Backup",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\CloudRestore\\Restore",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Containers\\CmCleanup",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+   "Want": "Absent"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+   "Want": "Absent"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Device Information\\Device",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Device Information\\Device User",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Diagnosis\\RecommendedTroubleshootingScanner",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Diagnosis\\Scheduled",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Diagnosis\\UnexpectedCodepath",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\DiskCleanup\\SilentCleanup",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticResolver",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\DiskFootprint\\Diagnostics",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\DiskFootprint\\StorageSense",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\DUSM\\dusmtask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\EDP\\StorageCardEncryption Task",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\EnterpriseMgmt\\MDMMaintenenceTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\ExploitGuard\\ExploitGuard MDM policy Refresh",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\FileHistory\\File History (maintenance mode)",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\BootstrapUsageDataReporting",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\ReconcileFeatures",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\UsageDataFlushing",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\UsageDataReceiver",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\UsageDataReporting",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Flighting\\OneSettings\\RefreshCache",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Hotpatch\\Monitoring",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\input\\InputSettingsRestoreDataAvailable",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Input\\LocalUserSyncDataAvailable",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Input\\MouseSyncDataAvailable",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Input\\PenSyncDataAvailable",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Input\\syncpensettings",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Input\\TouchPadSyncDataAvailable",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\InstallService\\ScanForUpdates",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\InstallService\\ScanForUpdatesAsUser",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\InstallService\\SmartRetry",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\InstallService\\WakeUpAndContinueUpdates",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\InstallService\\WakeUpAndScanForUpdates",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Kernel\\La57Cleanup",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\LanguageComponentsInstaller\\Uninstallation",
+   "Want": "Absent"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\License Manager\\TempSignedLicenseExchange",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Location\\WindowsActionDialog",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Maintenance\\WinSAT",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Management\\Connectivity\\ESIMPM",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Management\\Provisioning\\Cellular",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Management\\Provisioning\\Logon",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Maps\\MapsToastTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Maps\\MapsUpdateTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\MemoryDiagnostic\\AutomaticOfflineMemoryDiagnostic",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\MemoryDiagnostic\\ProcessMemoryDiagnosticEvents",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\MemoryDiagnostic\\RunFullMemoryDiagnostic",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\MUI\\LPRemove",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Network Connectivity Status Indicator\\NcsiIdentifyUserProxies",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\NlaSvc\\WiFiTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\PerformanceTrace\\WhesvcToast",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\PI\\Sqm-Tasks",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Power Efficiency Diagnostics\\AnalyzeSystem",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Printing\\EduPrintProv",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Printing\\PrinterCleanupTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Printing\\PrintJobCleanupTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\PushToInstall\\LoginCheck",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\PushToInstall\\Registration",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Ras\\MobilityManager",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\ReFsRedupSvc\\Initialization",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\RemoteAssistance\\RemoteAssistanceTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\RetailDemo\\CleanupOfflineContent",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Setup\\SetupCleanupTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Shell\\FamilySafetyMonitor",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Shell\\FamilySafetyRefreshTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Shell\\ThemesSyncedImageDownload",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\SpacePort\\SpaceAgentTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\SpacePort\\SpaceManagerTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Speech\\SpeechModelDownloadTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Storage Tiers Management\\Storage Tiers Management Initialization",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Sustainability\\PowerGridForecastTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Sustainability\\SustainabilityTelemetry",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Sysmain\\HybridDriveCachePrepopulate",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Sysmain\\HybridDriveCacheRebalance",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Sysmain\\ResPriStaticDbSync",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Sysmain\\WsSwapAssessmentTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\SystemRestore\\SR",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Task Manager\\Interactive",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Time Synchronization\\ForceSynchronizeTime",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Time Synchronization\\SynchronizeTime",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Time Zone\\SynchronizeTimeZone",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\UPnP\\UPnPHostConfig",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\UsageAndQualityInsights\\UsageAndQualityInsights-MaintenanceTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\USB\\Usb-Notifications",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\User Profile Service\\HiveUploadTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WCM\\WiFiTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WDI\\ResolutionHost",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Windows Filtering Platform\\BfeOnServiceStartTypeChange",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WindowsAI\\ClickToDo\\ModelCachingLimit",
+   "Want": "Absent"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WindowsAI\\ClickToDo\\ModelCachingUpdate",
+   "Want": "Absent"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WindowsUpdate\\RUXIM\\PLUGScheduler",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WindowsUpdate\\Scheduled Start",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Wininet\\CacheTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WlanSvc\\CDSSync",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WlanSvc\\MoProfileManagement",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WOF\\WIM-Hash-Management",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WOF\\WIM-Hash-Validation",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Work Folders\\Work Folders Logon Synchronization",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Work Folders\\Work Folders Maintenance Work",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\Workplace Join\\Automatic-Device-Join",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WwanSvc\\NotificationTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\Windows\\WwanSvc\\OobeDiscovery",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\Microsoft\\XblGameSave\\XblGameSaveTask",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\MicrosoftEdgeUpdateTaskMachineCore",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\MicrosoftEdgeUpdateTaskMachineUA",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\ModifyLinkUpdate",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\StartAUEP",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\StartCN",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\StartCNBM",
+   "Want": "Disabled"
+  },
+  {
+   "Path": "\\StartDVR",
+   "Want": "Disabled"
+  }
+ ]
+}

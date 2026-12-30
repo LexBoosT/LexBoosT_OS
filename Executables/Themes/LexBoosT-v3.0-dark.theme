@@ -13,28 +13,28 @@ PicturePosition=4
 Wallpaper=C:\Windows\Web\Wallpaper\LexBoosTOS\v3\lockscreen.jpg
 
 [Control Panel\Cursors]
-AppStarting=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\working-in-background.ani
-Arrow=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\normal-select.cur
-Crosshair=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\precision-select.cur
-Hand=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\link-select.cur
-Help=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\help-select.cur
-IBeam=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\text-select.cur
-No=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\unavailable.cur
-NWPen=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\handwriting.cur
-SizeAll=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\move.cur
-SizeNESW=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\diagonal-resize-2.cur
-SizeNS=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\vertical-resize.cur
-SizeNWSE=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\diagonal-resize-1.cur
-SizeWE=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\horizontal-resize.cur
-UpArrow=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\alt-select.cur
-Wait=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\Colloid\busy.ani
+AppStarting=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\working-in-background.ani
+Arrow=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\normal-select.cur
+Crosshair=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\precision-select.cur
+Hand=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\link-select.cur
+Help=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\help-select.cur
+IBeam=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\text-select.cur
+No=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\unavailable.cur
+NWPen=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\handwriting.cur
+SizeAll=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\move.cur
+SizeNESW=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\diagonal-resize-2.cur
+SizeNS=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\vertical-resize.cur
+SizeNWSE=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\diagonal-resize-1.cur
+SizeWE=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\horizontal-resize.cur
+UpArrow=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\alt-select.cur
+Wait=C:\Windows\LexBoosTOS\Resources\LexCursorsApp\LexBoosT_Neon\busy.ani
 
 [VisualStyles]
 Path=C:\Windows\Resources\Themes\aero\aero.msstyles
 ColorStyle=NormalColor
 Size=NormalSize
 AutoColorization=0
-ColorizationColor=0xB631FF
+ColorizationColor=0x0fc0fc
 SystemMode=Dark
 AppMode=Dark
 VisualStyleVersion=10

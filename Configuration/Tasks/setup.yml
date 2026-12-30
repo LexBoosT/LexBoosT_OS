@@ -24,6 +24,11 @@ actions:
   - !status: {status: 'Killing Pre-Setup Procs'}
   - !run: {exeDir: true, exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File ".\Scripts\KILL_PROCESSES.PS1"'}
 
+  # Click to Do is already off by policy (telemetry.yml), but these two tasks stayed ready to run.
+  # delete, not disable: Guardian then also watches PCs where they are absent, and disables them
+  # if a Windows update creates them.
+  - !scheduledTask: {path: '\Microsoft\Windows\WindowsAI\ClickToDo\ModelCachingUpdate', operation: delete, ignoreErrors: true}
+  - !scheduledTask: {path: '\Microsoft\Windows\WindowsAI\ClickToDo\ModelCachingLimit', operation: delete, ignoreErrors: true}
   - !scheduledTask:
     path: "\\Microsoft\\Windows\\WindowsAI\\Recall"
     operation: deleteFolder
@@ -54,13 +59,20 @@ actions:
   - !powerShell: { command: "if ((Get-CimInstance Win32_ComputerSystem).Name -ne 'LexBoosT_OS-PC') { Rename-Computer -NewName 'LexBoosT_OS-PC' -Force }", runas: currentUserElevated, wait: true, onUpgrade: false }
 
   - !status: {status: 'Configuring PowerShell'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell', value: 'ExecutionPolicy', type: REG_SZ, data: 'Unrestricted'}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell', value: 'ExecutionPolicy', type: REG_SZ, data: 'Unrestricted'}
-  - !cmd: {command: 'ftype Microsoft.PowerShellScript.1="%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -EP Unrestricted -File "%1" %*'}
+  # RemoteSigned (not Unrestricted): local scripts run, scripts downloaded from the internet
+  # must be signed or unblocked first. The playbook's own scripts use -ExecutionPolicy Bypass.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell', value: 'ExecutionPolicy', type: REG_SZ, data: 'RemoteSigned'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell', value: 'ExecutionPolicy', type: REG_SZ, data: 'RemoteSigned'}
+  # .ps1 double-click OPENS the script in Notepad (Windows default) instead of running it:
+  # running on double-click made any downloaded .ps1 a one-click attack. Running stays one
+  # right-click away: "Run with PowerShell" and "Run as administrator".
+  - !cmd: {command: 'ftype Microsoft.PowerShellScript.1="%SystemRoot%\System32\notepad.exe" "%1"'}
   - !registryValue: {path: 'HKCR\Microsoft.PowerShellScript.1\Shell', value: '', type: REG_SZ, data: 'Open'}
-  - !registryValue: {path: 'HKCR\Microsoft.PowerShellScript.1\Shell\Open\Command', value: '', type: REG_EXPAND_SZ, data: '"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" "%1"'}
+  - !registryValue: {path: 'HKCR\Microsoft.PowerShellScript.1\Shell\Open\Command', value: '', type: REG_EXPAND_SZ, data: '"%SystemRoot%\System32\notepad.exe" "%1"'}
+  - !registryValue: {path: 'HKCR\Microsoft.PowerShellScript.1\Shell\0', value: 'MUIVerb', type: REG_SZ, data: 'Run with PowerShell'}
+  - !registryValue: {path: 'HKCR\Microsoft.PowerShellScript.1\Shell\0\Command', value: '', type: REG_EXPAND_SZ, data: '"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -ExecutionPolicy RemoteSigned -File "%1"'}
   - !registryValue: {path: 'HKCR\Microsoft.PowerShellScript.1\Shell\RunAs', value: 'HasLUAShield', type: REG_SZ, data: ''}
-  - !registryValue: {path: 'HKCR\Microsoft.PowerShellScript.1\Shell\RunAs\Command', value: '', type: REG_EXPAND_SZ, data: '"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" "%1"'}
+  - !registryValue: {path: 'HKCR\Microsoft.PowerShellScript.1\Shell\RunAs\Command', value: '', type: REG_EXPAND_SZ, data: '"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -ExecutionPolicy RemoteSigned -File "%1"'}
   - !registryValue: {path: 'HKCR\.psm1', value: '', type: REG_SZ, data: 'Microsoft.PowerShellModule.1'}
   - !registryValue: {path: 'HKCR\Microsoft.PowerShellModule.1\Shell', value: '', type: REG_SZ, data: 'Open'}
   - !registryKey: {path: 'HKCR\.psm1\OpenWithProgids'}

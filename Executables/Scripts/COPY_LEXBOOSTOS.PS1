@@ -22,6 +22,54 @@ function Move-FileAtReboot {
     [FileOps]::MoveFileEx($Source, $Dest, $flags)
 }
 
+function Remove-FileAtReboot {
+    param([string]$Path)
+    # [NullString]: PowerShell would pass $null to a string parameter as "" (a rename to an empty
+    # name), MoveFileEx needs a real NULL to mean "delete".
+    [FileOps]::MoveFileEx($Path, [NullString]::Value, [FileOps]::MOVEFILE_DELAY_UNTIL_REBOOT)
+}
+
+# Replaces a DLL that Explorer (or any process) may have loaded: shell.dll, ExplorerBlurMica.dll.
+# A loaded DLL cannot be overwritten, and unregistering it does not unload it from Explorer, so
+# "unregister, copy, register" still hits the lock. A loaded DLL CAN be renamed on NTFS: the
+# old file is moved aside (processes keep running on it), the new file takes the original name
+# right away, and the old copy is deleted at the next reboot. The COM registration points to the
+# path, which does not change, so it stays valid the whole time.
+function Update-InUseFile {
+    param([string]$Source, [string]$Dest)
+    if (-not (Test-Path -LiteralPath $Source)) { return }
+    $leaf = Split-Path $Dest -Leaf
+    if ((Test-Path -LiteralPath $Dest) -and
+        (Get-FileHash -LiteralPath $Source).Hash -eq (Get-FileHash -LiteralPath $Dest).Hash) {
+        Write-Log '+' "Up to date: $leaf"
+        return
+    }
+    try {
+        Copy-Item -LiteralPath $Source -Destination $Dest -Force -ErrorAction Stop
+        Write-Log '+' "Copied: $leaf"
+        return
+    } catch { }
+    $old = "$Dest.$(Get-Date -Format 'yyyyMMddHHmmss').LexBoosT_old"
+    try {
+        [System.IO.File]::Move($Dest, $old)
+    } catch {
+        Write-Log '-' "In use and cannot be moved aside, scheduling replace at reboot: $leaf"
+        $rebootName = "$Dest.LexBoosT_new"
+        Copy-Item -LiteralPath $Source -Destination $rebootName -Force -ErrorAction SilentlyContinue
+        if (-not (Move-FileAtReboot -Source $rebootName -Dest $Dest)) { Write-Log '-' "Could not schedule the replace of $leaf" }
+        return
+    }
+    try {
+        Copy-Item -LiteralPath $Source -Destination $Dest -Force -ErrorAction Stop
+    } catch {
+        [System.IO.File]::Move($old, $Dest)   # put the working version back
+        Write-Log '-' "Copy failed, previous $leaf kept: $($_.Exception.Message)"
+        return
+    }
+    if (-not (Remove-FileAtReboot -Path $old)) { Write-Log '-' "Old copy left in place: $(Split-Path $old -Leaf)" }
+    Write-Log '+' "Replaced while in use: $leaf (the running Explorer keeps the old version until it restarts)"
+}
+
 function Test-Laptop {
     # Single source of truth written by DETECT-DEVICE-PROFILE.PS1 (runs earlier in setup.yml)
     $lexProfile = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
@@ -125,17 +173,8 @@ if (Test-Path -LiteralPath $sourcePath) {
         }
     }
 
-    if ($wasShellLocked) {
-        Write-Log '+' 'Unregistering current shell extension...'
-        regsvr32 /u /s "$shellDll"
-        Start-Sleep -Seconds 1
-    }
-
-    if ($wasBlurMicaLocked) {
-        Write-Log '+' 'Unregistering current BlurMica...'
-        regsvr32 /u /s "$blurMica"
-        Start-Sleep -Seconds 1
-    }
+    # No unregister before the copy: it does not release the lock (Explorer keeps the DLL loaded)
+    # and would leave the shell extension unregistered if the script stopped half way.
 
     $shellSrc = Join-Path $sourcePath 'Utilities\NilesoftShell\Lex_Nilesoft_Shell\shell.dll'
     $shellDst = Join-Path $destPath 'Utilities\NilesoftShell\Lex_Nilesoft_Shell\shell.dll'
@@ -144,12 +183,15 @@ if (Test-Path -LiteralPath $sourcePath) {
 
     $timerXmlDst = Join-Path $destPath 'Utilities\TimerResolution\Force Timer Resolution.xml'
     $robocopyArgs = @($sourcePath, $destPath, '/E', '/PURGE', '/IM', '/IT', '/NP', '/NFL', '/NDL', '/R:3', '/W:2',
-                      '/XF', 'shell.dll', 'ExplorerBlurMica.dll')
+                      '/XF', 'shell.dll', 'ExplorerBlurMica.dll', '*.LexBoosT_old', '*.LexBoosT_new')
     if (Test-Path -LiteralPath $timerXmlDst) {
         $robocopyArgs += 'Force Timer Resolution.xml'
         Write-Log '+' 'Preserving existing Force Timer Resolution.xml'
     }
-    $robocopyArgs += @('/XD', 'Logs', 'Backup', 'Games')
+    # /PURGE must never delete the post-update guard state (pre-install snapshot, managed
+    # items): it lives in <dest>\Guardian, which has no counterpart in the source. Excluded
+    # by full path, so the Scripts\Guardian source folder is still copied.
+    $robocopyArgs += @('/XD', 'Logs', 'Backup', 'Games', (Join-Path $destPath 'Guardian'))
     & robocopy @robocopyArgs
 
     # Upgrade the preserved Force Timer Resolution.xml: keep the user's resolution
@@ -176,19 +218,8 @@ if (Test-Path -LiteralPath $sourcePath) {
         }
     }
 
-    foreach ($pair in @(@{S=$shellSrc; D=$shellDst}, @{S=$blurSrc; D=$blurDst})) {
-        if (Test-Path $pair.S) {
-            try {
-                Copy-Item -LiteralPath $pair.S -Destination $pair.D -Force -ErrorAction Stop
-                Write-Log '+' "Copied: $(Split-Path $pair.D -Leaf)"
-            } catch {
-                Write-Log '-' "Locked, scheduling replace at reboot: $(Split-Path $pair.D -Leaf)"
-                $rebootName = "$($pair.D).LexBoosT_new"
-                Copy-Item -LiteralPath $pair.S -Destination $rebootName -Force -ErrorAction SilentlyContinue
-                Move-FileAtReboot -Source $rebootName -Dest $pair.D
-            }
-        }
-    }
+    Update-InUseFile -Source $shellSrc -Dest $shellDst
+    Update-InUseFile -Source $blurSrc  -Dest $blurDst
 
     Copy-GpuProfileVariant -GpuToolsPath (Join-Path -Path $destPath -ChildPath "Utilities\GPU_Tools")
 

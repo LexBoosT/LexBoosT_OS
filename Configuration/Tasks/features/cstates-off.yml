@@ -1,0 +1,19 @@
+---
+title: CPU idle states off
+description: Option "Disable CPU idle states" - keeps every core out of its C-states (competitive profile)
+privilege: TrustedInstaller
+actions:
+  # Processor idle disable (IDLEDISABLE = 1) on the active power plan, AC only.
+  # Measured with xperf on an i9-9900K: DPC > 64 us 34 -> 15 per minute, non-GPU ISR max
+  # 32-64 us -> 4 us; GPU ISR durations unchanged. Cost: cores never idle = more heat and
+  # power, less thermal headroom (boost) on hot or overclocked CPUs. Desktop only: skipped
+  # on laptops (battery, heat). Undo: same command with 0 instead of 1.
+  - !status: {status: 'Disabling CPU idle states'}
+  - !powerShell:
+    command: |
+      $isLaptop = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\LexBoosTOS' -Name 'IsLaptop' -ErrorAction SilentlyContinue).IsLaptop
+      if ($null -ne $isLaptop -and [int]$isLaptop -eq 1) { exit 0 }
+      powercfg /setacvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 5d76a2ca-e8c0-402f-a133-2158492d58ad 1
+      powercfg /setactive scheme_current
+    runas: currentUserElevated
+    wait: true
