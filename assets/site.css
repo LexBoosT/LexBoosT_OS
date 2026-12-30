@@ -225,7 +225,7 @@ h3 { font-size: 1.15rem; font-weight: 680; font-stretch: 110%; letter-spacing: -
 .show { max-width: 1040px; margin-inline: auto; }
 .show-frame { position: relative; }
 .show-main { display: block; width: 100%; padding: 0; border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; background: #1c1c1c; cursor: zoom-in; box-shadow: 0 40px 90px -30px #000; }
-.show-main img { width: 100%; height: auto; aspect-ratio: 1408 / 760; }
+.show-main img { width: 100%; height: auto; aspect-ratio: 1440 / 800; }
 .show-nav { position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--border-strong); background: rgba(5, 5, 8, .86); color: #fff; }
 .show-nav:hover { background: var(--accent); border-color: var(--accent); }
 .show-nav.prev { left: -23px; } .show-nav.next { right: -23px; }
@@ -233,8 +233,8 @@ h3 { font-size: 1.15rem; font-weight: 680; font-stretch: 110%; letter-spacing: -
 .thumbs button { flex: 0 0 124px; padding: 0; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; background: #1c1c1c; opacity: .55; transition: opacity .18s; }
 .thumbs button:hover { opacity: 1; }
 .thumbs button[aria-current="true"] { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.thumbs img { width: 100%; height: auto; aspect-ratio: 1408 / 760; }
-.zoom { margin: auto; max-width: min(1408px, 96vw); border: 1px solid var(--border-strong); border-radius: 12px; background: #1c1c1c; padding: 0; cursor: zoom-out; }
+.thumbs img { width: 100%; height: auto; aspect-ratio: 1440 / 800; }
+.zoom { margin: auto; max-width: min(1440px, 96vw); border: 1px solid var(--border-strong); border-radius: 12px; background: #1c1c1c; padding: 0; cursor: zoom-out; }
 .zoom::backdrop { background: rgba(3, 3, 6, .88); }
 @media (max-width: 1120px) { .show-nav.prev { left: 10px; } .show-nav.next { right: 10px; } }
 @media (max-width: 600px) { .show-nav { width: 40px; height: 40px; } .thumbs button { flex-basis: 96px; } }
